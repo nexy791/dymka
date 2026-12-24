@@ -29,10 +29,6 @@
         tools:replace="android:allowBackup">
 
         <meta-data
-            android:name="default-url"
-            android:value="https://ribsky.com/dymka/app" />
-
-        <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_round_pets_24" />
 
@@ -258,21 +254,6 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="ribsky.com"
-                    android:pathPrefix="/dymka/app"
-                    android:scheme="http" />
-                <data
-                    android:host="ribsky.com"
-                    android:pathPrefix="/dymka/app"
-                    android:scheme="https" />
             </intent-filter>
         </activity>
 

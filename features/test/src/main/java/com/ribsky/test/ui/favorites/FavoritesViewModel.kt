@@ -40,11 +40,13 @@ class FavoritesViewModel(
         viewModelScope.launch {
             _itemsStatus.value = Resource.loading(getItems())
             val ids = saveWordInteractor.getWordsIds().toSet()
-            val stresses = stressInteractor.getWords().filter { it.savedId in ids }.map(::createStress)
+            val stressResult = stressInteractor.getWords()
+            val stresses = stressResult.getOrNull().orEmpty().filter { it.savedId in ids }.map(::createStress)
             val isTestsNeeded = ids.any { !StressWordModel.isSavedId(it) }
+            val isStressMissing = stressResult.isFailure && ids.any(StressWordModel::isSavedId)
             words = (if (isTestsNeeded) getTestWords(ids) else emptyList()) + stresses
             if (limit != null) removeLostWords(ids - words.map { it.id }.toSet())
-            _itemsStatus.value = if (words.isEmpty() && isTestsNeeded) {
+            _itemsStatus.value = if (words.isEmpty() && (isTestsNeeded || isStressMissing)) {
                 Resource.error(Throwable("Не вдалося завантажити слова. Перевір підключення до інтернету та спробуй ще раз"))
             } else {
                 Resource.success(getItems())
@@ -54,6 +56,8 @@ class FavoritesViewModel(
 
     // A question may leave the tests with an update. It is not on the screen, so it must not take a free place
     private suspend fun removeLostWords(ids: Set<String>) {
+        // Without the internet a word is only not loaded, it is not lost
+        if (ids.any(StressWordModel::isSavedId) && stressInteractor.getWords().isFailure) return
         if (ids.any { !StressWordModel.isSavedId(it) } && !isContentComplete()) return
         ids.forEach(saveWordInteractor::deleteWord)
     }

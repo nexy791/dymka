@@ -395,7 +395,8 @@ val dataDi = module {
 
     single<StressRepository> {
         StressRepositoryImpl(
-            storage = get()
+            storage = get(),
+            fileService = get()
         )
     }
 

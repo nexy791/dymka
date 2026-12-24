@@ -146,6 +146,8 @@ class ViewExt {
 
         fun Int.formatTests(): String = plural("тест", "тести", "тестів")
 
+        fun Int.formatWords(): String = plural("слово", "слова", "слів")
+
         fun Int.formatQuestions(): String = plural("запитання", "запитання", "запитань")
 
         fun Int.formatSlides(): String = plural("слайд", "слайди", "слайдів")

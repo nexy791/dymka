@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The buttons have to fit under the cat on a low screen -->
-    <dimen name="round_cat_width">144dp</dimen>
-    <dimen name="round_cat_height">120dp</dimen>
+    <dimen name="round_cat_width">96dp</dimen>
+    <dimen name="round_cat_height">80dp</dimen>
 </resources>

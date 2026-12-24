@@ -22,6 +22,7 @@ data class UserModel(
     data class StreakModel(val day: Int, val isStreak: Boolean)
     data class LessonModel(val count: Int, val lessons: Int)
     data class StarsModel(val count: Int, val stars: Int)
+    /** @param words zero while the list of the words is not loaded */
     data class StressModel(val count: Int, val words: Int)
 
 }

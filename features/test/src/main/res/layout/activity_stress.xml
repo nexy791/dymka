@@ -192,7 +192,6 @@
                     android:layout_gravity="center"
                     android:alpha="0.6"
                     android:gravity="center"
-                    android:text="Наголоси за переліком слів програми ЗНО/НМТ"
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                     app:fontFamily="@font/e_ukraine_regular" />
 
@@ -225,6 +224,14 @@
             android:id="@+id/konfetti_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:contentDescription="Завантаження"
+            android:indeterminate="true" />
 
     </FrameLayout>
 

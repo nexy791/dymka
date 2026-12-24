@@ -303,7 +303,8 @@ val uiDi = module {
 
     viewModel {
         StressListViewModel(
-            stressInteractor = get()
+            stressInteractor = get(),
+            subManager = get()
         )
     }
 

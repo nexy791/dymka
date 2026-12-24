@@ -31,11 +31,6 @@ class StressListActivity :
         recyclerView.layoutManager = LinearLayoutManager(this@StressListActivity)
         recyclerView.adapter = mAdapter
 
-        tvLearned.text = "Вивчено ${viewModel.learnedCount} з ${viewModel.totalCount}"
-        progressLearned.max = viewModel.totalCount
-        progressLearned.progress = viewModel.learnedCount
-
-        chipGroup.check(viewModel.filter.chipId)
         chipGroup.setOnCheckedStateChangeListener { _, ids ->
             StressFilter.entries.find { it.chipId in ids }?.let(viewModel::setFilter)
         }
@@ -47,9 +42,13 @@ class StressListActivity :
 
     override fun initObs() {
         viewModel.words.observe(this) { words ->
+            binding.tvLearned.text = "Вивчено ${words.learnedCount} з ${words.totalCount}"
+            binding.progressLearned.max = words.totalCount
+            binding.progressLearned.progress = words.learnedCount
+            binding.chipGroup.check(viewModel.filter.chipId)
             // Another filter starts from its first word
-            mAdapter.submitList(words) { binding.recyclerView.scrollToPosition(0) }
-            showButton(words.isEmpty())
+            mAdapter.submitList(words.items) { binding.recyclerView.scrollToPosition(0) }
+            showButton(words.items.isEmpty())
         }
     }
 

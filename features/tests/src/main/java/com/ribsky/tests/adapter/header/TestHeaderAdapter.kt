@@ -10,7 +10,8 @@ import com.ribsky.tests.model.TestHeaderModel
 class TestHeaderAdapter(private val callback: OnClickListener) :
     BindingAdapter<TestHeaderModel, ItemTestHeaderBinding>(
         ItemTestHeaderBinding::inflate,
-        itemCallback({})
+        // The numbers change in place
+        itemCallback({}, payload = { _, _ -> Unit })
     ) {
 
     interface OnClickListener {
@@ -30,10 +31,10 @@ class TestHeaderAdapter(private val callback: OnClickListener) :
         btnScore.onTap { callback.onScoreInfoClick() }
         tvCoins.text = "${item.score}/∞"
         tvBlitz.text =
-            if (item.blitzRecord > 0) "\uD83C\uDFC6 Рекорд: ${item.blitzRecord.formatAnswers()}" else "Скільки встигнеш за 60 секунд?"
-        tvStress.text = "Вивчено ${item.learnedStressCount} з ${item.totalStressCount} слів"
-        progressStress.max = item.totalStressCount
-        progressStress.progress = item.learnedStressCount
+            if (item.blitzRecord > 0) "\uD83C\uDFC6 Рекорд: ${item.blitzRecord.formatAnswers()}" else "Скільки відповідей встигнеш дати?"
+        tvStress.text = item.stress?.let { "Вивчено ${it.learned} з ${it.total} слів" } ?: "Перевір, чи правильно наголошуєш"
+        progressStress.max = item.stress?.total ?: 1
+        progressStress.progress = item.stress?.learned ?: 0
         tvFavorites.text = when {
             item.savedWordsCount + item.savedStressCount == 0 ->
                 "Познач слово сердечком у тесті, «Бліц» або «Наголосах», щоб повторити його тут"

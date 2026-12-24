@@ -99,7 +99,7 @@ class ProfileViewModel(
                     },
                     blitzRecord = user.blitzRecord.takeIf { it > 0 },
                     stress = user.stressCount.takeIf { it > 0 }
-                        ?.let { UserModel.StressModel(it, stressInteractor.getTotalCount()) },
+                        ?.let { UserModel.StressModel(it, stressInteractor.getTotalCount(user.hasPrem)) },
                     awards = getAwards(user.awards)
                 )
                 _userStatus.value = Resource.success(model)

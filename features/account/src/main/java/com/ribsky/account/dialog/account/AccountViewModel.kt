@@ -60,7 +60,7 @@ class AccountViewModel(
                         getLevelByIdUseCase.invoke(user.bioLevel)?.name?.let { add(it) }
                     },
                     blitzRecord = user.blitzRecord,
-                    stress = UserModel.StressModel(user.stressCount, stressInteractor.getTotalCount()),
+                    stress = UserModel.StressModel(user.stressCount, stressInteractor.getTotalCount(user.hasPrem)),
                     awards = awardInteractor.getAwards()
                 )
                 _userStatus.value = Resource.success(model)

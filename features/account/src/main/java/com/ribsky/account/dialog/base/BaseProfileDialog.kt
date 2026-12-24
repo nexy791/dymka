@@ -149,8 +149,10 @@ abstract class BaseProfileDialog :
     private fun updateStress(stress: UserModel.StressModel?) = with(binding.container) {
         cardContainerStress.isGone = stress == null
         if (stress == null) return@with
-        tvStress.showNumber(stress.count) { "$it/${stress.words}" }
-        progressStress.max = stress.words
+        // The learned words stay when Premium is over and its list is closed again
+        val words = maxOf(stress.words, stress.count)
+        tvStress.showNumber(stress.count) { if (stress.words > 0) "$it/$words" else "$it" }
+        progressStress.max = words.coerceAtLeast(1)
         progressStress.setProgressCompat(stress.count, isShown)
     }
 

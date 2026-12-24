@@ -91,7 +91,7 @@ class UserServiceImpl(
         stars = activeRepository.getStars()
         starsCount = stars.values.sum()
         blitzRecord = blitzRepository.getRecord()
-        stressWords = getStressWords()
+        stressWords = stressRepository.getLearnedWords().toList()
         stressCount = stressWords.size
         awards = awardRepository.getEarned().map { it.name }
     }
@@ -142,12 +142,6 @@ class UserServiceImpl(
         } else {
             throw Throwable("Offline sync")
         }
-    }
-
-    // Words can leave the list in a new version of the app
-    private fun getStressWords(): List<String> {
-        val learnedWords = stressRepository.getLearnedWords()
-        return stressRepository.getWords().map { it.word }.filter { it in learnedWords }
     }
 
     private fun List<String>.transformToHashMapString(): Map<String, String> {

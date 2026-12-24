@@ -4,6 +4,7 @@ import com.ribsky.data.model.BestWordApiModel
 import com.ribsky.data.model.LessonProgressApiModel
 import com.ribsky.data.model.MistakesApiModel
 import com.ribsky.data.model.PromoApiModel
+import com.ribsky.data.model.StressWordsApiModel
 import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.model.WordApiModel
 import com.squareup.moshi.JsonAdapter
@@ -20,6 +21,8 @@ object Adapters {
     val user = adapter<UserApiModel>()
 
     val words = adapterList<WordApiModel>()
+
+    val stressWords = adapter<StressWordsApiModel>()
 
     val saved = adapterList<String>()
 

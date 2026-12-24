@@ -4,6 +4,7 @@ package com.ribsky.domain.model.stress
 data class StressWordModel(
     val word: String,
     val stress: Int,
+    val set: StressSet = StressSet.EXAM,
 ) {
 
     /** The saved words are one list, the prefix keeps these ones apart from the words of the tests. */

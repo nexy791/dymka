@@ -51,6 +51,8 @@ object Analytics {
             val END_STRESS = Event("end_stress")
             val STRESS_LIST_OPEN = Event("stress_list_open")
 
+            fun stressSetSwitched(set: String, isOn: Boolean) = Event("stress_${set}_${if (isOn) "on" else "off"}")
+
 
             val PAYWALL_OPEN = Event("paywall_open")
             val PAYWALL_WELCOME_OPEN = Event("paywall_welcome_open")
@@ -91,6 +93,7 @@ object Analytics {
             val PREMIUM_FROM_USER = Event("premium_from_user")
             val PREMIUM_FROM_HINT = Event("premium_from_hint")
             val PREMIUM_FROM_DOWNLOAD = Event("premium_from_download")
+            val PREMIUM_FROM_STRESS = Event("premium_from_stress")
             val PREMIUM_FROM_SAVED = Event("premium_from_saved")
             val PREMIUM_FROM_MENU = Event("premium_from_menu")
             val PREMIUM_FROM_SETTINGS = Event("premium_from_settings")
@@ -113,6 +116,7 @@ object Analytics {
             val PREMIUM_BUY_FROM_USER = Event("premium_buy_from_user")
             val PREMIUM_BUY_FROM_HINT = Event("premium_buy_from_hint")
             val PREMIUM_BUY_FROM_DOWNLOAD = Event("premium_buy_from_download")
+            val PREMIUM_BUY_FROM_STRESS = Event("premium_buy_from_stress")
             val PREMIUM_BUY_FROM_SAVED = Event("premium_buy_from_saved")
             val PREMIUM_BUY_FROM_MENU = Event("premium_buy_from_menu")
             val PREMIUM_BUY_FROM_SETTINGS = Event("premium_buy_from_settings")

@@ -22,6 +22,7 @@ import com.ribsky.domain.usecase.test.TestInteractor
 import com.ribsky.domain.usecase.test.TestProgressInteractor
 import com.ribsky.domain.usecase.top.TopInteractor
 import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.tests.model.StressProgress
 import com.ribsky.tests.model.TestHeaderModel
 import com.ribsky.tests.model.TestModel
 import com.ribsky.tests.model.TestShelf
@@ -57,6 +58,8 @@ class TestsViewModel(
 
     val currentStreak get() = getCurrentStreakUseCase.invoke()
 
+    private var stress: StressProgress? = null
+
     init {
         getHeader()
     }
@@ -71,18 +74,30 @@ class TestsViewModel(
     fun getHeader() {
         viewModelScope.launch {
             _headerStatus.value = Resource.loading()
-            val (stresses, words) = saveWordInteractor.getWordsIds().partition(StressWordModel::isSavedId)
-            _headerStatus.value = Resource.success(
-                TestHeaderModel(
-                    score = getTestScoreUseCase.invoke(),
-                    blitzRecord = blitzInteractor.getRecord(),
-                    learnedStressCount = stressInteractor.getLearnedCount(),
-                    totalStressCount = stressInteractor.getTotalCount(),
-                    savedWordsCount = words.size,
-                    savedStressCount = stresses.size
-                )
-            )
+            _headerStatus.value = Resource.success(createHeader())
+            // These words may wait for the server, the tests do not
+            val newStress = getStress()
+            if (newStress == null || newStress == stress) return@launch
+            stress = newStress
+            _headerStatus.value = Resource.success(createHeader())
         }
+    }
+
+    private suspend fun getStress(): StressProgress? {
+        val words = stressInteractor.getChosenWords(isSub).getOrNull() ?: return null
+        val learned = stressInteractor.getLearnedWords()
+        return StressProgress(words.count { it.word in learned }, words.size)
+    }
+
+    private suspend fun createHeader(): TestHeaderModel {
+        val (stresses, words) = saveWordInteractor.getWordsIds().partition(StressWordModel::isSavedId)
+        return TestHeaderModel(
+            score = getTestScoreUseCase.invoke(),
+            blitzRecord = blitzInteractor.getRecord(),
+            stress = stress,
+            savedWordsCount = words.size,
+            savedStressCount = stresses.size
+        )
     }
 
     fun getTests() {

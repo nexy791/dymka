@@ -6,12 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
+import com.ribsky.common.utils.ext.ViewExt.Companion.formatWords
+import com.ribsky.domain.model.stress.StressSet
 import com.ribsky.domain.model.stress.StressWordModel
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.AddTestScoreUseCase
 import com.ribsky.domain.usecase.stress.StressInteractor
 import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.test.model.CheckItem
 import com.ribsky.test.model.StressFilter
 import com.ribsky.test.model.StressQuestionModel
 import kotlinx.coroutines.delay
@@ -28,15 +31,22 @@ class StressViewModel(
     class Progress(val learnedCount: Int, val totalCount: Int)
 
     sealed class State {
+        object Loading : State()
+        class Error(val exception: Throwable) : State()
         class Ready(val progress: Progress) : State()
         class Question(val question: StressQuestionModel, val doneCount: Int, val size: Int) : State()
         class Finished(val score: Int, val size: Int, val progress: Progress) : State()
     }
 
-    private val _state: MutableLiveData<State> = MutableLiveData(State.Ready(getProgress()))
+    private val _state: MutableLiveData<State> = MutableLiveData(State.Loading)
     val state: LiveData<State> get() = _state
 
     val isRunning: Boolean get() = _state.value is State.Question
+
+    private var words = emptyList<StressWordModel>()
+
+    private val chosenWords: List<StressWordModel>
+        get() = stressInteractor.getSets(isSub).let { sets -> words.filter { it.set in sets } }
 
     private var round = StressRound(emptyList())
 
@@ -55,11 +65,63 @@ class StressViewModel(
     var filter = StressFilter.ALL
         private set
 
-    val hasWords: Boolean get() = !isFavorites || getSavedWords().isNotEmpty()
+    val hasWords: Boolean get() = if (isFavorites) getSavedWords().isNotEmpty() else words.isNotEmpty()
 
     private fun getSavedWords(): List<StressWordModel> {
         val ids = saveWordInteractor.getWordsIds().toSet()
-        return stressInteractor.getWords().filter { it.savedId in ids }
+        return words.filter { it.savedId in ids }
+    }
+
+    fun load() {
+        if (words.isNotEmpty()) return
+        viewModelScope.launch {
+            _state.value = State.Loading
+            stressInteractor.getWords().fold(
+                onSuccess = {
+                    words = it
+                    showReady()
+                },
+                onFailure = { _state.value = State.Error(it) }
+            )
+        }
+    }
+
+    /** Also after a purchase or another choice of the lists. */
+    fun showReady() {
+        if (words.isNotEmpty() && !isRunning) _state.value = State.Ready(getProgress())
+    }
+
+    /** The lists that a round is made of. */
+    fun getSets(): List<CheckItem> {
+        val sets = stressInteractor.getSets(isSub)
+        return StressSet.entries.map { set ->
+            CheckItem(
+                id = set.name,
+                title = if (set == StressSet.EXAM) "ЗНО/НМТ" else "Розширений",
+                description = words.count { it.set == set }.formatWords().let { count ->
+                    if (set == StressSet.EXAM) "$count із програми іспиту" else "Ще $count, у яких часто помиляються"
+                },
+                picture = if (set == StressSet.EXAM) {
+                    CheckItem.Picture.Emoji("\uD83C\uDF93", "#CDE6F5")
+                } else {
+                    CheckItem.Picture.Emoji("\uD83D\uDCDA", "#F6D68A")
+                },
+                isChecked = set in sets,
+                isClosed = set.hasPrem && !isSub
+            )
+        }
+    }
+
+    /** Returns false for the only chosen list: there would be nothing to learn. */
+    fun toggleSet(id: String): Boolean {
+        val sets = stressInteractor.getSets(isSub)
+        val set = StressSet.valueOf(id)
+        val newSets = if (set in sets) sets - set else sets + set
+        if (newSets.isEmpty()) return false
+        stressInteractor.setSets(newSets)
+        Analytics.logEvent(Analytics.Event.stressSetSwitched(id.lowercase(), isOn = set in newSets))
+        showReady()
+        return true
     }
 
     fun isSaved(word: StressWordModel): Boolean = saveWordInteractor.isWordAdded(word.savedId)
@@ -85,9 +147,9 @@ class StressViewModel(
 
     // The picked words run out: they are learned now
     private fun getRound(): List<StressWordModel> =
-        stressInteractor.getRound(ROUND_SIZE, filter.isLearned).ifEmpty {
+        stressInteractor.getRound(chosenWords, ROUND_SIZE, filter.isLearned).ifEmpty {
             filter = StressFilter.ALL
-            stressInteractor.getRound(ROUND_SIZE)
+            stressInteractor.getRound(chosenWords, ROUND_SIZE)
         }
 
     fun answer(isCorrect: Boolean) {
@@ -125,8 +187,10 @@ class StressViewModel(
         }
     }
 
-    private fun getProgress() =
-        Progress(stressInteractor.getLearnedCount(), stressInteractor.getTotalCount())
+    private fun getProgress(): Progress {
+        val learned = stressInteractor.getLearnedWords()
+        return chosenWords.let { words -> Progress(words.count { it.word in learned }, words.size) }
+    }
 
     private companion object {
         const val ROUND_SIZE = 10

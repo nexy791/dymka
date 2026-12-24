@@ -2,6 +2,7 @@ package com.ribsky.domain.usecase.lesson
 
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.domain.repository.ActiveRepository
+import com.ribsky.domain.repository.FreeLessonRepository
 import com.ribsky.domain.repository.LessonRepository
 
 interface LessonInteractor {
@@ -16,6 +17,7 @@ interface LessonInteractor {
 class LessonInteractorImpl(
     private val lessonsRepository: LessonRepository,
     private val activeRepository: ActiveRepository,
+    private val freeLessonRepository: FreeLessonRepository,
 ) : LessonInteractor {
 
     override suspend fun getLessons(): List<BaseLessonModel> {
@@ -46,6 +48,7 @@ class LessonInteractorImpl(
     ): BaseLessonModel {
         lesson.isDone = activeLessons.any { active -> active == lesson.id }
         lesson.stars = stars[lesson.id] ?: 0
+        lesson.isGift = lesson.hasPrem && lesson.id == freeLessonRepository.getLesson()
         return lesson
     }
 

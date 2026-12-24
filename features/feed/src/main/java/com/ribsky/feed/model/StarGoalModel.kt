@@ -8,6 +8,7 @@ data class StarGoalModel(
     val nextTopicName: String,
     val stars: Int,
     val needStars: Int,
+    val nextTopicId: String = "",
 ) {
 
     companion object {
@@ -23,7 +24,8 @@ data class StarGoalModel(
                 topicName = topic.name,
                 nextTopicName = nextTopic.name,
                 stars = nextTopic.starsHave,
-                needStars = nextTopic.stars
+                needStars = nextTopic.stars,
+                nextTopicId = nextTopic.id
             )
         }
     }

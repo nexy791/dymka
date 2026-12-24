@@ -10,10 +10,11 @@ interface NotesNavigation :
     NavigationWithParams<Context, NotesNavigation.Params> {
 
     @Parcelize
-    data class Params(val paragraphId: String) : Base.Params, Parcelable
+    data class Params(val paragraphId: String, val title: String? = null) : Base.Params, Parcelable
 
     companion object {
         const val KEY_PARAGRAPH_ID = "key_paragraph_id"
+        const val KEY_TITLE = "key_title"
     }
 
 }

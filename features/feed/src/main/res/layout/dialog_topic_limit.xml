@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="16dp">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_medium"
+                tools:targetApi="p"
+                tools:text="Ще 5 зірочок — і тему відкрито ⭐" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_order"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_regular"
+                tools:text="Теми відкриваються одна за одною, спершу — «Фразеологія»" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:importantForAccessibility="no"
+                app:indicatorColor="#FFB300"
+                app:trackColor="@color/stars_background"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="8dp"
+                tools:progress="58" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_count"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_medium"
+                tools:text="7 з 12" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_lessons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_medium"
+                tools:text="Ось де їх можна зібрати в темі «Групи слів»" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/lessons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/stars_background"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="Або відкрий усе з Преміумом"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        app:fontFamily="@font/e_ukraine_bold"
+                        tools:targetApi="p" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/PremLine"
+                        android:text="🔓 Усі теми одразу, зірочки для цього не потрібні" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/PremLine"
+                        android:text="📚 Усі Преміум-уроки й тести" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/PremLine"
+                        android:text="😺 До 500 відповідей кота на день" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_prem"
+                        style="@style/Widget.Material3.Button.UnelevatedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="48dp"
+                        android:text="Преміум"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                        android:textColor="?attr/colorOnSurface"
+                        app:backgroundTint="?attr/colorSurface"
+                        app:fontFamily="@font/e_ukraine_medium"
+                        app:icon="@drawable/ic_round_hotel_class_24"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/streak" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+            </com.google.android.material.card.MaterialCardView>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_next"
+        style="@style/Widget.Material3.Button.TonalButton.Icon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
+        android:backgroundTint="#8FC9F8"
+        android:text="До уроків"
+        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+        android:textColor="@color/md_theme_light_onPrimary"
+        app:fontFamily="@font/e_ukraine_regular"
+        app:icon="@drawable/ic_round_navigate_next_24"
+        app:iconGravity="textEnd"
+        app:iconTint="@color/md_theme_light_onPrimary" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

@@ -24,6 +24,7 @@ import com.ribsky.lessons.dialogs.info.LessonInfoViewModel
 import com.ribsky.lessons.ui.LessonsViewModel
 import com.ribsky.loader.ui.LoaderViewModel
 import com.ribsky.notes.ui.NotesViewModel
+import com.ribsky.notes.ui.all.MyNotesViewModel
 import com.ribsky.paywall.dialogs.paywall.PayWallViewModel
 import com.ribsky.settings.ui.blocked.BlockedUsersViewModel
 import com.ribsky.settings.ui.delete.DeleteAccountViewModel
@@ -92,7 +93,9 @@ val uiDi = module {
             getDiscountUseCase = get(),
             getPromoUseCase = get(),
             nextLessonInteractor = get(),
-            isGuestUseCase = get()
+            isGuestUseCase = get(),
+            lessonInteractor = get(),
+            getAllNotesUseCase = get()
         )
     }
 
@@ -129,7 +132,9 @@ val uiDi = module {
             addStarsToLessonUseCase = get(),
             topInteractor = get(),
             nextLessonInteractor = get(),
-            streakReminderInteractor = get()
+            streakReminderInteractor = get(),
+            freeLessonInteractor = get(),
+            offlineTopicInteractor = get()
         )
     }
 
@@ -371,6 +376,13 @@ val uiDi = module {
         IntroFromViewModel(
             setFromBioUseCase = get(),
             getFromsBioUseCase = get()
+        )
+    }
+
+    viewModel {
+        MyNotesViewModel(
+            getAllNotesUseCase = get(),
+            paragraphInteractor = get()
         )
     }
 

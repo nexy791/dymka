@@ -2,6 +2,7 @@ package com.ribsky.feed.adapter.streak
 
 import android.graphics.Color
 import android.graphics.drawable.Animatable
+import androidx.core.view.isVisible
 import com.ribsky.common.alias.commonColor
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.ui.recycler.BindingAdapter
@@ -15,6 +16,7 @@ import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatDays
 import com.ribsky.domain.model.streak.StreakHistory
+import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.feed.databinding.ItemStreakBinding
 
 class StreakAdapter(private val callback: OnClickListener) :
@@ -22,8 +24,14 @@ class StreakAdapter(private val callback: OnClickListener) :
         ItemStreakBinding::inflate,
         itemCallback(
             id = {},
-            // The card shows how the day was counted
-            payload = { old, new -> Unit.takeIf { new.isToday && !old.isToday } }
+            // The card shows how the day was counted and how the bar grows
+            payload = { old, new ->
+                when {
+                    new.isToday && !old.isToday -> Change.DONE
+                    new == old.copy(answers = new.answers) -> Change.ANSWERS
+                    else -> null
+                }
+            }
         )
     ) {
 
@@ -32,7 +40,10 @@ class StreakAdapter(private val callback: OnClickListener) :
         val isToday: Boolean,
         val isFrozen: Boolean,
         val history: StreakHistory,
+        val answers: Int = 0,
     )
+
+    private enum class Change { DONE, ANSWERS }
 
     interface OnClickListener {
         fun onClickInfo()
@@ -44,8 +55,12 @@ class StreakAdapter(private val callback: OnClickListener) :
         position: Int,
         payloads: List<Any>,
     ) {
-        if (payloads.isEmpty()) onBindViewHolder(holder, position)
-        else holder.binding.bindDone(getItem(position))
+        val item = getItem(position)
+        when {
+            payloads.isEmpty() -> onBindViewHolder(holder, position)
+            Change.DONE in payloads -> holder.binding.bindDone(item)
+            else -> holder.binding.bindAnswers(item, isAnimated = true)
+        }
     }
 
     override fun ItemStreakBinding.bind(item: StreakModel) {
@@ -64,9 +79,21 @@ class StreakAdapter(private val callback: OnClickListener) :
         (imageView3.drawable as? Animatable)?.start()
         tvDay.resetMotion()
         tvDay.text = item.streak.formatDays()
-        materialTextView.text = if (item.isFrozen) "Серію заморожено" else "Твої дні поспіль"
-        checkbox.contentDescription = if (item.isToday) "Сьогодні виконано" else "Сьогодні ще не виконано"
-        checkbox.setImageResource(if (item.isToday) commonDrawable.ic_round_check_circle_24 else commonDrawable.ic_round_check_circle_outline_24)
+        bindAnswers(item, isAnimated = false)
+        checkbox.isVisible = item.isToday
+    }
+
+    // A finished lesson completes the day too, so a done day shows no bar
+    private fun ItemStreakBinding.bindAnswers(item: StreakModel, isAnimated: Boolean) {
+        val count = "${item.answers} з ${StreakRepository.RIGHT_ANSWERS} відповідей"
+        materialTextView.text = when {
+            item.isToday -> "Твої дні поспіль"
+            item.isFrozen -> "Серію заморожено\n$count"
+            else -> "Сьогодні $count"
+        }
+        progressBar.isVisible = !item.isToday
+        progressBar.max = StreakRepository.RIGHT_ANSWERS
+        progressBar.setProgressCompat(item.answers, isAnimated)
     }
 
     private fun ItemStreakBinding.bindDone(item: StreakModel) {

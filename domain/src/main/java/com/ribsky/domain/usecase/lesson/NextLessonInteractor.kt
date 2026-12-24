@@ -45,6 +45,6 @@ class NextLessonInteractorImpl(
         return paragraphInteractor.getParagraphs()
             .filter { isSub || it.isEnoughStars }
             .flatMap { paragraph -> lessons[paragraph.id].orEmpty().sortedBy { it.sort } }
-            .filter { !it.isInProgress() && (isSub || !it.hasPrem) }
+            .filter { !it.isInProgress() && it.isOpenFor(isSub) }
     }
 }

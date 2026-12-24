@@ -30,6 +30,7 @@ import com.ribsky.navigation.features.LessonsNavigation
 import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.MainNavigation
+import com.ribsky.navigation.features.MyNotesNavigation
 import com.ribsky.navigation.features.NotesNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ProfileNavigation
@@ -45,6 +46,7 @@ import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TestsNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.TopNavigation
+import com.ribsky.notes.nav.MyNotesNavigationImpl
 import com.ribsky.notes.nav.NotesNavigationImpl
 import com.ribsky.paywall.nav.PayWallNavigationImpl
 import com.ribsky.settings.nav.LibraryNavigationImpl
@@ -184,6 +186,10 @@ val navDi = module {
 
     factory<NotesNavigation> {
         NotesNavigationImpl()
+    }
+
+    factory<MyNotesNavigation> {
+        MyNotesNavigationImpl()
     }
 
     factory<ArticleNavigation> {

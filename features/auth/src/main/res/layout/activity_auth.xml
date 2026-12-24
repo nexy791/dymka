@@ -6,56 +6,111 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true">
 
-    <ImageView
-        android:id="@+id/image_view"
+    <!-- Scrolls only when a big font does not fit a small screen -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:scaleType="fitCenter"
-        app:layout_constraintHeight_max="400dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="1"
-        android:src="@drawable/cat_passed"
-        app:layout_constraintBottom_toTopOf="@+id/tv_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:importantForAccessibility="no" />
-
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/tv_title"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16sp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:fontFamily="@font/e_ukraine_medium"
-        android:gravity="center"
-        android:text="Вивчай українську мову разом із dymka"
-        android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-        android:textColor="?attr/colorOnSurface"
-        app:layout_constraintBottom_toTopOf="@+id/tv_description"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:accessibilityHeading="true"
-        tools:targetApi="p" />
-
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/tv_description"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/e_ukraine_medium"
-        android:gravity="center"
-        android:layout_marginHorizontal="16dp"
-        android:text="Твій кіт-помічник у вивченні мови 🇺🇦"
-        android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toTopOf="@+id/btn_auth"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.7" />
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:id="@+id/image_view"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/cat_passed"
+                app:layout_constraintBottom_toTopOf="@+id/tv_title"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHeight_max="260dp"
+                app:layout_constraintHeight_min="96dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/e_ukraine_medium"
+                android:gravity="center"
+                android:text="Вивчай українську мову разом із dymka"
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+                android:textColor="?attr/colorOnSurface"
+                app:layout_constraintBottom_toTopOf="@+id/lines"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/image_view"
+                tools:targetApi="p" />
+
+            <LinearLayout
+                android:id="@+id/lines"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tv_title">
+
+                <LinearLayout style="@style/AuthLine">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AuthLine.Emoji"
+                        android:text="💬" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AuthLine.Text"
+                        android:text="Уроки у вигляді чату з котом" />
+
+                </LinearLayout>
+
+                <LinearLayout style="@style/AuthLine">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AuthLine.Emoji"
+                        android:text="📝" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AuthLine.Text"
+                        android:text="Тести для підготовки до ЗНО/НМТ" />
+
+                </LinearLayout>
+
+                <LinearLayout style="@style/AuthLine">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AuthLine.Emoji"
+                        android:text="😺" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AuthLine.Text"
+                        android:text="Кіт пояснить кожну помилку" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.core.widget.NestedScrollView>
 
 
     <com.google.android.material.button.MaterialButton
@@ -63,8 +118,7 @@
         style="@style/Widget.Material3.Button.TonalButton.Icon"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16sp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="32dp"
         android:fontFamily="@font/e_ukraine_regular"
         android:text="Увійти в акаунт"
@@ -75,7 +129,8 @@
         app:iconTint="@color/md_theme_light_onPrimary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width" />
 
 
     <com.google.android.material.progressindicator.CircularProgressIndicator

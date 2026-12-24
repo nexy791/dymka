@@ -12,10 +12,12 @@ import com.ribsky.data.repository.ConfigRepositoryImpl
 import com.ribsky.data.repository.DataRepositoryImpl
 import com.ribsky.data.repository.FileRepositoryImpl
 import com.ribsky.data.repository.FreeHelpRepositoryImpl
+import com.ribsky.data.repository.FreeLessonRepositoryImpl
 import com.ribsky.data.repository.LessonProgressRepositoryImpl
 import com.ribsky.data.repository.LessonRepositoryImpl
 import com.ribsky.data.repository.ModerationRepositoryImpl
 import com.ribsky.data.repository.NotesRepositoryImpl
+import com.ribsky.data.repository.OfflineRepositoryImpl
 import com.ribsky.data.repository.ParagraphRepositoryImpl
 import com.ribsky.data.repository.SaveRepositoryImpl
 import com.ribsky.data.repository.SettingsRepositoryImpl
@@ -58,10 +60,12 @@ import com.ribsky.domain.repository.ConfigRepository
 import com.ribsky.domain.repository.DataRepository
 import com.ribsky.domain.repository.FileRepository
 import com.ribsky.domain.repository.FreeHelpRepository
+import com.ribsky.domain.repository.FreeLessonRepository
 import com.ribsky.domain.repository.LessonProgressRepository
 import com.ribsky.domain.repository.LessonRepository
 import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.NotesRepository
+import com.ribsky.domain.repository.OfflineRepository
 import com.ribsky.domain.repository.ParagraphRepository
 import com.ribsky.domain.repository.SaveRepository
 import com.ribsky.domain.repository.SettingsRepository
@@ -119,6 +123,22 @@ val dataDi = module {
 
     single<LessonProgressRepository> {
         LessonProgressRepositoryImpl(
+            storage = get()
+        )
+    }
+
+    single<FreeLessonRepository> {
+        FreeLessonRepositoryImpl(
+            phoneStorage = Storage.of(androidContext(), "phone")
+        )
+    }
+
+    single<OfflineRepository> {
+        OfflineRepositoryImpl(
+            context = get(),
+            firebaseStorage = get(),
+            fileService = get(),
+            lessonRepository = get(),
             storage = get()
         )
     }
@@ -341,7 +361,8 @@ val dataDi = module {
         NotesRepositoryImpl(
             notesDao = get(),
             noteMapper = get(),
-            subManager = get()
+            subManager = get(),
+            authRepository = get()
         )
     }
 

@@ -6,6 +6,7 @@ import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
 import com.ribsky.domain.model.note.BaseNoteModel
+import com.ribsky.domain.model.note.NoteGroup
 import com.ribsky.domain.model.note.NoteModel
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.notes.DeleteNoteUseCase
@@ -29,7 +30,7 @@ class NotesViewModel(
             if (result.isEmpty()) result = listOf(
                 NoteModel(
                     -1,
-                    "Тут поки що нічого немає \uD83D\uDE3F<br><br>Додавай будь-які повідомлення до конспекту, натиснувши на них в уроці",
+                    "Тут поки що нічого немає \uD83D\uDE3F<br><br>Додавай будь-які повідомлення до конспекту, натиснувши на них ${if (paragraphId == NoteGroup.BOT) "в чаті з котом" else "в уроці"}",
                     paragraphId
                 )
             )

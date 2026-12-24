@@ -152,6 +152,12 @@ object Analytics {
 
             val NOTES_OPEN = Event("notes_open")
 
+            val MY_NOTES_OPEN = Event("my_notes_open")
+
+            val MY_NOTES_SEARCH = Event("my_notes_search")
+
+            val MY_NOTES_SHARE = Event("my_notes_share")
+
             val NOTES_ADD = Event("notes_add")
 
             val NOTES_LIMIT = Event("notes_limit")
@@ -170,6 +176,12 @@ object Analytics {
 
             val NEXT_LESSON_FROM_FEED = Event("next_lesson_from_feed")
             val STARS_GOAL_CLICK = Event("stars_goal_click")
+            val STARS_GOAL_LESSON = Event("stars_goal_lesson")
+            val STARS_GOAL_TOPIC = Event("stars_goal_topic")
+            val FREE_LESSON_SHOW = Event("free_lesson_show")
+            val FREE_LESSON_OPEN = Event("free_lesson_open")
+            val TOPIC_DOWNLOAD_ON = Event("topic_download_on")
+            val TOPIC_DOWNLOAD_OFF = Event("topic_download_off")
             val FAVORITES_OPEN = Event("favorites_open")
             val NEXT_LESSON_FROM_LESSON = Event("next_lesson_from_lesson")
 

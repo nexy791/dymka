@@ -12,4 +12,6 @@ data class LessonApiModel(
     val content: String = "",
     val paragraphId: String = "",
     val hasPrem: Boolean = false,
+    val tasks: Int? = null,
+    val minutes: Int? = null,
 )

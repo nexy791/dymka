@@ -55,16 +55,19 @@ class StreakRepositoryImpl(
 
     override fun addRightAnswers(count: Int): Boolean {
         if (isTodayStreak()) return false
-        val today = getCurrentDayInMillis()
-        val isSameDay = storage[PREF_RIGHT_ANSWERS_DAY] == today
-        val answers = count + if (isSameDay) storage[PREF_RIGHT_ANSWERS] ?: 0 else 0
+        val answers = count + getRightAnswers()
         storage.edit {
-            it[PREF_RIGHT_ANSWERS_DAY] = today
+            it[PREF_RIGHT_ANSWERS_DAY] = getCurrentDayInMillis()
             it[PREF_RIGHT_ANSWERS] = answers
         }
         if (answers < StreakRepository.RIGHT_ANSWERS) return false
         setTodayStreak()
         return true
+    }
+
+    override fun getRightAnswers(): Int {
+        val isToday = storage[PREF_RIGHT_ANSWERS_DAY] == getCurrentDayInMillis()
+        return if (isToday) storage[PREF_RIGHT_ANSWERS] ?: 0 else 0
     }
 
     // A negative number of days means that the clock was set back

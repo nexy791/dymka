@@ -15,12 +15,15 @@ import com.ribsky.domain.usecase.auth.IsGuestUseCase
 import com.ribsky.domain.usecase.best.GetBestWordUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.config.GetPromoUseCase
+import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.lesson.NextLessonInteractor
+import com.ribsky.domain.usecase.notes.GetAllNotesUseCase
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.StreakFreezeInteractor
 import com.ribsky.feed.model.StarGoalModel
+import com.ribsky.feed.model.TopicLimitModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -35,6 +38,8 @@ class FeedViewModel(
     private val getPromoUseCase: GetPromoUseCase,
     private val nextLessonInteractor: NextLessonInteractor,
     private val isGuestUseCase: IsGuestUseCase,
+    private val lessonInteractor: LessonInteractor,
+    private val getAllNotesUseCase: GetAllNotesUseCase,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
     private val _paragraphsStatus: MutableLiveData<Resource<List<BaseParagraphModel>>> =
@@ -47,6 +52,9 @@ class FeedViewModel(
 
     private val _nextLesson = MutableLiveData<NextLesson?>()
     val nextLesson: LiveData<NextLesson?> get() = _nextLesson
+
+    private val _notesCount = MutableLiveData<Int>()
+    val notesCount: LiveData<Int> get() = _notesCount
 
     private val _starGoal = MutableLiveData<StarGoalModel?>()
     val starGoal: LiveData<StarGoalModel?> get() = _starGoal
@@ -72,11 +80,19 @@ class FeedViewModel(
             val paragraphs = paragraphInteractor.getParagraphs()
             val list = paragraphs.sortedBy { it.sort }
             _nextLesson.value = nextLessonInteractor.getNextLesson(isSub)
+            _notesCount.value = getAllNotesUseCase.invoke().size
             // The subscription opens all the topics
             _starGoal.value = if (isSub) null else StarGoalModel.create(list)
             _paragraphsStatus.value = Resource.success(list)
         }
     }
+
+    /** Null when the topic is open. */
+    suspend fun getLimit(topicId: String): TopicLimitModel? = TopicLimitModel.create(
+        topicId,
+        paragraphInteractor.getParagraphs().sortedBy { it.sort },
+        lessonInteractor.getLessons()
+    )
 
     fun getPromo() {
         viewModelScope.launch {
@@ -94,5 +110,7 @@ class FeedViewModel(
     val isStreakFrozen get() = streakFreezeInteractor.isFrozen()
 
     val streakHistory get() = streakFreezeInteractor.getHistory()
+
+    val rightAnswers get() = streakFreezeInteractor.getRightAnswers()
 
 }

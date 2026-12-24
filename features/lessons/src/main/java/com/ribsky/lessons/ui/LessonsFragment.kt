@@ -6,6 +6,8 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,6 +17,7 @@ import com.google.android.material.transition.MaterialSharedAxis
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.base.BaseFragment
+import com.ribsky.common.ui.recycler.limitContentWidth
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
@@ -34,11 +37,14 @@ import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.dialogs.factory.success.LessonSummarySheet
 import com.ribsky.dialogs.factory.success.ReviewAction
 import com.ribsky.domain.model.lesson.BaseLessonModel
+import com.ribsky.domain.model.offline.OfflineTopic
 import com.ribsky.lessons.adapter.lessons.header.LessonsHeaderAdapter
 import com.ribsky.lessons.adapter.lessons.item.LessonsAdapter
 import com.ribsky.lessons.adapter.notes.NotesAdapter
+import com.ribsky.lessons.adapter.offline.OfflineTopicAdapter
 import com.ribsky.lessons.adapter.stars.StarAdapter
 import com.ribsky.lessons.databinding.FragmentLessonsBinding
+import com.ribsky.lessons.dialogs.free.FreeLessonSheet
 import com.ribsky.lessons.dialogs.info.LessonInfoDialog
 import com.ribsky.lessons.model.LessonResult
 import com.ribsky.lessons.model.StarModel
@@ -55,6 +61,7 @@ import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
 import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.show
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -78,6 +85,7 @@ class LessonsFragment :
     private var adapterHeader: LessonsHeaderAdapter? = null
     private var adapterStar: StarAdapter? = null
     private var adapterNotes: NotesAdapter? = null
+    private var adapterOffline: OfflineTopicAdapter? = null
     private var adapterItem: LessonsAdapter? = null
 
     // A finished lesson changes the cards in place
@@ -220,7 +228,8 @@ class LessonsFragment :
         adapterStar = StarAdapter {
             processStarClick(it)
         }
-        adapter = ConcatAdapter(adapterHeader, adapterStar, adapterNotes, adapterItem)
+        adapterOffline = OfflineTopicAdapter(::processOfflineClick)
+        adapter = ConcatAdapter(adapterHeader, adapterStar, adapterNotes, adapterOffline, adapterItem)
     }
 
     private fun processStarClick(star: StarModel) {
@@ -234,6 +243,7 @@ class LessonsFragment :
 
     private fun initRecycler() = with(binding.recyclerView) {
         layoutManager = LinearLayoutManager(activity)
+        limitContentWidth()
         adapter = this@LessonsFragment.adapter
     }
 
@@ -256,6 +266,21 @@ class LessonsFragment :
                 if (view != null) showContent()
             }
         }
+        observeOfflineTopic()
+    }
+
+    private fun observeOfflineTopic() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.getOfflineTopic(paragraphId).collect(::showOfflineTopic)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The internet or the subscription may be back
+        if (internetManager.isOnline()) viewModel.updateOfflineTopic(paragraphId)
     }
 
     // Set by the card on the main screen. It opens once, not every time the list is updated
@@ -280,22 +305,48 @@ class LessonsFragment :
         if (internetManager.isOnline() || viewModel.isFileExists(model.content)) {
             val dialog = if (model.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
-            } else if (model.hasPrem && !viewModel.isSub) {
-                navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.LESSON) }
+            } else if (!model.isOpenFor(viewModel.isSub)) {
+                createClosedLessonDialog(model)
             } else {
-                LessonInfoDialog.newInstance(model.id) {
-                    viewModel.saveLastLesson(it)
-                    lessonNavigation.navigate(
-                        requireContext(),
-                        LessonNavigation.Params(it),
-                        lessonListener
-                    )
-                }
+                LessonInfoDialog.newInstance(model.id, ::openLesson)
             }
             showBottomSheetDialog(dialog)
         } else {
-            showConnectionError()
+            showConnectionError { processLessonClick(model) }
         }
+    }
+
+    // One lesson with Преміум is free for everybody, the next one needs the subscription
+    private fun createClosedLessonDialog(model: BaseLessonModel) = if (viewModel.isFreeLessonAvailable) {
+        FreeLessonSheet(model) {
+            viewModel.openFreeLesson(model)
+            openLesson(model.id)
+        }
+    } else {
+        navigateSub(
+            viewModel.discount,
+            viewModel.freeLesson?.let { "Твій безкоштовний Преміум-урок — «${it.name}». Усі інші відкриває підписка" }
+        ) { shopNavigation.open(requireContext(), ShopSource.LESSON) }
+    }
+
+    private fun openLesson(id: String) {
+        viewModel.saveLastLesson(id)
+        lessonNavigation.navigate(requireContext(), LessonNavigation.Params(id), lessonListener)
+    }
+
+    private fun processOfflineClick(topic: OfflineTopic) {
+        if (!topic.isOn && !internetManager.isOnline()) {
+            showConnectionError { processOfflineClick(topic) }
+            return
+        }
+        Analytics.logEvent(if (topic.isOn) Analytics.Event.TOPIC_DOWNLOAD_OFF else Analytics.Event.TOPIC_DOWNLOAD_ON)
+        viewModel.setOffline(paragraphId, !topic.isOn)
+    }
+
+    private fun showOfflineTopic(topic: OfflineTopic) {
+        // Nothing to download in a topic that has no open lessons yet
+        adapterOffline?.submitList(listOf(topic).filter { it.count > 0 })
+        adapterItem?.downloaded = topic.lessons
     }
 
     private fun showPayWall(onLater: () -> Unit, onSkipped: () -> Unit) = viewModel.isNeedToShowPayWall {
@@ -322,6 +373,7 @@ class LessonsFragment :
     override fun clear() {
         adapter = null
         adapterHeader = null
+        adapterOffline = null
         adapterItem = null
     }
 }

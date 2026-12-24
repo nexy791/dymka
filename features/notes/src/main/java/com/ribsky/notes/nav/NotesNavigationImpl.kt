@@ -11,6 +11,7 @@ class NotesNavigationImpl : NotesNavigation {
         navigation.startActivity(
             Intent(navigation, NotesActivity::class.java).apply {
                 putExtra(NotesNavigation.KEY_PARAGRAPH_ID, params.paragraphId)
+                putExtra(NotesNavigation.KEY_TITLE, params.title)
             }
         )
     }

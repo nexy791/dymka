@@ -32,6 +32,10 @@ class ConnectionErrorFactory(
     }
 
     companion object {
+        /** The same with «Спробувати ще раз». */
+        fun Fragment.showConnectionError(onRetry: () -> Unit) =
+            showBottomSheetDialog(ConnectionRetrySheet({ openWifiSettings() }, onRetry))
+
         fun Fragment.showConnectionError() =
             showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
     }

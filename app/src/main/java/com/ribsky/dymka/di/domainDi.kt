@@ -70,6 +70,8 @@ import com.ribsky.domain.usecase.data.LoadDataUseCase
 import com.ribsky.domain.usecase.data.LoadDataUseCaseImpl
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCaseImpl
+import com.ribsky.domain.usecase.lesson.FreeLessonInteractor
+import com.ribsky.domain.usecase.lesson.FreeLessonInteractorImpl
 import com.ribsky.domain.usecase.lesson.GetLessonContentUseCase
 import com.ribsky.domain.usecase.lesson.GetLessonContentUseCaseImpl
 import com.ribsky.domain.usecase.lesson.LessonInteractor
@@ -84,8 +86,12 @@ import com.ribsky.domain.usecase.notes.AddNoteUseCase
 import com.ribsky.domain.usecase.notes.AddNoteUseCaseImpl
 import com.ribsky.domain.usecase.notes.DeleteNoteUseCase
 import com.ribsky.domain.usecase.notes.DeleteNoteUseCaseImpl
+import com.ribsky.domain.usecase.notes.GetAllNotesUseCase
+import com.ribsky.domain.usecase.notes.GetAllNotesUseCaseImpl
 import com.ribsky.domain.usecase.notes.GetNotesUseCase
 import com.ribsky.domain.usecase.notes.GetNotesUseCaseImpl
+import com.ribsky.domain.usecase.offline.OfflineTopicInteractor
+import com.ribsky.domain.usecase.offline.OfflineTopicInteractorImpl
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractorImpl
 import com.ribsky.domain.usecase.save.SaveWordInteractor
@@ -193,6 +199,7 @@ val domainUi = module {
         SignOutUseCaseImpl(
             authRepository = get(),
             syncUserUseCase = get(),
+            notesRepository = get(),
         )
     }
 
@@ -278,7 +285,23 @@ val domainUi = module {
     factory<LessonInteractor> {
         LessonInteractorImpl(
             lessonsRepository = get(),
-            activeRepository = get()
+            activeRepository = get(),
+            freeLessonRepository = get()
+        )
+    }
+
+    // One for the whole app: the download goes on when the topic is closed
+    single<OfflineTopicInteractor> {
+        OfflineTopicInteractorImpl(
+            offlineRepository = get(),
+            lessonInteractor = get()
+        )
+    }
+
+    factory<FreeLessonInteractor> {
+        FreeLessonInteractorImpl(
+            freeLessonRepository = get(),
+            lessonRepository = get()
         )
     }
 
@@ -470,6 +493,12 @@ val domainUi = module {
     factory<GetStarsUseCase> {
         GetStarsUseCaseImpl(
             activeRepository = get()
+        )
+    }
+
+    factory<GetAllNotesUseCase> {
+        GetAllNotesUseCaseImpl(
+            notesRepository = get()
         )
     }
 

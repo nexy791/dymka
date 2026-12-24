@@ -183,6 +183,12 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
+            android:name="com.ribsky.notes.ui.all.MyNotesActivity"
+            android:label="Мій конспект"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name="com.ribsky.notes.ui.NotesActivity"
             android:label="Конспект"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"

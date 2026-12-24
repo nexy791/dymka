@@ -35,6 +35,9 @@ interface StreakRepository {
     /** Counts the right answers of the day. True when these ones have completed the day of the streak. */
     fun addRightAnswers(count: Int): Boolean
 
+    /** The right answers of today, zero in the morning. They are counted only until the day is done. */
+    fun getRightAnswers(): Int
+
     fun getStreakLastDay(): Long
 
     fun setCurrentStreak(streak: Int)

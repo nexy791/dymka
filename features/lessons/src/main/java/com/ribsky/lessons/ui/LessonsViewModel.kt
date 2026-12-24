@@ -7,12 +7,15 @@ import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
 import com.ribsky.domain.model.lesson.BaseLessonModel
+import com.ribsky.domain.model.offline.OfflineTopic
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
 import com.ribsky.domain.usecase.active.AddActiveLessonUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
+import com.ribsky.domain.usecase.lesson.FreeLessonInteractor
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.lesson.NextLessonInteractor
+import com.ribsky.domain.usecase.offline.OfflineTopicInteractor
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
 import com.ribsky.domain.usecase.stars.AddStarsToLessonUseCase
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
@@ -22,6 +25,7 @@ import com.ribsky.domain.usecase.streak.StreakReminderInteractor
 import com.ribsky.domain.usecase.top.TopInteractor
 import com.ribsky.lessons.model.LessonResult
 import com.ribsky.lessons.model.StarModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class LessonsViewModel(
@@ -38,6 +42,8 @@ class LessonsViewModel(
     private val topInteractor: TopInteractor,
     private val nextLessonInteractor: NextLessonInteractor,
     private val streakReminderInteractor: StreakReminderInteractor,
+    private val freeLessonInteractor: FreeLessonInteractor,
+    private val offlineTopicInteractor: OfflineTopicInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
     private val _lessonsStatus: MutableLiveData<Resource<List<BaseLessonModel>>> =
@@ -50,6 +56,24 @@ class LessonsViewModel(
 
     val lessons get() = _lessonsStatus.value?.data
 
+    /** The Преміум lesson that the user has already opened for free. */
+    var freeLesson: BaseLessonModel? = null
+        private set
+
+    val isFreeLessonAvailable get() = freeLessonInteractor.isAvailable()
+
+    fun openFreeLesson(lesson: BaseLessonModel) {
+        freeLessonInteractor.open(lesson.id)
+        getLessons(lesson.paragraphId)
+    }
+
+    fun getOfflineTopic(id: String): Flow<OfflineTopic> = offlineTopicInteractor.getTopic(id) { isSub }
+
+    fun setOffline(id: String, isOn: Boolean) =
+        if (isOn) offlineTopicInteractor.turnOn(id, isSub) else offlineTopicInteractor.turnOff(id)
+
+    fun updateOfflineTopic(id: String) = offlineTopicInteractor.update(id, isSub)
+
     fun isFileExists(content: String) = isContentExistsUseCase.invoke(content)
 
     fun updateTodayStreak() {
@@ -60,6 +84,7 @@ class LessonsViewModel(
         viewModelScope.launch {
             _lessonsStatus.value = Resource.loading()
             val lessons = lessonInteractor.getLessons(id)
+            freeLesson = freeLessonInteractor.getLesson()
             _lessonsStatus.value = Resource.success(lessons.sortedBy { it.sort })
             getParagraph(id)
         }

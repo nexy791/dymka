@@ -95,6 +95,7 @@ fun testsDb(context: Context): TestsDataBase {
 
 fun lessonsDb(context: Context): LessonsDataBase {
     return Room.databaseBuilder(context, LessonsDataBase::class.java, LessonsDataBase.DATABASE_NAME)
+        .addMigrations(LessonsDataBase.MIGRATION_4_5)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
@@ -151,6 +152,7 @@ fun notesDb(context: Context): NotesDataBase {
         NotesDataBase::class.java,
         NotesDataBase.DATABASE_NAME
     )
+        .addMigrations(NotesDataBase.MIGRATION_1_2)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }

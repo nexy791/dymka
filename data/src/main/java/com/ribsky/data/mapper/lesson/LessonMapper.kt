@@ -18,6 +18,8 @@ class LessonMapperImpl : LessonMapper {
             hasPrem = input.hasPrem,
             isDone = false,
             stars = 0,
+            tasks = input.tasks,
+            minutes = input.minutes,
         )
     }
 }

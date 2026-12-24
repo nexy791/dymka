@@ -7,10 +7,15 @@ class SubPrompt {
 
     companion object {
 
-        fun navigateSub(billingState: BillingState?, callback: () -> Unit, ): BottomSheetDialogFragment {
+        /** @param description instead of the usual text */
+        fun navigateSub(
+            billingState: BillingState?,
+            description: String? = null,
+            callback: () -> Unit,
+        ): BottomSheetDialogFragment {
             return when (billingState) {
-                is BillingState.WelcomeDiscount -> SubPromptWelcomeFactory(billingState, callback)
-                else -> SubPromptFactory(billingState, callback)
+                is BillingState.WelcomeDiscount -> SubPromptWelcomeFactory(billingState, callback, description)
+                else -> SubPromptFactory(billingState, callback, description)
             }
         }
     }

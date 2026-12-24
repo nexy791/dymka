@@ -16,6 +16,9 @@ interface StreakFreezeInteractor {
     fun takeFreeze(): StreakFreeze?
 
     fun getHistory(): StreakHistory
+
+    /** How many right answers of [StreakRepository.RIGHT_ANSWERS] there are today. */
+    fun getRightAnswers(): Int
 }
 
 class StreakFreezeInteractorImpl(
@@ -39,4 +42,6 @@ class StreakFreezeInteractorImpl(
     }
 
     override fun getHistory(): StreakHistory = streakRepository.getHistory()
+
+    override fun getRightAnswers(): Int = streakRepository.getRightAnswers()
 }

@@ -20,9 +20,11 @@ class FileServiceImpl(
     // Apart from the encrypted files that the versions up to 3.0.4 left in the cache under the same names
     private val folder get() = File(context.cacheDir, "content")
 
+    private val keptFiles = KeptFiles(context)
+
     override suspend fun downloadAndGetFile(content: String): Result<File> = runCatching {
         val gsRef = storage.getReferenceFromUrl(content)
-        val localFile = File(folder, gsRef.name)
+        val localFile = keptFiles.find(gsRef.name) ?: File(folder, gsRef.name)
 
         if (!localFile.exists()) {
             if (!internetManager.isOnline()) throw Exceptions.NoInternetException()
@@ -52,9 +54,16 @@ class FileServiceImpl(
     override fun isFileExists(content: String): Boolean {
         if (content.isBlank()) return false
         val gsRef = storage.getReferenceFromUrl(content)
-        val localFile = File(folder, gsRef.name)
+        val localFile = keptFiles.find(gsRef.name) ?: File(folder, gsRef.name)
         return localFile.exists()
     }
+
+    override suspend fun keep(content: String): Result<File> = downloadAndGetFile(content).mapCatching(keptFiles::add)
+
+    override fun isKept(content: String): Boolean =
+        content.isNotBlank() && keptFiles.find(storage.getReferenceFromUrl(content).name) != null
+
+    override fun release(content: String) = keptFiles.remove(storage.getReferenceFromUrl(content).name)
 
     override suspend fun delete() {
         context.cacheDir.deleteRecursively()

@@ -1,11 +1,13 @@
 package com.ribsky.feed.ui
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isGone
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
@@ -15,6 +17,7 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.auth.save.SaveProgressAdapter
 import com.ribsky.auth.save.SaveProgressSheet
 import com.ribsky.common.base.BaseFragment
+import com.ribsky.common.ui.recycler.limitContentWidth
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
@@ -24,22 +27,25 @@ import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.startLoading
 import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
-import com.ribsky.dialogs.factory.limit.LimitFactory
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.best.BaseBestWordModel
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
 import com.ribsky.domain.model.promo.BasePromoModel
+import com.ribsky.feed.R
 import com.ribsky.feed.adapter.goal.StarGoalAdapter
 import com.ribsky.feed.adapter.lm.FeedSpanSizeLookup
 import com.ribsky.feed.adapter.next.NextLessonAdapter
+import com.ribsky.feed.adapter.notes.MyNotesAdapter
 import com.ribsky.feed.adapter.paragraph.ParagraphAdapter
 import com.ribsky.feed.adapter.promo.PromoAdapter
 import com.ribsky.feed.adapter.streak.StreakAdapter
 import com.ribsky.feed.adapter.word.BestWordAdapter
 import com.ribsky.feed.databinding.FragmentFeedBinding
+import com.ribsky.feed.dialogs.limit.TopicLimitSheet
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.LessonsNavigation
+import com.ribsky.navigation.features.MyNotesNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShareWordNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -47,6 +53,8 @@ import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StreakCalendarNavigation
 import com.ribsky.navigation.features.open
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -56,6 +64,7 @@ class FeedFragment :
 
     private val shopNavigation: ShopNavigation by inject()
     private val lessonsNavigation: LessonsNavigation by inject()
+    private val myNotesNavigation: MyNotesNavigation by inject()
     private val betaNavigation: BetaNavigation by inject()
     private val shareNavigation: ShareWordNavigation by inject()
     private val shareStreakNavigation: ShareStreakNavigation by inject()
@@ -64,11 +73,14 @@ class FeedFragment :
     private var adapter: ConcatAdapter? = null
     private var adapterSaveProgress: SaveProgressAdapter? = null
     private var adapterNextLesson: NextLessonAdapter? = null
+    private var adapterMyNotes: MyNotesAdapter? = null
     private var adapterBestWord: BestWordAdapter? = null
     private var adapterPromo: PromoAdapter? = null
     private var adapterStarGoal: StarGoalAdapter? = null
     private var adapterParagraph: ParagraphAdapter? = null
     private var adapterStreak: StreakAdapter? = null
+
+    private var limitJob: Job? = null
 
     // The adapters outlive the view, so the screen is full at once when the user comes back to it
     private val isLoaded get() = (adapterParagraph?.itemCount ?: 0) > 0
@@ -99,6 +111,8 @@ class FeedFragment :
             Analytics.logEvent(Analytics.Event.NEXT_LESSON_FROM_FEED)
             openTopic(LessonsNavigation.Params(it.lesson.paragraphId, it.lesson.id))
         }
+
+        adapterMyNotes = MyNotesAdapter { myNotesNavigation.navigate(requireContext()) }
 
         adapterBestWord = BestWordAdapter { id ->
             shareNavigation.navigate(requireContext(), ShareWordNavigation.Params(id))
@@ -150,13 +164,14 @@ class FeedFragment :
 
         adapterStarGoal = StarGoalAdapter {
             Analytics.logEvent(Analytics.Event.STARS_GOAL_CLICK)
-            showLimit(it.stars, it.needStars)
+            showLimit(it.nextTopicId)
         }
 
         this@FeedFragment.adapter =
             ConcatAdapter(
                 adapterSaveProgress,
                 adapterNextLesson,
+                adapterMyNotes,
                 adapterBestWord,
                 adapterPromo,
                 adapterStreak,
@@ -183,35 +198,57 @@ class FeedFragment :
                 LessonsNavigation.Params(model.id, card = card)
             )
         } else {
-            showLimit(model.starsHave, model.stars)
+            showLimit(model.id)
         }
     }
 
-    private fun showLimit(stars: Int, needStars: Int) = showBottomSheetDialog(
-        LimitFactory(
-            onConfirm = {},
-            onDismiss = {
-                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireActivity(), ShopSource.STARS) })
-            },
-            stars = stars,
-            needStars = needStars
-        ).createDialog()
-    )
+    private fun showLimit(topicId: String) {
+        // The lessons are read first, a second tap would open a second sheet
+        if (limitJob?.isActive == true) return
+        limitJob = viewLifecycleOwner.lifecycleScope.launch {
+            val limit = viewModel.getLimit(topicId) ?: return@launch
+            showBottomSheetDialog(TopicLimitSheet(
+                limit = limit,
+                onLesson = {
+                    Analytics.logEvent(Analytics.Event.STARS_GOAL_LESSON)
+                    openTopic(LessonsNavigation.Params(limit.topicId, it.id))
+                },
+                onTopic = {
+                    Analytics.logEvent(Analytics.Event.STARS_GOAL_TOPIC)
+                    openTopic(LessonsNavigation.Params(limit.topicId))
+                },
+                onPrem = {
+                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireActivity(), ShopSource.STARS) })
+                }
+            ))
+        }
+    }
 
     private fun initRecycler() = with(binding.recyclerView) {
-        layoutManager = GridLayoutManager(requireContext(), 2).apply {
-            spanSizeLookup = FeedSpanSizeLookup {
-                listOf(
-                    adapterSaveProgress,
-                    adapterNextLesson,
-                    adapterBestWord,
-                    adapterPromo,
-                    adapterStreak,
-                    adapterStarGoal
-                ).sumOf { it?.itemCount ?: 0 }
-            }
+        layoutManager = GridLayoutManager(requireContext(), topicsInRow).apply {
+            spanSizeLookup = FeedSpanSizeLookup({ spanCount }, ::getCardsCount)
         }
+        limitContentWidth { it < getCardsCount() }
         adapter = this@FeedFragment.adapter
+    }
+
+    private val topicsInRow get() = resources.getInteger(R.integer.topics_in_row)
+
+    private fun getCardsCount(): Int = listOf(
+        adapterSaveProgress,
+        adapterNextLesson,
+        adapterMyNotes,
+        adapterBestWord,
+        adapterPromo,
+        adapterStreak,
+        adapterStarGoal
+    ).sumOf { it?.itemCount ?: 0 }
+
+    // A tablet turns or a screen unfolds without a new view
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (view == null) return
+        (binding.recyclerView.layoutManager as? GridLayoutManager)?.spanCount = topicsInRow
     }
 
     // The words are asked for in onResume
@@ -232,6 +269,9 @@ class FeedFragment :
         }
         nextLesson.observe(viewLifecycleOwner) {
             adapterNextLesson?.submitList(listOfNotNull(it))
+        }
+        notesCount.observe(viewLifecycleOwner) {
+            adapterMyNotes?.submitList(listOf(it))
         }
         starGoal.observe(viewLifecycleOwner) {
             adapterStarGoal?.submitList(listOfNotNull(it))
@@ -271,7 +311,8 @@ class FeedFragment :
                     streak = viewModel.currentStreak,
                     isToday = viewModel.isTodayStreak,
                     isFrozen = viewModel.isStreakFrozen,
-                    history = viewModel.streakHistory
+                    history = viewModel.streakHistory,
+                    answers = viewModel.rightAnswers
                 )
             )
         )

@@ -8,8 +8,11 @@ interface NotesRepository {
 
     suspend fun getNotesForParagraph(paragraphId: String): List<BaseNoteModel>
 
+    suspend fun getNotes(): List<BaseNoteModel>
+
     suspend fun deleteNote(id: Int)
 
-    suspend fun deleteAll()
+    /** @param owner the id of the account, it may be signed out already */
+    suspend fun deleteAll(owner: String)
 
 }

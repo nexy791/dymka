@@ -10,4 +10,7 @@ data class LessonModel(
     override val hasPrem: Boolean,
     override var isDone: Boolean,
     override var stars: Int,
+    override val tasks: Int? = null,
+    override val minutes: Int? = null,
+    override var isGift: Boolean = false,
 ) : BaseLessonModel

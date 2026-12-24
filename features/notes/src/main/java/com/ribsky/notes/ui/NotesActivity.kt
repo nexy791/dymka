@@ -7,6 +7,7 @@ import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.ui.recycler.limitContentWidth
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
@@ -47,6 +48,7 @@ class NotesActivity :
 
     override fun initView() {
         Analytics.logEvent(Analytics.Event.NOTES_OPEN)
+        args.getString(NotesNavigation.KEY_TITLE)?.let { binding.tvTitle.text = it }
         initState()
         initBtns()
         initBackPressed()
@@ -84,6 +86,7 @@ class NotesActivity :
     private fun initRecycler() = with(binding) {
         recyclerView.apply {
             layoutManager = LinearLayoutManager(this@NotesActivity)
+            limitContentWidth()
             adapter = this@NotesActivity.adapter
         }
     }

@@ -17,11 +17,13 @@ class DeleteAccountUseCaseImpl(
     private val moderationRepository: ModerationRepository,
 ) : DeleteAccountUseCase {
 
-    override suspend fun invoke(token: String?): Result<Unit> =
-        authRepository.deleteAccount(token).onSuccess {
+    override suspend fun invoke(token: String?): Result<Unit> {
+        val owner = authRepository.token.orEmpty()
+        return authRepository.deleteAccount(token).onSuccess {
             // They exist only on the device, so an ordinary sign-out must keep them.
-            notesRepository.deleteAll()
+            notesRepository.deleteAll(owner)
             moderationRepository.unblockAll()
             clearRepository.clear()
         }
+    }
 }

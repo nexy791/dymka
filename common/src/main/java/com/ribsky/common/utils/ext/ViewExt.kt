@@ -141,6 +141,10 @@ class ViewExt {
 
         fun Int.formatTasks(): String = plural("завдання", "завдання", "завдань")
 
+        fun Int.formatLessons(): String = plural("урок", "уроки", "уроків")
+
+        fun Int.formatNotes(): String = plural("запис", "записи", "записів")
+
         fun Fragment.showBottomSheetDialog(dialog: BottomSheetDialogFragment) {
             activity?.let { a ->
                 (a as? AppCompatActivity?)?.showBottomSheetDialog(dialog)

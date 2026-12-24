@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain layout: a card would tell TalkBack that it is a card and not a button -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    android:background="@drawable/bg_collaboration"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp"
+    android:stateListAnimator="@animator/press_scale">
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_tile"
+        android:backgroundTint="#3DFFFFFF"
+        android:importantForAccessibility="no"
+        android:padding="9dp"
+        android:src="@drawable/ic_round_handshake_24"
+        app:tint="@color/white" />
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0"
+            android:text="Співпраця"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            app:fontFamily="@font/e_ukraine_bold" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:letterSpacing="0"
+            android:text="Відео про dymka, пропозиції та ідеї"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="@color/white"
+            app:fontFamily="@font/e_ukraine_regular" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <!-- The arrow has 8dp of empty space on both sides inside its picture -->
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="-4dp"
+        android:layout_marginEnd="-8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_round_navigate_next_24"
+        app:tint="@color/white" />
+
+</LinearLayout>

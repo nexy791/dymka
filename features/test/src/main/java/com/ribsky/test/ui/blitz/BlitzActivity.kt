@@ -169,7 +169,7 @@ class BlitzActivity :
             when (result.status) {
                 Resource.Status.LOADING -> binding.round.root.isGone = true
                 Resource.Status.SUCCESS -> updateStage(result.data!!)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
+                Resource.Status.ERROR -> showErrorDialog(result.exception, ::load) { finish() }
             }
         }
         word.observe(this@BlitzActivity) { updateWord(it) }

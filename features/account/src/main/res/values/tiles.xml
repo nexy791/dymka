@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LinearLayout: 1 is vertical, 0 is horizontal -->
+    <integer name="profile_tiles">1</integer>
+
+    <style name="ProfileTilesRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>

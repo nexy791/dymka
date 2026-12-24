@@ -25,7 +25,7 @@ class ExplainRepositoryImpl(
             .call(mapOf("question" to question, "isLesson" to true, "isPremium" to subManager.isSub()))
             .await()
             .data as Map<*, *>
-        Result.success(result["answer"] as String)
+        Result.success(result["answer"] as? String ?: throw ExplainRepository.RefusedException())
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

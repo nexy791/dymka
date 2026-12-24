@@ -132,7 +132,7 @@ class GamesFragment :
         testStatus.observeResource(
             viewLifecycleOwner,
             onLoading = ::loadContent,
-            onError = { showErrorAndGoBack(it) }
+            onError = { showErrorAndGoBack(it, ::getTests) }
         ) { data ->
             adapter?.submitList(data) {
                 // The list is compared in the background, the screen may be closed by then

@@ -4,6 +4,9 @@ enum class PurchaseState {
     /** The user has Premium now. */
     ACTIVE,
 
+    /** The user has closed the window of the store. Nothing has been paid. */
+    CANCELLED,
+
     /** The store waits for the payment, Premium comes after it. */
     PENDING,
 

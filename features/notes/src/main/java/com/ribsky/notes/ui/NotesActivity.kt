@@ -1,6 +1,5 @@
 package com.ribsky.notes.ui
 
-import androidx.activity.addCallback
 import androidx.core.text.parseAsHtml
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
@@ -8,7 +7,6 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.ui.recycler.limitContentWidth
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
@@ -51,7 +49,6 @@ class NotesActivity :
         args.getString(NotesNavigation.KEY_TITLE)?.let { binding.tvTitle.text = it }
         initState()
         initBtns()
-        initBackPressed()
         initAdapterAndRecycler()
     }
 
@@ -121,7 +118,7 @@ class NotesActivity :
             onLoading = { state?.showLoading() },
             onError = {
                 state?.showContent()
-                showErrorDialog(it?.localizedMessage)
+                showErrorDialog(it, { getNotesForParagraph(paragraphId) })
             }
         ) {
             state?.showContent()
@@ -150,17 +147,6 @@ class NotesActivity :
                     showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@NotesActivity, ShopSource.NOTES) })
                 }
             ).createDialog())
-        }
-    }
-
-    private fun initBackPressed() {
-        onBackPressedDispatcher.addCallback(this) {
-            showExitAlert(
-                positiveAction = {
-                    finish()
-                },
-                negativeAction = { }
-            )
         }
     }
 

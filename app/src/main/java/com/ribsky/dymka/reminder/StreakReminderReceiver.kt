@@ -19,6 +19,7 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.formatDays
 import com.ribsky.domain.model.streak.StreakReminder
 import com.ribsky.domain.usecase.streak.StreakReminderInteractor
 import com.ribsky.dymka.R
+import com.ribsky.navigation.features.MainNavigation
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -31,21 +32,38 @@ class StreakReminderReceiver : BroadcastReceiver(), KoinComponent {
         val reminder = streakReminderInteractor.getReminder()
         when {
             reminder == null -> NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
-            intent.action == ACTION_REMIND -> show(context, reminder)
+            intent.action == ACTION_REMIND || intent.action == ACTION_REMIND_AGAIN -> show(context, reminder)
+            intent.action == ACTION_LATER -> remindLater(context)
         }
         scheduleNext(context)
+    }
+
+    private fun remindLater(context: Context) {
+        Analytics.logEvent(Analytics.Event.REMINDER_LATER)
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        val time = streakReminderInteractor.getLaterTime() ?: return
+        setAlarm(context, time, ACTION_REMIND_AGAIN)
     }
 
     // Inexact: the time does not matter to the minute, and an exact alarm needs a permission
     private fun scheduleNext(context: Context) {
         val time = streakReminderInteractor.getNextTime() ?: return
-        val intent = Intent(context, StreakReminderReceiver::class.java).setAction(ACTION_REMIND)
+        setAlarm(context, time, ACTION_REMIND)
+    }
+
+    private fun setAlarm(context: Context, time: Long, action: String) =
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             time,
-            PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+            getBroadcast(context, action)
         )
-    }
+
+    private fun getBroadcast(context: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, StreakReminderReceiver::class.java).setAction(action),
+        PendingIntent.FLAG_IMMUTABLE
+    )
 
     // Checked in isAllowed
     @SuppressLint("MissingPermission")
@@ -69,6 +87,8 @@ class StreakReminderReceiver : BroadcastReceiver(), KoinComponent {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setContentIntent(getOpenIntent(context))
                 .setAutoCancel(true)
+                .addAction(0, "Почати урок", getLessonIntent(context))
+                .addAction(0, "Нагадати за годину", getBroadcast(context, ACTION_LATER))
                 .build()
         )
         Analytics.logEvent(Analytics.Event.REMINDER_SHOW)
@@ -108,9 +128,26 @@ class StreakReminderReceiver : BroadcastReceiver(), KoinComponent {
             )
         }
 
-    private companion object {
-        const val ACTION_REMIND = "com.ribsky.dymka.reminder.REMIND"
-        const val CHANNEL_ID = "streak_reminder"
+    // Without the flag above: the app starts again and gets what it has to open
+    private fun getLessonIntent(context: Context): PendingIntent? =
+        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            it.putExtra(Analytics.Event.REMINDER_OPEN.param, true)
+            it.putExtra(MainNavigation.Type.NEXT_LESSON.key, MainNavigation.Type.NEXT_LESSON.key)
+            PendingIntent.getActivity(
+                context,
+                REQUEST_LESSON,
+                it,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+        }
+
+    companion object {
         const val NOTIFICATION_ID = 1
+
+        private const val ACTION_REMIND = "com.ribsky.dymka.reminder.REMIND"
+        private const val ACTION_REMIND_AGAIN = "com.ribsky.dymka.reminder.REMIND_AGAIN"
+        private const val ACTION_LATER = "com.ribsky.dymka.reminder.LATER"
+        private const val CHANNEL_ID = "streak_reminder"
+        private const val REQUEST_LESSON = 2
     }
 }

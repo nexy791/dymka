@@ -24,6 +24,8 @@ import com.ribsky.domain.usecase.auth.SaveGuestUseCase
 import com.ribsky.domain.usecase.auth.SaveGuestUseCaseImpl
 import com.ribsky.domain.usecase.auth.SignOutUseCase
 import com.ribsky.domain.usecase.auth.SignOutUseCaseImpl
+import com.ribsky.domain.usecase.award.AwardInteractor
+import com.ribsky.domain.usecase.award.AwardInteractorImpl
 import com.ribsky.domain.usecase.best.GetBestWordUseCase
 import com.ribsky.domain.usecase.best.GetBestWordUseCaseImpl
 import com.ribsky.domain.usecase.bio.GetCurrentFromBioUseCase
@@ -98,6 +100,8 @@ import com.ribsky.domain.usecase.notes.GetAllNotesUseCase
 import com.ribsky.domain.usecase.notes.GetAllNotesUseCaseImpl
 import com.ribsky.domain.usecase.notes.GetNotesUseCase
 import com.ribsky.domain.usecase.notes.GetNotesUseCaseImpl
+import com.ribsky.domain.usecase.notification.NotificationInteractor
+import com.ribsky.domain.usecase.notification.NotificationInteractorImpl
 import com.ribsky.domain.usecase.offline.OfflineTopicInteractor
 import com.ribsky.domain.usecase.offline.OfflineTopicInteractorImpl
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
@@ -118,6 +122,8 @@ import com.ribsky.domain.usecase.stars.GetStarsUseCase
 import com.ribsky.domain.usecase.stars.GetStarsUseCaseImpl
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCaseImpl
+import com.ribsky.domain.usecase.streak.GetTodayAnswersUseCase
+import com.ribsky.domain.usecase.streak.GetTodayAnswersUseCaseImpl
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCaseImpl
 import com.ribsky.domain.usecase.streak.SetTodayStreakUseCase
@@ -379,6 +385,12 @@ val domainUi = module {
         )
     }
 
+    factory<GetTodayAnswersUseCase> {
+        GetTodayAnswersUseCaseImpl(
+            streakRepository = get()
+        )
+    }
+
     factory<IsTodayStreakUseCase> {
         IsTodayStreakUseCaseImpl(
             streakRepository = get()
@@ -423,6 +435,17 @@ val domainUi = module {
         )
     }
 
+    factory<AwardInteractor> {
+        AwardInteractorImpl(
+            awardRepository = get(),
+            activeRepository = get(),
+            streakRepository = get(),
+            blitzRepository = get(),
+            stressInteractor = get(),
+            lessonInteractor = get()
+        )
+    }
+
     factory<StreakFreezeInteractor> {
         StreakFreezeInteractorImpl(
             streakRepository = get()
@@ -431,7 +454,14 @@ val domainUi = module {
 
     factory<StreakReminderInteractor> {
         StreakReminderInteractorImpl(
-            streakRepository = get()
+            streakRepository = get(),
+            notificationRepository = get()
+        )
+    }
+
+    factory<NotificationInteractor> {
+        NotificationInteractorImpl(
+            notificationRepository = get()
         )
     }
 

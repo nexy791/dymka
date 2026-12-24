@@ -38,6 +38,7 @@
         app:layout_constraintBottom_toTopOf="@+id/materialTextView4"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width"
         app:layout_constraintTop_toBottomOf="@+id/imageView6" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -53,6 +54,7 @@
         app:layout_constraintBottom_toTopOf="@+id/card_quote"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width"
         app:layout_constraintTop_toBottomOf="@+id/materialTextView2" />
 
     <com.google.android.material.card.MaterialCardView

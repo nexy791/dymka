@@ -34,6 +34,7 @@
         android:textColor="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width"
         app:layout_constraintTop_toBottomOf="@+id/image_view"
         android:accessibilityHeading="true"
         tools:targetApi="p" />
@@ -51,6 +52,7 @@
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width"
         app:layout_constraintTop_toBottomOf="@+id/tv_title" />
 
 
@@ -61,6 +63,7 @@
         app:layout_constraintBottom_toTopOf="@+id/btn_next"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width"
         app:layout_constraintTop_toBottomOf="@+id/tv_question">
 
         <com.google.android.material.chip.ChipGroup
@@ -76,7 +79,7 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_next"
         style="@style/Widget.Material3.Button.TonalButton.Icon"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:enabled="false"
@@ -86,7 +89,8 @@
         android:textColor="@color/md_theme_light_onPrimary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline2"

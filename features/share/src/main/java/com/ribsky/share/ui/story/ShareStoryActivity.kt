@@ -1,5 +1,6 @@
 package com.ribsky.share.ui.story
 
+import androidx.core.view.isInvisible
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
@@ -28,6 +29,12 @@ class ShareStoryActivity :
     private fun initInsets() = with(binding) {
         appBarLayout.applyInsetter { type(statusBars = true) { padding() } }
         bottomPanel.applyInsetter { type(navigationBars = true) { padding() } }
+        bottomPanel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateTitle() }
+    }
+
+    // With a big font the steps can cover the words of the picture. Half of a line looks broken
+    private fun updateTitle() = with(binding) {
+        materialTextView3.isInvisible = materialTextView3.bottom > bottomPanel.top
     }
 
     private fun initToolbar() = with(binding) {
@@ -38,7 +45,10 @@ class ShareStoryActivity :
 
     private fun initBtns() = with(binding) {
         btnNext.onTap {
+            // The picture itself always has its words
+            materialTextView3.isInvisible = false
             share(imageContainer, Analytics.Event.SHARE_STORY)
+            updateTitle()
             copy("@dymka.me")
         }
         btnMore.onTap {

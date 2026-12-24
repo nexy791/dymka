@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="92dp"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="4dp"
+    android:stateListAnimator="@animator/press_scale">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tv_icon"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:background="@drawable/circle_award"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:includeFontPadding="false"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="28dp"
+        app:fontFamily="@font/e_ukraine_bold"
+        tools:ignore="SpUsage"
+        tools:text="🔥" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tv_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+        android:textColor="?attr/colorOnSurface"
+        app:fontFamily="@font/e_ukraine_regular"
+        tools:text="7 днів поспіль" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

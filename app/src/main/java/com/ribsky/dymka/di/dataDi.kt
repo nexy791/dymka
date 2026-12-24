@@ -4,6 +4,7 @@ import com.ribsky.core.storage.Storage
 import com.ribsky.data.repository.ActiveRepositoryImpl
 import com.ribsky.data.repository.ArticleMarksRepositoryImpl
 import com.ribsky.data.repository.ArticleRepositoryImpl
+import com.ribsky.data.repository.AwardRepositoryImpl
 import com.ribsky.data.repository.BestWordRepositoryImpl
 import com.ribsky.data.repository.BioRepositoryImpl
 import com.ribsky.data.repository.BlitzRepositoryImpl
@@ -19,6 +20,7 @@ import com.ribsky.data.repository.LessonProgressRepositoryImpl
 import com.ribsky.data.repository.LessonRepositoryImpl
 import com.ribsky.data.repository.MistakesRepositoryImpl
 import com.ribsky.data.repository.ModerationRepositoryImpl
+import com.ribsky.data.repository.NotificationRepositoryImpl
 import com.ribsky.data.repository.NotesRepositoryImpl
 import com.ribsky.data.repository.OfflineRepositoryImpl
 import com.ribsky.data.repository.ParagraphRepositoryImpl
@@ -36,6 +38,8 @@ import com.ribsky.data.repository.test.TestRepositoryImpl
 import com.ribsky.data.repository.test.TestTrialRepositoryImpl
 import com.ribsky.data.service.config.ConfigService
 import com.ribsky.data.service.config.ConfigServiceImpl
+import com.ribsky.data.service.news.NewsService
+import com.ribsky.data.service.news.NewsServiceImpl
 import com.ribsky.data.service.file.FileService
 import com.ribsky.data.service.file.FileServiceImpl
 import com.ribsky.data.service.offline.time.TimeService
@@ -58,6 +62,7 @@ import com.ribsky.domain.repository.ActiveRepository
 import com.ribsky.domain.repository.ArticleMarksRepository
 import com.ribsky.domain.repository.ArticleRepository
 import com.ribsky.domain.repository.AuthRepository
+import com.ribsky.domain.repository.AwardRepository
 import com.ribsky.domain.repository.BestWordRepository
 import com.ribsky.domain.repository.BioRepository
 import com.ribsky.domain.repository.BlitzRepository
@@ -73,6 +78,7 @@ import com.ribsky.domain.repository.LessonProgressRepository
 import com.ribsky.domain.repository.LessonRepository
 import com.ribsky.domain.repository.MistakesRepository
 import com.ribsky.domain.repository.ModerationRepository
+import com.ribsky.domain.repository.NotificationRepository
 import com.ribsky.domain.repository.NotesRepository
 import com.ribsky.domain.repository.OfflineRepository
 import com.ribsky.domain.repository.ParagraphRepository
@@ -179,7 +185,8 @@ val dataDi = module {
         BestWordRepositoryImpl(
             bestWordDao = get(),
             bestWordService = get(),
-            mapper = get()
+            mapper = get(),
+            wordWidgetManager = get()
         )
     }
 
@@ -265,6 +272,7 @@ val dataDi = module {
             starsLessonDao = get(),
             topDao = get(),
             streakWidgetManager = get(),
+            wordWidgetManager = get(),
             streakReminderManager = get(),
             subManager = get(),
         )
@@ -275,6 +283,21 @@ val dataDi = module {
             database = get(),
             auth = get(),
             blockedStorage = Storage.of(androidContext(), "blocked_users"),
+        )
+    }
+
+    factory<NewsService> {
+        NewsServiceImpl(
+            messaging = get()
+        )
+    }
+
+    single<NotificationRepository> {
+        NotificationRepositoryImpl(
+            notificationStorage = Storage.of(androidContext(), "notifications"),
+            streakReminderManager = get(),
+            newsManager = get(),
+            newsService = get(),
         )
     }
 
@@ -383,6 +406,12 @@ val dataDi = module {
 
     single<TestProgressRepository> {
         TestProgressRepositoryImpl(
+            storage = get()
+        )
+    }
+
+    single<AwardRepository> {
+        AwardRepositoryImpl(
             storage = get()
         )
     }

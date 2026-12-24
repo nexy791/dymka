@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same colors in both themes: the white words need them -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item>
+        <shape>
+            <corners android:radius="16dp" />
+
+            <gradient
+                android:angle="0"
+                android:endColor="#C94F24"
+                android:startColor="#BE461B" />
+        </shape>
+    </item>
+</ripple>

@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.common.utils.ext.ActionExt.Companion.openLink
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.settings.R
 import com.ribsky.settings.adapter.library.LibraryAdapter
 import com.ribsky.settings.databinding.ActivityLibraryBinding
@@ -43,6 +44,7 @@ class LibraryActivity : AppCompatActivity(R.layout.activity_library) {
     private fun initRecycler() = with(binding.recyclerView) {
         layoutManager = LinearLayoutManager(this@LibraryActivity)
         adapter = mAdapter
+        limitContentWidth()
     }
 
     override fun onDestroy() {

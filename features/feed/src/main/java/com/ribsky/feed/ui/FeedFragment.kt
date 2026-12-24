@@ -256,12 +256,12 @@ class FeedFragment :
         bestWordStatus.observeResource(
             viewLifecycleOwner,
             onLoading = ::loadContent,
-            onError = { showErrorAndGoBack(it) }
+            onError = { showErrorAndGoBack(it, ::getBestWord) }
         ) {
             updateBestWordContent(listOf(it))
             getParagraphs()
         }
-        paragraphsStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+        paragraphsStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it, ::getBestWord) }) {
             updateLessonsContent(it)
             // The promo comes from the internet, the lessons do not wait for it
             showContent()

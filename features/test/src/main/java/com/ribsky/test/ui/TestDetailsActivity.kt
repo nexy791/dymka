@@ -242,14 +242,14 @@ class TestDetailsActivity :
         userStatus.observeResource(
             this@TestDetailsActivity,
             onLoading = ::showLoading,
-            onError = { showErrorAndFinish(it) }
+            onError = { showErrorAndFinish(it, ::getProfile) }
         ) {
             getTestInfo(testId)
         }
         testStatus.observeResource(
             this@TestDetailsActivity,
             onLoading = ::showLoading,
-            onError = { showErrorAndFinish(it) }
+            onError = { showErrorAndFinish(it) { getTestInfo(testId) } }
         ) { test ->
             getContent(test)
             updateUi(test)
@@ -257,7 +257,7 @@ class TestDetailsActivity :
         wordStatus.observeResource(
             this@TestDetailsActivity,
             onLoading = ::showLoading,
-            onError = { showErrorDialog(it?.localizedMessage) { finishWithResult() } }
+            onError = { showErrorDialog(it, contentRetry) { finishWithResult() } }
         ) {
             updateList(it)
         }

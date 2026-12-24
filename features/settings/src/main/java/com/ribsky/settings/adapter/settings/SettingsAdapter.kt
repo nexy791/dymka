@@ -43,13 +43,16 @@ class SettingsAdapter(
         }
     }
 
+    private fun isRow(position: Int): Boolean =
+        currentList.getOrNull(position) is Settings.SettingsModel
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
             is Settings.LabelModel -> (holder as LabelViewHolder).bind(item)
-            is Settings.SettingsModel -> (holder as SettingsViewHolder).bind(
-                item,
-                onClickListener
-            )
+            is Settings.SettingsModel -> (holder as SettingsViewHolder).run {
+                bind(item, onClickListener)
+                setPlace(isFirst = !isRow(position - 1), isLast = !isRow(position + 1))
+            }
 
             is Settings.VersionModel -> (holder as VersionViewHolder).bind(item, onVersionClick)
         }

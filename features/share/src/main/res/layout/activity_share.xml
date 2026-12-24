@@ -35,7 +35,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/container_share"
         android:minHeight="300dp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_next"
+        app:layout_constraintBottom_toTopOf="@+id/btn_widget"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/app_bar_layout">
@@ -50,6 +50,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_max="@dimen/content_max_width"
             app:layout_constraintTop_toTopOf="parent">
 
 
@@ -135,18 +136,19 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:backgroundTint="#fff"
+        android:backgroundTint="@android:color/transparent"
         app:fontFamily="@font/e_ukraine_medium"
-        android:text="Додати віджет"
-        android:textColor="#2D3047"
+        android:text="Додати віджет «Слово дня»"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="14sp"
         app:icon="@drawable/ic_round_add_circle_outline_24"
         app:iconGravity="textEnd"
         app:iconSize="18sp"
-        app:iconTint="#2D3047"
+        app:iconTint="?attr/colorOnSurface"
         app:layout_constraintBottom_toTopOf="@+id/btn_next"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width" />
 
 
     <com.google.android.material.button.MaterialButton
@@ -168,6 +170,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width"
         app:strokeWidth="0dp" />
 
 

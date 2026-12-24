@@ -13,39 +13,24 @@ object Settings {
         textSize: TextSize,
         isSoundOn: Boolean,
         isVibrationOn: Boolean,
+        reminder: String,
+        isNewsOn: Boolean,
         version: String,
     ) = listOf(
-        Settings.LabelModel(0, "Підтримка"),
-        Settings.SettingsModel(
-            1,
-            "Розповісти",
-            commonDrawable.ic_outline_share_24,
-            Settings.Type.SHARE
-        ),
-        Settings.SettingsModel(
-            2,
-            "Підтримати",
-            commonDrawable.ic_outline_payments_24,
-            Settings.Type.SUPPORT
-        ),
-        Settings.SettingsModel(
-            3,
-            "Написати нам",
-            commonDrawable.ic_outline_email_24,
-            Settings.Type.CONTACT
-        ),
         Settings.LabelModel(0, "Застосунок"),
         Settings.SettingsModel(
             10,
-            "Тема: ${theme.title.lowercase()}",
+            "Тема",
             commonDrawable.ic_outline_dark_mode_24,
-            Settings.Type.THEME
+            Settings.Type.THEME,
+            value = theme.title
         ),
         Settings.SettingsModel(
             19,
-            "Розмір тексту: ${textSize.title}",
+            "Розмір тексту",
             commonDrawable.ic_round_format_size_24,
-            Settings.Type.TEXT_SIZE
+            Settings.Type.TEXT_SIZE,
+            value = textSize.title
         ),
         Settings.SettingsModel(
             12,
@@ -65,7 +50,23 @@ object Settings {
             11,
             "Нагадування",
             commonDrawable.ic_outline_notification_add_24,
-            Settings.Type.REMINDER
+            Settings.Type.REMINDER,
+            value = reminder
+        ),
+        Settings.SettingsModel(
+            20,
+            "Новини",
+            commonDrawable.ic_outline_campaign_24,
+            Settings.Type.NEWS,
+            isChecked = isNewsOn,
+            description = "Нові історії, уроки й тести раз на тиждень"
+        ),
+        Settings.LabelModel(9, "Підтримка"),
+        Settings.SettingsModel(
+            1,
+            "Розповісти про dymka",
+            commonDrawable.ic_outline_share_24,
+            Settings.Type.SHARE
         ),
         Settings.SettingsModel(
             4,
@@ -74,16 +75,16 @@ object Settings {
             Settings.Type.RATE
         ),
         Settings.SettingsModel(
-            5,
-            "Оновити",
-            commonDrawable.ic_round_update_24,
-            Settings.Type.UPDATE
+            3,
+            "Написати нам",
+            commonDrawable.ic_outline_email_24,
+            Settings.Type.CONTACT
         ),
         Settings.SettingsModel(
-            6,
-            "Ліцензії",
-            commonDrawable.ic_outline_local_library_24,
-            Settings.Type.LIBRARY
+            2,
+            "Підтримати",
+            commonDrawable.ic_outline_payments_24,
+            Settings.Type.SUPPORT
         ),
         Settings.LabelModel(14, "Правила та приватність"),
         Settings.SettingsModel(
@@ -103,6 +104,12 @@ object Settings {
             "Заблоковані користувачі",
             commonDrawable.ic_outline_block_24,
             Settings.Type.BLOCKED
+        ),
+        Settings.SettingsModel(
+            6,
+            "Ліцензії",
+            commonDrawable.ic_outline_local_library_24,
+            Settings.Type.LIBRARY
         ),
         Settings.LabelModel(5, "Акаунт"),
         Settings.SettingsModel(

@@ -80,7 +80,7 @@ class TestInfoDialog(
 
     override fun initObserves() = with(viewModel) {
         getTest(testId)
-        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
+        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) { getTest(testId) } }) { updateUi(it) }
         trialStatus.observe(viewLifecycleOwner) { updateTrial(it) }
     }
 

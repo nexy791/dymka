@@ -1,6 +1,5 @@
 package com.ribsky.share.widget
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -18,7 +17,6 @@ import com.ribsky.domain.usecase.streak.StreakFreezeInteractor
 import com.ribsky.share.R
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.util.Calendar
 
 class StreakWidget : AppWidgetProvider(), KoinComponent {
 
@@ -40,9 +38,7 @@ class StreakWidget : AppWidgetProvider(), KoinComponent {
         appWidgetIds: IntArray,
     ) = refresh(context, appWidgetManager)
 
-    override fun onDisabled(context: Context) {
-        getAlarmManager(context).cancel(getAlarmIntent(context))
-    }
+    override fun onDisabled(context: Context) = context.cancelNextDay(getAlarmIntent(context))
 
     private fun refresh(context: Context, appWidgetManager: AppWidgetManager) {
         val ids = appWidgetManager.getAppWidgetIds(ComponentName(context, StreakWidget::class.java))
@@ -56,24 +52,9 @@ class StreakWidget : AppWidgetProvider(), KoinComponent {
                 streakFreezeInteractor.isFrozen()
             )
         )
-        scheduleNextDay(context)
+        // "Done today" is over at midnight
+        context.scheduleNextDay(getAlarmIntent(context))
     }
-
-    // "Done today" is over at midnight. RTC does not wake the phone: the widget changes when the phone is used
-    private fun scheduleNextDay(context: Context) {
-        val nextDay = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 1)
-        }.timeInMillis
-        getAlarmManager(context).setWindow(
-            AlarmManager.RTC, nextDay, ALARM_WINDOW, getAlarmIntent(context)
-        )
-    }
-
-    private fun getAlarmManager(context: Context) =
-        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     private fun getAlarmIntent(context: Context) = PendingIntent.getBroadcast(
         context, 0, getRefreshIntent(context), PendingIntent.FLAG_IMMUTABLE
@@ -82,7 +63,6 @@ class StreakWidget : AppWidgetProvider(), KoinComponent {
     companion object {
 
         private const val ACTION_REFRESH = "com.ribsky.share.widget.REFRESH"
-        private const val ALARM_WINDOW = 10 * 60 * 1000L
 
         fun getRefreshIntent(context: Context): Intent =
             Intent(context, StreakWidget::class.java).setAction(ACTION_REFRESH)
@@ -125,15 +105,7 @@ class StreakWidget : AppWidgetProvider(), KoinComponent {
                 setTextViewText(R.id.tv_count, streak.toString())
                 setTextViewText(R.id.tv_days, "${streak.formatDays().substringAfter(' ')}\nпоспіль")
                 setTextViewText(R.id.tv_status, status)
-                setOnClickPendingIntent(android.R.id.background, getOpenIntent(context))
-            }
-
-        // The same intent as the app icon sends, so an open app comes back instead of starting again
-        private fun getOpenIntent(context: Context): PendingIntent? =
-            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-                it.setPackage(null)
-                it.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-                PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
+                setOnClickPendingIntent(android.R.id.background, context.getOpenAppIntent())
             }
     }
 }

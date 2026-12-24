@@ -85,7 +85,7 @@ class FavoritesActivity :
             binding.containerEmpty.isVisible =
                 result.status == Resource.Status.SUCCESS && items.isEmpty()
             if (result.status == Resource.Status.ERROR) {
-                showErrorDialog(result.exception?.localizedMessage) { finish() }
+                showErrorDialog(result.exception, viewModel::load) { finish() }
             }
         }
     }

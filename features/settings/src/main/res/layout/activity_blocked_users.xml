@@ -70,6 +70,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
+            android:maxWidth="@dimen/content_max_width"
             android:text="Заблокувати користувача можна в його профілі. Він зникне з твоїх рейтингів, а профіль буде приховано"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             app:fontFamily="@font/e_ukraine_regular" />

@@ -56,7 +56,7 @@ class MyNotesActivity :
     override fun initObs() {
         viewModel.status.observeResource(this, onError = {
             binding.progressLoading.isVisible = false
-            showErrorDialog(it?.localizedMessage)
+            showErrorDialog(it, viewModel::getNotes)
         }) {
             binding.progressLoading.isVisible = false
             showNotes()

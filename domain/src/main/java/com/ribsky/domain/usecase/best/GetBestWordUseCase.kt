@@ -7,6 +7,8 @@ interface GetBestWordUseCase {
     suspend fun getCurrentWord(): BaseBestWordModel
 
     suspend fun getBestWordById(id: Int): BaseBestWordModel
+
+    suspend fun getDayWord(): BaseBestWordModel?
 }
 
 class GetBestWordUseCaseImpl(
@@ -15,4 +17,5 @@ class GetBestWordUseCaseImpl(
 
     override suspend fun getCurrentWord(): BaseBestWordModel = bestWordRepository.getWord()
     override suspend fun getBestWordById(id: Int): BaseBestWordModel = bestWordRepository.getWordById(id)
+    override suspend fun getDayWord(): BaseBestWordModel? = bestWordRepository.getDayWord()
 }

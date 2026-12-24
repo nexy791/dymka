@@ -255,7 +255,7 @@ class LessonsFragment :
         lessonsStatus.observeResource(
             viewLifecycleOwner,
             onLoading = ::loadContent,
-            onError = { showErrorAndGoBack(it) }
+            onError = { showErrorAndGoBack(it) { getLessons(paragraphId) } }
         ) { data ->
             adapterItem?.submitList(data)
             adapterNotes?.submitList(listOf(Unit))
@@ -263,7 +263,7 @@ class LessonsFragment :
             openPickedLesson(data)
         }
         // The lessons have already shown the placeholder
-        paragraphStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+        paragraphStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) { getLessons(paragraphId) } }) {
             adapterHeader?.submitList(listOf(it)) {
                 // The list is compared in the background, the screen may be closed by then
                 if (view != null) showContent()

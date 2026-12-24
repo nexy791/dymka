@@ -23,10 +23,12 @@ class SaveProgressSheet :
     private val viewModel: SaveProgressViewModel by viewModel()
     private val loaderNavigation: LoaderNavigation by inject()
 
+    private var authHelper: AuthHelper? = null
+
     override fun initViews() {
-        val authHelper = AuthHelperCreditsImpl(requireActivity() as AppCompatActivity, this)
-        viewLifecycleOwner.lifecycle.addObserver(authHelper)
-        binding.btnGoogle.onTap { authHelper.auth() }
+        authHelper = AuthHelperCreditsImpl(requireActivity() as AppCompatActivity, this)
+            .also { viewLifecycleOwner.lifecycle.addObserver(it) }
+        binding.btnGoogle.onTap { authHelper?.auth() }
     }
 
     override fun initObserves() {
@@ -53,7 +55,9 @@ class SaveProgressSheet :
                 "Цей акаунт уже має свій прогрес у dymka. Вибери інший, щоб зберегти прогрес гостя"
             } else {
                 "Не вдалося зберегти прогрес. Перевір підключення до інтернету та чи додано на пристрої акаунт"
-            }
+            },
+            error = error,
+            onRetry = { authHelper?.auth() }
         )
     }
 
@@ -62,5 +66,9 @@ class SaveProgressSheet :
         if (view == null) return
         binding.btnGoogle.isEnabled = !isLoading
         binding.progressBar.isVisible = isLoading
+    }
+
+    override fun clear() {
+        authHelper = null
     }
 }

@@ -53,6 +53,7 @@ import com.ribsky.tests.adapter.test.TestsAdapter
 import com.ribsky.tests.databinding.FragmentTestsBinding
 import com.ribsky.tests.dialogs.info.TestInfoDialog
 import com.ribsky.tests.model.TestModel
+import com.ribsky.tests.model.TestsItem
 import com.ribsky.tests.utils.askStoreReview
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -229,6 +230,13 @@ class TestsFragment :
         navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), source) }
     )
 
+    // A notification asks for one test. It opens once, not every time the list is updated
+    private fun openPickedTest(tests: List<TestModel>) {
+        val id = arguments?.getString(TestNavigation.KEY_TEST_ID) ?: return
+        arguments?.remove(TestNavigation.KEY_TEST_ID)
+        tests.firstOrNull { it.id == id }?.let(::processTestClick)
+    }
+
     private fun processTestClick(test: TestModel) {
         if (internetManager.isOnline() || viewModel.isFileExists(test.content)) {
             val dialog = if (test.isInProgress()) {
@@ -278,16 +286,17 @@ class TestsFragment :
         headerStatus.observeResource(
             viewLifecycleOwner,
             onLoading = ::loadContent,
-            onError = { showErrorAndGoBack(it) }
+            onError = { showErrorAndGoBack(it, ::getHeader) }
         ) {
             testHeaderAdapter?.submitList(listOf(it))
             getTests()
         }
-        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it, ::getHeader) }) {
             testAdapter?.submitList(it) {
                 // The list is compared in the background, the screen may be closed by then
                 if (view != null) showContent()
             }
+            openPickedTest(it.filterIsInstance<TestsItem.Test>().map { item -> item.test })
         }
     }
 

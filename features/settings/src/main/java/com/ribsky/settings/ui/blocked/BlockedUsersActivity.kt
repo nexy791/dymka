@@ -4,6 +4,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.settings.adapter.blocked.BlockedUsersAdapter
 import com.ribsky.settings.databinding.ActivityBlockedUsersBinding
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -22,6 +23,7 @@ class BlockedUsersActivity :
         mAdapter = BlockedUsersAdapter(viewModel::unblock)
         recyclerView.layoutManager = LinearLayoutManager(this@BlockedUsersActivity)
         recyclerView.adapter = mAdapter
+        recyclerView.limitContentWidth()
     }
 
     override fun initObs() {

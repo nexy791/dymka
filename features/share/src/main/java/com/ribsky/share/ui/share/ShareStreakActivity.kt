@@ -5,7 +5,7 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.ribsky.analytics.Analytics
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
+import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.utils.ext.AnimExt.Companion.countUp
 import com.ribsky.common.utils.ext.AnimExt.Companion.finishCount
 import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
@@ -14,6 +14,7 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.widget.StreakWidgetManager
 import com.ribsky.domain.repository.StreakRepository
+import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.share.databinding.ActivityShareStreakBinding
 import com.ribsky.share.ui.base.BaseShareActivity
@@ -30,6 +31,8 @@ class ShareStreakActivity :
 
     private val streakWidgetManager: StreakWidgetManager by inject()
 
+    private val mainNavigation: MainNavigation by inject()
+
     private val streak by lazy {
         IntentCompat.getParcelableExtra(
             intent,
@@ -43,6 +46,7 @@ class ShareStreakActivity :
         initInsets()
         initToolbar()
         initFreezes()
+        initToday()
         initBtns()
         initMotion()
     }
@@ -64,7 +68,7 @@ class ShareStreakActivity :
             v.post { tvDesc.isGone = v.height < 260 * resources.displayMetrics.density }
         }
         appBarLayout.applyInsetter { type(statusBars = true) { padding() } }
-        linearLayoutCompat.applyInsetter { type(navigationBars = true) { padding() } }
+        containerToday.applyInsetter { type(navigationBars = true) { padding() } }
     }
 
     private fun initToolbar() = with(binding) {
@@ -74,7 +78,8 @@ class ShareStreakActivity :
     }
 
     private fun initFreezes() = with(viewModel) {
-        val left = "Пропущений день не спалить серію: залишилось заморозок $freezesLeft з $freezesLimit на тиждень"
+        val rule = if (isFrozen) "День пропущено, але серія жива" else "Пропущений день не спалить серію"
+        val left = "$rule: залишилось заморозок $freezesLeft з $freezesLimit на тиждень"
         val offer = if (isSub) "" else ", з Преміумом — ${StreakRepository.PREMIUM_FREEZES}"
         binding.tvFreezes.text = "❄️ $left$offer"
     }
@@ -97,47 +102,41 @@ class ShareStreakActivity :
             Analytics.logEvent(Analytics.Event.STREAK_WIDGET_ADD)
             streakWidgetManager.add(streak.count, streak.isDone)
         }
-        btnNext.onTap {
-            // The picture is made from this screen, it needs the final number
-            tvDescription.finishCount()
-            imageView113.resetMotion()
-            share(imageContainer, Analytics.Event.SHARE_STREAK)
-        }
-        btnMore.apply {
-            onTap {
-                if (streak.isDone) {
-                    showAlert(
-                        title = "Все супер!",
-                        message = "Ти зберігаєш свою серію. Пропущений день її заморозить, але коли заморозки закінчаться, вона зникне 😔",
-                        positiveButton = "Добре",
-                        positiveAction = {},
-                        negativeButton = "Закрити",
-                        negativeAction = {}
-                    )
-                } else {
-                    showAlert(
-                        title = if (viewModel.isFrozen) "Серію заморожено ❄️" else "Ще не пізно!",
-                        message = if (viewModel.isFrozen) {
-                            "День пропущено, але серія жива. Виконай завдання сьогодні, щоб її продовжити 😎"
-                        } else {
-                            "Ти можеш виконати завдання і зберегти свою серію 😎"
-                        },
-                        positiveButton = "Добре",
-                        positiveAction = {},
-                        negativeButton = "Закрити",
-                        negativeAction = {}
-                    )
-                }
-            }
-            text = when {
-                streak.isDone -> "Сьогодні виконано ✅"
-                viewModel.isFrozen -> "Серію заморожено ❄️"
-                else -> "Сьогодні не виконано ❎"
-            }
+        // What keeps the streak comes first, and after it is done there is something to share
+        btnMain.text = if (streak.isDone) SHARE else "Виконати зараз"
+        btnMain.setIconResource(
+            if (streak.isDone) commonDrawable.ic_outline_share_24 else commonDrawable.ic_round_navigate_next_24
+        )
+        btnMain.onTap { if (streak.isDone) sharePicture() else startLesson() }
+        btnSecond.text = if (streak.isDone) "Вчитися далі" else SHARE
+        btnSecond.onTap { if (streak.isDone) startLesson() else sharePicture() }
+    }
+
+    private fun startLesson() {
+        Analytics.logEvent(Analytics.Event.STREAK_LESSON_START)
+        mainNavigation.navigate(this, MainNavigation.Params(MainNavigation.Type.NEXT_LESSON))
+    }
+
+    private fun sharePicture() = with(binding) {
+        // The picture is made from this screen, it needs the final number
+        tvDescription.finishCount()
+        imageView113.resetMotion()
+        share(imageContainer, Analytics.Event.SHARE_STREAK)
+    }
+
+    private fun initToday() = with(binding) {
+        val answers = if (streak.isDone) StreakRepository.RIGHT_ANSWERS else viewModel.answers
+        progressToday.max = StreakRepository.RIGHT_ANSWERS
+        progressToday.progress = answers
+        tvToday.text = if (streak.isDone) {
+            "Виконано ✅"
+        } else {
+            "$answers з ${StreakRepository.RIGHT_ANSWERS} відповідей"
         }
     }
 
     private companion object {
         const val SHORT_SCREEN_HEIGHT = 720
+        const val SHARE = "Поділитись"
     }
 }

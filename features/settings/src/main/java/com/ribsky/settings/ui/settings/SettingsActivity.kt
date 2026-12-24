@@ -2,6 +2,7 @@ package com.ribsky.settings.ui.settings
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.core.app.NotificationManagerCompat
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.analytics.Analytics
@@ -12,7 +13,6 @@ import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.Const
 import com.ribsky.common.utils.ext.ActionExt.Companion.openAppPage
 import com.ribsky.common.utils.ext.ActionExt.Companion.openLink
-import com.ribsky.common.utils.ext.ActionExt.Companion.openNotificationSettings
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.ActionExt.Companion.shareApp
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
@@ -21,22 +21,28 @@ import com.ribsky.common.utils.ext.AlertsExt.Companion.showGuestExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.common.utils.feedback.Feedback
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.theme.AppTheme
 import com.ribsky.dialogs.consent.PrivacySheet
 import com.ribsky.domain.repository.TextSizeRepository
+import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.allowNotifications
 import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.show
+import com.ribsky.settings.adapter.collaboration.CollaborationAdapter
 import com.ribsky.settings.adapter.settings.SettingsAdapter
+import com.ribsky.settings.adapter.settings.SettingsGroupDecoration
 import com.ribsky.settings.databinding.ActivitySettingsBinding
 import com.ribsky.settings.model.Settings
 import com.ribsky.settings.ui.blocked.BlockedUsersActivity
+import com.ribsky.settings.ui.collaboration.CollaborationActivity
 import com.ribsky.settings.ui.delete.DeleteAccountActivity
+import com.ribsky.settings.ui.reminder.ReminderSheet
 import com.ribsky.settings.ui.review.ReviewCodeSheet
 import com.ribsky.settings.ui.text.TextSizeSheet
 import com.ribsky.settings.utils.Settings as SettingsList
@@ -90,17 +96,25 @@ class SettingsActivity :
             showBottomSheetDialog(SaveProgressSheet())
         }
         saveProgress.isShown = viewModel.isGuest
-        adapter = ConcatAdapter(saveProgress, mAdapter)
-        updateList()
+        val collaboration = CollaborationAdapter {
+            startActivity(Intent(this@SettingsActivity, CollaborationActivity::class.java))
+        }
+        adapter = ConcatAdapter(saveProgress, collaboration, mAdapter)
+        addItemDecoration(SettingsGroupDecoration(this@SettingsActivity))
+        limitContentWidth()
     }
 
     private fun updateList() {
+        val notifications = viewModel.notifications.value!!
+        val isAllowed = NotificationManagerCompat.from(this).areNotificationsEnabled()
         mAdapter?.submitList(
             SettingsList.getList(
                 theme = AppTheme.get(this),
                 textSize = textSizeRepository.textSize,
                 isSoundOn = Feedback.SOUND.isOn(this),
                 isVibrationOn = Feedback.VIBRATION.isOn(this),
+                reminder = notifications.getReminderText(isAllowed),
+                isNewsOn = notifications.isNewsOn && isAllowed,
                 version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
             )
         )
@@ -132,6 +146,13 @@ class SettingsActivity :
         updateList()
     }
 
+    private fun switchNews() {
+        Analytics.logEvent(Analytics.Event.NEWS_CHANGE)
+        val isAllowed = NotificationManagerCompat.from(this).areNotificationsEnabled()
+        viewModel.setNewsOn(!(viewModel.notifications.value!!.isNewsOn && isAllowed))
+        if (viewModel.notifications.value!!.isNewsOn) allowNotifications(viewModel::updateNotifications)
+    }
+
     private fun processClick(type: Settings.Type) {
         when (type) {
             Settings.Type.SHARE -> shareApp()
@@ -147,9 +168,9 @@ class SettingsActivity :
             Settings.Type.RULES -> openLink(Const.RULES_LINK)
             Settings.Type.PRIVACY -> showBottomSheetDialog(PrivacySheet())
             Settings.Type.BLOCKED -> startActivity(Intent(this, BlockedUsersActivity::class.java))
-            Settings.Type.REMINDER -> openNotificationSettings()
+            Settings.Type.REMINDER -> showBottomSheetDialog(ReminderSheet())
+            Settings.Type.NEWS -> switchNews()
             Settings.Type.RATE -> openAppPage()
-            Settings.Type.UPDATE -> openAppPage()
             Settings.Type.EXIT -> if (viewModel.isGuest) signOutGuest() else signOut()
             Settings.Type.DELETE -> startActivity(Intent(this, DeleteAccountActivity::class.java))
             Settings.Type.LIBRARY -> libraryNavigation.navigate(this@SettingsActivity)
@@ -188,7 +209,13 @@ class SettingsActivity :
         status.observe(this@SettingsActivity) {
             if (it) loaderNavigation.navigate(this@SettingsActivity)
         }
+        notifications.observe(this@SettingsActivity) { updateList() }
         signOutError.observe(this@SettingsActivity) { showSignOutError() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.updateNotifications()
     }
 
     override fun clear() {

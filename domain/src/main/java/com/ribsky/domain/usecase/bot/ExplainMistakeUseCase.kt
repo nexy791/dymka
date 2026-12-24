@@ -18,6 +18,8 @@ class ExplainMistakeUseCaseImpl(
         if (!botRepository.canBotAnswer()) return Result.failure(ExplainRepository.LimitException())
         return explainRepository.explain(answer.toQuestion())
             .onSuccess { botRepository.incrementAnswers() }
+            // The server has counted it too
+            .onFailure { if (it is ExplainRepository.RefusedException) botRepository.incrementAnswers() }
     }
 
     private fun WrongAnswer.toQuestion() = """

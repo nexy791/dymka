@@ -244,7 +244,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
 
     override fun initObs() = with(viewModel) {
         getUser()
-        userStatus.observeResource(this@BotActivity, onError = { showErrorAndFinish(it) }) {
+        userStatus.observeResource(this@BotActivity, onError = { showErrorAndFinish(it, ::getUser) }) {
             initAdapterAndRecycler(it.image)
             loadChat(hasQuestion = messageQuestion != null)
             getScore()

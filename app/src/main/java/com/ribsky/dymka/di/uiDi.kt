@@ -60,7 +60,12 @@ val uiDi = module {
             getDiscountUseCase = get(),
             isNeedToFillBioUseCase = get(),
             topInteractor = get(),
-            streakFreezeInteractor = get()
+            streakFreezeInteractor = get(),
+            awardInteractor = get(),
+            notificationInteractor = get(),
+            lessonInteractor = get(),
+            nextLessonInteractor = get(),
+            paragraphInteractor = get()
         )
     }
 
@@ -81,6 +86,7 @@ val uiDi = module {
             getGoalByIdUseCase = get(),
             isTodayStreakUseCase = get(),
             stressInteractor = get(),
+            awardInteractor = get(),
         )
     }
 
@@ -193,6 +199,7 @@ val uiDi = module {
             signOutUseCase = get(),
             isGuestUseCase = get(),
             openReviewAccessUseCase = get(),
+            notificationInteractor = get(),
         )
     }
 
@@ -367,7 +374,8 @@ val uiDi = module {
     viewModel {
         ShareStreakViewModel(
             subManager = get(),
-            streakFreezeInteractor = get()
+            streakFreezeInteractor = get(),
+            getTodayAnswersUseCase = get()
         )
     }
 

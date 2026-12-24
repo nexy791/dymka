@@ -13,8 +13,13 @@ class FullScreenDialog(
     data class Config(
         var title: String = "",
         var description: String = "",
+        var details: String = "",
+        var onRetry: (() -> Unit)? = null,
         var onDismiss: () -> Unit = {},
     )
+
+    // The action starts when this window is gone: it may show the next one
+    private var isRetry = false
 
     override fun initViews() = with(binding) {
         if (config == null) {
@@ -24,21 +29,26 @@ class FullScreenDialog(
         tvTitle.text = config.title
         tvDescription.text = config.description
 
-        btnCancel.onTap {
-            dismiss()
+        ivClose.onTap { dismiss() }
+        if (config.onRetry == null) {
+            btnNext.text = "Зрозуміло"
+            btnNext.icon = null
         }
         btnNext.onTap {
+            isRetry = config.onRetry != null
+            dismiss()
+        }
+        btnSupport.onTap {
             sendEmail(
                 subject = "dymka повідомити про проблему",
-                text = "«${config.description}»"
+                text = "«${config.details}»"
             )
         }
     }
 
-
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        config?.onDismiss?.invoke()
+        if (isRetry) config?.onRetry?.invoke() else config?.onDismiss?.invoke()
     }
 
     companion object {

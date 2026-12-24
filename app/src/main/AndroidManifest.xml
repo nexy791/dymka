@@ -42,7 +42,7 @@
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="Notifications" />
+            android:value="news" />
 
         <!-- Nothing is collected until the user allows it, see Consent -->
         <meta-data
@@ -167,6 +167,11 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
+            android:name="com.ribsky.settings.ui.collaboration.CollaborationActivity"
+            android:label="Співпраця"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
             android:name="com.ribsky.settings.ui.library.LibraryActivity"
             android:label="Ліцензії"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
@@ -215,6 +220,15 @@
         </receiver>
 
         <receiver
+            android:name="com.ribsky.dymka.news.NewsReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name="com.ribsky.share.widget.StreakWidget"
             android:exported="false"
             android:label="@string/widget_streak_name">
@@ -225,6 +239,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_streak" />
+        </receiver>
+
+        <receiver
+            android:name="com.ribsky.share.widget.WordWidget"
+            android:exported="false"
+            android:label="@string/widget_word_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_word" />
         </receiver>
 
         <activity

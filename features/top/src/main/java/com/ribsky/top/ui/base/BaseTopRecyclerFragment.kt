@@ -60,14 +60,14 @@ abstract class BaseTopRecyclerFragment<T : BaseTopViewModel>() :
         usersStatus.observeResource(
             viewLifecycleOwner,
             onLoading = ::loadContent,
-            onError = { showErrorAndGoBack(it) }
+            onError = { showErrorAndGoBack(it, ::loadUsers) }
         ) {
             adapterTopBottom?.submitList(listOf(Unit))
             adapterTop?.submitList(it) {
                 getUser()
             }
         }
-        userStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+        userStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it, ::loadUsers) }) {
             adapterHeader?.submitList(listOf(it)) {
                 // The list is compared in the background, the screen may be closed by then
                 if (view != null) showContent()

@@ -1,7 +1,10 @@
 package com.ribsky.dymka.ui
 
+import android.os.Bundle
 import android.view.View
 import androidx.activity.addCallback
+import androidx.core.content.IntentCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.forEach
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.fragment.NavHostFragment
@@ -9,7 +12,6 @@ import androidx.navigation.navOptions
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.base.BaseActivity
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
@@ -23,20 +25,25 @@ import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.streak.StreakFreezeFactory
 import com.ribsky.domain.exceptions.Exceptions
+import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.dymka.R
 import com.ribsky.dymka.databinding.ActivityMainBinding
 import com.ribsky.navigation.features.AccountNavigation
+import com.ribsky.navigation.features.ArticleNavigation
 import com.ribsky.navigation.features.AuthNavigation
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.IntroNavigation
+import com.ribsky.navigation.features.LessonsNavigation
+import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StreakCalendarNavigation
+import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
 import com.ribsky.navigation.features.open
@@ -61,6 +68,8 @@ class MainActivity :
     private val accountNavigation: AccountNavigation by inject()
     private val payWallNavigation: PayWallNavigation by inject()
 
+    private val lessonsNavigation: LessonsNavigation by inject()
+
     private val streakReminderManager: StreakReminderManager by inject()
 
     private val navController by lazy {
@@ -70,6 +79,45 @@ class MainActivity :
     private val balloon by balloon<ProfileBalloonFactory>()
     private val balloonWelcome by balloon<ProfileWelcomeBalloonFactory>()
 
+    // What a notification or another screen has asked to open. It comes alone: no other dialogs before it is closed
+    private var params: MainNavigation.Params? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // A restored screen has already opened it
+        if (savedInstanceState == null) {
+            params = IntentCompat.getParcelableExtra(
+                intent,
+                MainNavigation.KEY_PARAMS,
+                MainNavigation.Params::class.java
+            )
+        }
+        super.onCreate(savedInstanceState)
+        params?.let(::openTarget)
+    }
+
+    private fun openTarget(params: MainNavigation.Params) {
+        when (params.type) {
+            MainNavigation.Type.STORY ->
+                navController.navigate(R.id.nav_articles, bundleOf(ArticleNavigation.KEY_ARTICLE_ID to params.id))
+
+            MainNavigation.Type.TEST ->
+                navController.navigate(R.id.nav_tests, bundleOf(TestNavigation.KEY_TEST_ID to params.id))
+
+            MainNavigation.Type.LESSON -> viewModel.getLesson(params.id) { it?.let(::openLesson) }
+
+            MainNavigation.Type.NEXT_LESSON -> {
+                streakReminderManager.hide()
+                // When all the lessons are done, the answers in a test keep the streak too
+                viewModel.getNextLesson { if (it != null) openLesson(it) else navController.navigate(R.id.nav_tests) }
+            }
+        }
+    }
+
+    private fun openLesson(lesson: BaseLessonModel) = lessonsNavigation.navigate(
+        navController,
+        LessonsNavigation.Params(lesson.paragraphId, lesson.id)
+    )
+
     override fun initView() {
         initToolbar()
         initNavigation()
@@ -78,7 +126,7 @@ class MainActivity :
         // The system forgets the alarm when the app is stopped by force
         streakReminderManager.update()
         // The paywall comes alone, the other dialogs wait for the next launch
-        if (showFreeze() || viewModel.isReturnPayWall || !viewModel.takeStart()) return
+        if (showFreeze() || viewModel.isReturnPayWall || params != null || !viewModel.takeStart()) return
         checkRateDialog()
         checkBioDialog()
         checkTopDownDialog()
@@ -118,12 +166,7 @@ class MainActivity :
 
     private fun initBackPressed() {
         onBackPressedDispatcher.addCallback(this) {
-            if (!navController.navigateUp()) {
-                showExitAlert(
-                    positiveAction = { finish() },
-                    negativeAction = {}
-                )
-            }
+            if (!navController.navigateUp()) finish()
         }
     }
 
@@ -139,6 +182,7 @@ class MainActivity :
 
     /** The app may stay open for days, so it is asked on every return too. */
     private fun showFreeze(): Boolean {
+        if (params != null) return false
         val freeze = viewModel.takeFreeze() ?: return false
         Analytics.logEvent(Analytics.Event.STREAK_FREEZE_SHOW)
         showBottomSheetDialog(
@@ -159,9 +203,17 @@ class MainActivity :
     override fun onResume() {
         super.onResume()
         showFreeze()
+        viewModel.saveAwards()
+        viewModel.onAppOpen()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        params = null
     }
 
     private fun showReturnPayWall() {
+        if (params != null) return
         val date = viewModel.getReturnPayWallDate() ?: return
         payWallNavigation.navigate(
             supportFragmentManager,
@@ -212,7 +264,7 @@ class MainActivity :
             onError = {
                 when (it) {
                     is Exceptions.AuthException -> authNavigation.navigate(this@MainActivity)
-                    else -> showErrorDialog(it?.localizedMessage) { finish() }
+                    else -> showErrorDialog(it, ::getProfile) { finish() }
                 }
             }
         ) {

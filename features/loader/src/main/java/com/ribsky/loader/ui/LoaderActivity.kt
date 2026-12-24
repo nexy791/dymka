@@ -65,9 +65,12 @@ class LoaderActivity :
         installSplashScreen()
         super.onCreate(savedInstanceState)
         initBilling()
-        if (savedInstanceState == null && intent.hasExtra(Analytics.Event.REMINDER_OPEN.param)) {
-            Analytics.logEvent(Analytics.Event.REMINDER_OPEN)
-        }
+        if (savedInstanceState == null) logNotification()
+    }
+
+    private fun logNotification() {
+        if (intent.hasExtra(Analytics.Event.REMINDER_OPEN.param)) Analytics.logEvent(Analytics.Event.REMINDER_OPEN)
+        if (intent.hasExtra(KEY_MESSAGE)) Analytics.logEvent(Analytics.Event.NEWS_OPEN)
     }
 
     private fun initBilling() {
@@ -147,7 +150,7 @@ class LoaderActivity :
         lifecycleScope.launch {
             // The main screen would not open while the app is in the background
             lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
-            mainNavigation.navigate(this@LoaderActivity)
+            mainNavigation.navigate(this@LoaderActivity, MainNavigation.getParams(intent.extras))
         }
     }
 
@@ -187,5 +190,10 @@ class LoaderActivity :
 
     override fun clear() {
         billingClientWrapper.destroy()
+    }
+
+    private companion object {
+        // Firebase adds it to every message that it shows
+        const val KEY_MESSAGE = "google.message_id"
     }
 }

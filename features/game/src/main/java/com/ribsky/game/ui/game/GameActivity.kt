@@ -92,7 +92,7 @@ class GameActivity :
 
     override fun initObs() = with(viewModel) {
         load(testId)
-        infoStatus.observeResource(this@GameActivity, onLoading = ::showLoading, onError = { showErrorAndFinish(it) }) {
+        infoStatus.observeResource(this@GameActivity, onLoading = ::showLoading, onError = { showErrorAndFinish(it) { load(testId) } }) {
             showContent(it)
         }
         matchState.observe(this@GameActivity) { state ->

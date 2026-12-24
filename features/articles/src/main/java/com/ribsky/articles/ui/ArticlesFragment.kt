@@ -10,6 +10,7 @@ import com.ribsky.articles.adapter.articles.ArticlesAdapter
 import com.ribsky.articles.adapter.categories.CategoriesAdapter
 import com.ribsky.articles.databinding.FragmentArticlesBinding
 import com.ribsky.articles.dialogs.info.ArticleInfoDialog
+import com.ribsky.articles.model.ArticleItem
 import com.ribsky.articles.model.ArticleList
 import com.ribsky.common.base.BaseFragment
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
@@ -93,10 +94,19 @@ class ArticlesFragment :
         }
     }
 
-    private fun processArticleClick(model: BaseArticleModel) {
+    // A notification asks for one story. It opens once, not every time the list is updated
+    private fun openPickedArticle(articles: List<BaseArticleModel>) {
+        val id = arguments?.getString(ArticleNavigation.KEY_ARTICLE_ID) ?: return
+        arguments?.remove(ArticleNavigation.KEY_ARTICLE_ID)
+        articles.firstOrNull { it.id == id }?.let { processArticleClick(it, isPicked = true) }
+    }
+
+    private fun processArticleClick(model: BaseArticleModel, isPicked: Boolean = false) {
         if (internetManager.isOnline() || viewModel.isFileExists(model.content)) {
             val dialog = if (model.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
+            } else if (isPicked) {
+                return articleNavigation.navigate(requireContext(), ArticleNavigation.Params(model.id))
             } else {
                 // The beginning of a closed article is open for everyone
                 ArticleInfoDialog.newInstance(model.id) { articleId, cover ->
@@ -114,17 +124,18 @@ class ArticlesFragment :
 
     override fun initObs() = with(viewModel) {
         viewModel.getArticles()
-        articles.observeResource(viewLifecycleOwner, onLoading = ::loadContent, onError = { showErrorAndGoBack(it) }) {
+        articles.observeResource(viewLifecycleOwner, onLoading = ::loadContent, onError = { showErrorAndGoBack(it, ::getArticles) }) {
             adapter?.submitList(it.items) {
                 // The list is compared in the background, the screen may be closed by then
                 if (view == null) return@submitList
                 showContent(it)
                 if (!it.isUpdate) binding.recyclerView.scrollToPosition(0)
             }
+            openPickedArticle(it.items.map(ArticleItem::article))
         }
         categories.observeResource(
             viewLifecycleOwner,
-            onError = { showErrorAndGoBack(it) }
+            onError = { showErrorAndGoBack(it, ::getArticles) }
         ) { adapterCategories?.submitList(it) }
 
     }

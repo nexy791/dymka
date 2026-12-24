@@ -8,6 +8,9 @@ interface BestWordRepository {
 
     suspend fun getWord(): BaseBestWordModel
 
+    /** The same word from midnight to midnight. Null before the first loading and after a sign-out. */
+    suspend fun getDayWord(): BaseBestWordModel?
+
     suspend fun getWordById(id: Int): BaseBestWordModel
     suspend fun isNotEmpty(): Boolean
 }

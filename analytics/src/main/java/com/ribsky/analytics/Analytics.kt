@@ -18,6 +18,7 @@ object Analytics {
             val SHARE_STORY = Event("share_story")
             val SHARE_STREAK = Event("share_streak")
             val SHARE_ARTICLE = Event("share_article")
+            val SHARE_AWARD = Event("share_award")
 
             val START_LESSON = Event("start_lesson")
             val START_GAME = Event("start_game")
@@ -121,6 +122,7 @@ object Analytics {
 
             val PREMIUM_BUY_FROM_UNKNOWN = Event("premium_buy_from_unknown")
 
+            val PREMIUM_BUY_CANCEL = Event("premium_buy_cancel")
             val PREMIUM_BUY_WITH = Event("premium_buy_with_")
 
             val LESSON_ANSWER_CORRECT = Event("lesson_answer_correct")
@@ -145,10 +147,14 @@ object Analytics {
 
             val INTRO_FROM_PICK = Event("intro_from_pick")
 
+            val AWARD_OPEN = Event("award_open")
+
             val STREAK_OPEN = Event("streak_open")
 
             val STREAK_DONE = Event("streak_done")
 
+            val STREAK_LESSON_START = Event("streak_lesson_start")
+            val WORD_WIDGET_ADD = Event("word_widget_add")
             val STREAK_WIDGET_ADD = Event("streak_widget_add")
             val STREAK_CALENDAR_OPEN = Event("streak_calendar_open")
             val STREAK_FREEZE_SHOW = Event("streak_freeze_show")
@@ -187,9 +193,17 @@ object Analytics {
             val GUEST_SAVE_CLICK = Event("guest_save_click")
 
             val ERROR = Event("dialog_error")
+            val ERROR_RETRY = Event("dialog_error_retry")
 
             val REMINDER_SHOW = Event("reminder_show")
             val REMINDER_OPEN = Event("reminder_open")
+            val REMINDER_LATER = Event("reminder_later")
+            val REMINDER_CHANGE = Event("reminder_change")
+            val REMINDER_TIME = Event("reminder_time")
+            val NEWS_CHANGE = Event("news_change")
+            val NEWS_OPEN = Event("news_open")
+            val COLLABORATION_OPEN = Event("collaboration_open")
+            val COLLABORATION_WRITE = Event("collaboration_write")
 
             val NEXT_LESSON_FROM_FEED = Event("next_lesson_from_feed")
             val STARS_GOAL_CLICK = Event("stars_goal_click")

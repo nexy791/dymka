@@ -57,6 +57,9 @@ class TestDetailsViewModel(
         class Text(val text: String) : Explanation()
         object Error : Explanation()
 
+        /** The cat does not speak about this text, there is no use to ask again. */
+        object Refused : Explanation()
+
         /** The answers of the day are over. */
         object Limit : Explanation()
     }
@@ -155,7 +158,11 @@ class TestDetailsViewModel(
                 },
                 onFailure = {
                     Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
-                    if (it is ExplainRepository.LimitException) Explanation.Limit else Explanation.Error
+                    when (it) {
+                        is ExplainRepository.LimitException -> Explanation.Limit
+                        is ExplainRepository.RefusedException -> Explanation.Refused
+                        else -> Explanation.Error
+                    }
                 }
             )
         }
@@ -225,6 +232,10 @@ class TestDetailsViewModel(
             )
         }
     }
+
+    /** Null when the questions are here but there is nothing to ask: all the hearts were taken off. */
+    val contentRetry: (() -> Unit)?
+        get() = testStatus.value?.data?.takeIf { words.isEmpty() }?.let { test -> { getContent(test) } }
 
     fun generateNewWord() {
         if (nextWordJob?.isActive == true) return

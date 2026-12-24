@@ -27,7 +27,7 @@ class ProfileDialog : BaseProfileDialog() {
 
     override fun initObserves() = with(viewModel) {
         super.initObserves()
-        getProfile(profileId)
+        load()
         isBlocked.observe(viewLifecycleOwner, ::showBlocked)
         reportStatus.observe(viewLifecycleOwner) { isSent ->
             requireActivity().showReportResult(
@@ -38,6 +38,8 @@ class ProfileDialog : BaseProfileDialog() {
             )
         }
     }
+
+    override fun load() = viewModel.getProfile(profileId)
 
     // A blocked user has no name, photo or progress here, only a lock
     private fun showBlocked(isBlocked: Boolean) = with(binding) {

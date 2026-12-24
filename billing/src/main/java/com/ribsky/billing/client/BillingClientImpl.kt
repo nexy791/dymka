@@ -26,7 +26,7 @@ class BillingClientImpl : BillingClient {
                 PurchaseParams.Builder(activity!!, product).build(),
                 onError = { error, userCancelled ->
                     when {
-                        userCancelled -> {}
+                        userCancelled -> callback(Result.success(PurchaseState.CANCELLED))
                         error.code == PurchasesErrorCode.PaymentPendingError ->
                             callback(Result.success(PurchaseState.PENDING))
 

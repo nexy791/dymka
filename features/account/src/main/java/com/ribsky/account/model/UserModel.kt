@@ -1,5 +1,7 @@
 package com.ribsky.account.model
 
+import com.ribsky.domain.model.award.AwardModel
+
 data class UserModel(
     val name: String,
     val email: String,
@@ -13,13 +15,12 @@ data class UserModel(
     /** Null when the version of the user does not send it yet. */
     val blitzRecord: Int?,
     val stress: StressModel?,
+    /** Empty for other users: their steps are not known here. */
+    val awards: List<AwardModel> = emptyList(),
 ) {
 
     data class StreakModel(val day: Int, val isStreak: Boolean)
-    data class LessonModel(val count: Int, val lessons: Int) {
-        fun calculatePercent() = (count * 100) / lessons
-    }
-
+    data class LessonModel(val count: Int, val lessons: Int)
     data class StarsModel(val count: Int, val stars: Int)
     data class StressModel(val count: Int, val words: Int)
 

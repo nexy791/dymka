@@ -52,7 +52,7 @@ class ArticleInfoDialog(
 
     override fun initObserves() = with(viewModel) {
         articleId?.let { getLesson(it) }
-        articleStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
+        articleStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) { getLesson(articleId!!) } }) { updateUi(it) }
     }
 
     companion object {

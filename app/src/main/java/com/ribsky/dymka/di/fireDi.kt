@@ -9,6 +9,7 @@ import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.firestoreSettings
 import com.google.firebase.firestore.persistentCacheSettings
 import com.google.firebase.functions.functions
+import com.google.firebase.messaging.messaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.firebase.remoteconfig.remoteConfig
 import com.google.firebase.storage.storage
@@ -52,6 +53,8 @@ val fireDi = module {
     }
 
     single { Firebase.functions("europe-west1") }
+
+    single { Firebase.messaging }
 
     single { Firebase.database("https://dymka-ua-default-rtdb.europe-west1.firebasedatabase.app/") }
 }

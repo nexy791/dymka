@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="settings_group_radius">16dp</dimen>
+    <dimen name="settings_group_stroke">1dp</dimen>
+    <!-- Up to the text: the padding of the row, the icon and the space after it -->
+    <dimen name="settings_divider_start">52dp</dimen>
+    <!-- The cat on the screen about working together: bigger on a tall screen, where the list still fits -->
+    <dimen name="collaboration_cat">196dp</dimen>
+</resources>

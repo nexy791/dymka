@@ -15,6 +15,7 @@ android {
 dependencies {
 
     implementation(project(":common"))
+    implementation(project(":domain"))
     implementation(project(":analytics"))
     implementation(project(":billing"))
     implementation(project(":permission"))

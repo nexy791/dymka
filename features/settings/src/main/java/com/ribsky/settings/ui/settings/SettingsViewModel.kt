@@ -1,12 +1,15 @@
 package com.ribsky.settings.ui.settings
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ribsky.core.Event
 import com.ribsky.domain.usecase.auth.IsGuestUseCase
 import com.ribsky.domain.usecase.auth.SignOutUseCase
 import com.ribsky.domain.usecase.config.OpenReviewAccessUseCase
+import com.ribsky.domain.usecase.notification.NotificationInteractor
+import com.ribsky.settings.model.NotificationsModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -15,7 +18,11 @@ class SettingsViewModel(
     private val signOutUseCase: SignOutUseCase,
     private val isGuestUseCase: IsGuestUseCase,
     private val openReviewAccessUseCase: OpenReviewAccessUseCase,
+    private val notificationInteractor: NotificationInteractor,
 ) : ViewModel() {
+
+    private val _notifications = MutableLiveData(readNotifications())
+    val notifications: LiveData<NotificationsModel> get() = _notifications
 
     private val _status: Event<Boolean> = Event()
     val status: LiveData<Boolean> get() = _status
@@ -31,6 +38,32 @@ class SettingsViewModel(
     private var reviewJob: Job? = null
 
     val isGuest: Boolean get() = isGuestUseCase.invoke()
+
+    private fun readNotifications() = NotificationsModel(
+        isReminderOn = notificationInteractor.isReminderOn(),
+        reminderTime = notificationInteractor.getReminderTime(),
+        isNewsOn = notificationInteractor.isNewsOn()
+    )
+
+    fun setReminderOn(isOn: Boolean) {
+        notificationInteractor.setReminderOn(isOn)
+        updateNotifications()
+    }
+
+    fun setReminderTime(time: Int?) {
+        notificationInteractor.setReminderTime(time)
+        updateNotifications()
+    }
+
+    fun setNewsOn(isOn: Boolean) {
+        notificationInteractor.setNewsOn(isOn)
+        updateNotifications()
+    }
+
+    /** The user can also forbid the notifications in the settings of the phone. */
+    fun updateNotifications() {
+        _notifications.value = readNotifications()
+    }
 
     fun signOut(isWithoutSaving: Boolean = false) {
         if (signOutJob?.isActive == true) return

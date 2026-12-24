@@ -36,6 +36,9 @@ class AuthActivity :
 
     private var state: LoadingStateDelegate? = null
 
+    // The chosen way to sign in, the error offers to repeat it
+    private var signIn: () -> Unit = ::showSignDialog
+
     override fun initView() {
         Analytics.logEvent(Analytics.Event.OPEN_AUTH)
         clear()
@@ -58,10 +61,11 @@ class AuthActivity :
     }
 
     private fun showSignDialog() = showBottomSheetDialog(DialogSign.newInstance {
-        when (it) {
-            DialogSign.Type.GOOGLE -> authHelper!!.auth()
-            DialogSign.Type.GUEST -> viewModel.authGuest()
+        signIn = when (it) {
+            DialogSign.Type.GOOGLE -> { { authHelper?.auth() } }
+            DialogSign.Type.GUEST -> viewModel::authGuest
         }
+        signIn()
     })
 
     private fun initAuth() {
@@ -83,7 +87,7 @@ class AuthActivity :
             onError = {
                 hideLoading()
                 Analytics.logEvent(Analytics.Event.ERROR_AUTH_SERVER)
-                showErrorDialog(it?.localizedMessage)
+                showSignInError(it)
             }
         ) {
             Analytics.logEvent(Analytics.Event.PASS_AUTH)
@@ -115,12 +119,15 @@ class AuthActivity :
             is GetCredentialUnsupportedException ->
                 showErrorDialog("Цей пристрій не може відкрити вхід в акаунт. Може допомогти оновлення системних застосунків")
 
-            else -> showAlertError(
-                success = { authHelper!!.auth() },
-                error = { showErrorDialog(error.localizedMessage) }
-            )
+            else -> showSignInError(error)
         }
     }
+
+    private fun showSignInError(error: Throwable?) = showErrorDialog(
+        message = "Не вдалося увійти. Перевір підключення до інтернету та спробуй ще раз",
+        error = error,
+        onRetry = { signIn() }
+    )
 
     private fun hideLoading() {
         TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
@@ -147,21 +154,6 @@ class AuthActivity :
         } catch (e: ActivityNotFoundException) {
             showErrorDialog("Додай акаунт у налаштуваннях пристрою")
         }
-    }
-
-    private fun showAlertError(
-        success: () -> Unit,
-        error: () -> Unit
-    ) {
-        showAlert(
-            title = "Помилка",
-            message = "Помилка авторизації, давай спробуємо ще раз? \uD83D\uDC31",
-            cancelable = false,
-            positiveButton = "Повторити",
-            positiveAction = success,
-            negativeButton = "Вийти",
-            negativeAction = error
-        )
     }
 
     override fun clear() {

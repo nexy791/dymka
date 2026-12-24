@@ -3,7 +3,6 @@ package com.ribsky.article.ui
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
-import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
 import androidx.core.text.parseAsHtml
@@ -23,7 +22,6 @@ import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenState
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
@@ -120,7 +118,6 @@ class ArticleActivity :
         initState()
         setupViewPager()
         setupListeners()
-        setupBackPressed()
 
         btnBack.applyInsetter { type(statusBars = true) { margin() } }
         indicator.applyInsetter { type(statusBars = true) { margin() } }
@@ -290,7 +287,7 @@ class ArticleActivity :
         articleStatus.observeResource(
             this@ArticleActivity,
             onLoading = { state?.showLoading() },
-            onError = { showErrorAndFinish(it) }
+            onError = { showErrorAndFinish(it) { getArticle(articleId) } }
         ) {
             getContent(it.content)
             updateSaved(isSaved)
@@ -299,7 +296,7 @@ class ArticleActivity :
         contentStatus.observeResource(
             this@ArticleActivity,
             onLoading = { state?.showLoading() },
-            onError = { showErrorAndFinish(it) }
+            onError = { showErrorAndFinish(it) { getArticle(articleId) } }
         ) {
             updateStories(it)
         }
@@ -340,17 +337,6 @@ class ArticleActivity :
         // The arrow on the top closes the article too
         btnNext.isVisible = !isClosed && ending?.test == null
         btnNext.text = if (isLastPage) "Завершити" else "Далі"
-    }
-
-    private fun setupBackPressed() {
-        onBackPressedDispatcher.addCallback(this) {
-            // Nothing is lost: the article is read or its other slides are closed
-            if (isLastPage && adapter!!.itemCount > 0) return@addCallback finish()
-            showExitAlert(
-                positiveAction = { finish() },
-                negativeAction = { }
-            )
-        }
     }
 
     private fun updateStories(data: BaseSliderModel) {

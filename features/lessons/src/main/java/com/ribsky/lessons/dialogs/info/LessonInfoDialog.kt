@@ -42,7 +42,7 @@ class LessonInfoDialog(
 
     override fun initObserves() = with(viewModel) {
         lessonId?.let { getLesson(it) }
-        lessonStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
+        lessonStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) { getLesson(lessonId!!) } }) { updateUi(it) }
     }
 
     companion object {

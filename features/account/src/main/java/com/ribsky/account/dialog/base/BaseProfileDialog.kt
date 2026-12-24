@@ -44,8 +44,10 @@ abstract class BaseProfileDialog :
     }
 
     override fun initObserves() = with(viewModel) {
-        userStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
+        userStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it, ::load) }) { updateUi(it) }
     }
+
+    protected abstract fun load()
 
     private fun initState() = with(binding.container) {
         state = LoadingStateDelegate(container).apply {
@@ -59,6 +61,7 @@ abstract class BaseProfileDialog :
         cardShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
         btnShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
         btnSettings.onTap { settingsNavigation.navigate(requireContext()) }
+        binding.fabSettings.onTap { settingsNavigation.navigate(requireContext()) }
         cardRate.onTap { betaNavigation.navigate(requireContext()) }
 
         (imageView3.drawable as AnimatedVectorDrawable).apply {
@@ -116,13 +119,10 @@ abstract class BaseProfileDialog :
     abstract fun updatePremInfo(isPrem: Boolean)
 
     private fun updateTestInfo(books: Int) = with(binding.container) {
-        tvBooks.showNumber(books)
-        tvTestCard.showNumber(books) { "$it/∞" }
+        tvTestCard.showNumber(books)
     }
 
     private fun updateLessonsInfo(lessonInfo: UserModel.LessonModel) = with(binding.container) {
-        cpbLessons.setProgressWithAnimation(lessonInfo.calculatePercent().toFloat())
-        tvLessons.showNumber(lessonInfo.calculatePercent()) { "$it%" }
         tvLessonCard.showNumber(lessonInfo.count) { "$it/${lessonInfo.lessons}" }
     }
 

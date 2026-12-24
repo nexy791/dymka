@@ -2,4 +2,9 @@
 <resources>
     <string name="widget_streak_name">Серія днів</string>
     <string name="widget_streak_description">Скільки днів поспіль ти вчишся і чи виконано завдання сьогодні</string>
+    <string name="widget_word_name">Слово дня</string>
+    <string name="widget_word_description">Нове українське слово щодня і його значення</string>
+    <!-- Only in the list of widgets, before the first real word -->
+    <string name="widget_word_example">До́світок</string>
+    <string name="widget_word_example_meaning">Час перед світанком</string>
 </resources>

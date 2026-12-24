@@ -2,4 +2,6 @@
 <resources>
     <string name="reminder_channel_name" translatable="false">Нагадування про серію</string>
     <string name="reminder_channel_description" translatable="false">Одне на день, лише якщо сьогодні ще не було уроку або тесту</string>
+    <string name="news_channel_name" translatable="false">Новини</string>
+    <string name="news_channel_description" translatable="false">Нові історії, уроки й тести раз на тиждень</string>
 </resources>

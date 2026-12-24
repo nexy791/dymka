@@ -10,6 +10,7 @@ import com.ribsky.billing.client.PurchaseState
 import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.ui.cats.CatsRow
+import com.ribsky.common.ui.snackbar.ActionSnackbar
 import com.ribsky.common.utils.ext.ActionExt.Companion.openSubscriptions
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
@@ -18,6 +19,7 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.party.Party
@@ -78,6 +80,7 @@ class ShopActivity :
         initRestoreBtn()
         initTexts()
         initTop()
+        binding.container.limitContentWidth()
     }
 
     private fun initTop() {
@@ -204,25 +207,7 @@ class ShopActivity :
             message = "Переконайся, що ти використовуєш свій платіжний обліковий запис для відновлення покупок",
             positiveButton = "Відновити",
             negativeButton = "Підтримка",
-            positiveAction = {
-                billingClientWrapper.restorePurchases { r ->
-                    r.fold(
-                        onSuccess = {
-                            if (it == PurchaseState.ACTIVE) {
-                                loaderNavigation.navigate(this@ShopActivity)
-                            } else {
-                                showPurchaseAlert(
-                                    title = "Покупок не знайдено",
-                                    message = "У цьому платіжному обліковому записі немає активного Преміуму. Перевір, чи той обліковий запис вибрано в магазині, або напиши в підтримку"
-                                )
-                            }
-                        },
-                        onFailure = {
-                            showErrorDialog(message = it.message ?: "Помилка відновлення покупок")
-                        }
-                    )
-                }
-            },
+            positiveAction = ::restorePurchases,
             negativeAction = {
                 sendEmail(
                     subject = "Відновлення покупок dymka",
@@ -232,18 +217,52 @@ class ShopActivity :
         )
     }
 
+    private fun restorePurchases() {
+        billingClientWrapper.restorePurchases { r ->
+            r.fold(
+                onSuccess = {
+                    if (it == PurchaseState.ACTIVE) {
+                        loaderNavigation.navigate(this)
+                    } else {
+                        showPurchaseAlert(
+                            title = "Покупок не знайдено",
+                            message = "У цьому платіжному обліковому записі немає активного Преміуму. Перевір, чи той обліковий запис вибрано в магазині, або напиши в підтримку"
+                        )
+                    }
+                },
+                onFailure = {
+                    showErrorDialog(
+                        message = "Не вдалося відновити покупки. Перевір підключення до інтернету та спробуй ще раз",
+                        error = it,
+                        onRetry = ::restorePurchases
+                    )
+                }
+            )
+        }
+    }
+
     private fun showPurchaseAlert(title: String, message: String) = showAlert(
         title = title,
         message = message,
         positiveButton = "Добре",
         negativeButton = "Підтримка",
         positiveAction = {},
-        negativeAction = {
-            sendEmail(
-                subject = "Покупка dymka",
-                text = "Надіслано із застосунку dymka"
-            )
-        }
+        negativeAction = ::askAboutPurchase
+    )
+
+    private fun showCancelled() {
+        Analytics.logEvent(Analytics.Event.PREMIUM_BUY_CANCEL)
+        ActionSnackbar.create(
+            view = binding.root,
+            message = "Оплату скасовано, гроші не списано",
+            action = "Допомога",
+            onAction = ::askAboutPurchase
+        ).show()
+    }
+
+    private fun askAboutPurchase() = sendEmail(
+        subject = "Покупка dymka",
+        text = "Надіслано із застосунку dymka"
     )
 
     private fun showCancelDialogPermanent() {
@@ -278,7 +297,7 @@ class ShopActivity :
     override fun initObs() = with(viewModel) {
         getUser()
         discountStatus.observeResource(this@ShopActivity, onError = { initOffer() }) { initOffer() }
-        userStatus.observeResource(this@ShopActivity, onError = { showErrorAndFinish(it) }) {
+        userStatus.observeResource(this@ShopActivity, onError = { showErrorAndFinish(it, ::getUser) }) {
             updateProfileImage(it.image)
             getTop()
         }
@@ -299,7 +318,12 @@ class ShopActivity :
                     state?.showContent()
                 },
                 onFailure = {
-                    showErrorDialog(it.localizedMessage) { finish() }
+                    showErrorDialog(
+                        message = "Не вдалося завантажити ціни. Перевір підключення до інтернету та спробуй ще раз",
+                        error = it,
+                        onRetry = ::getPricesSubs,
+                        onDismiss = ::finish
+                    )
                 }
             )
         }
@@ -322,6 +346,7 @@ class ShopActivity :
                 onSuccess = {
                     when (it) {
                         PurchaseState.ACTIVE -> loaderNavigation.navigate(this)
+                        PurchaseState.CANCELLED -> showCancelled()
                         PurchaseState.PENDING -> showPurchaseAlert(
                             title = "Очікуємо на оплату",
                             message = "Преміум увімкнеться, щойно магазин підтвердить платіж. Купувати ще раз не потрібно"
@@ -334,7 +359,11 @@ class ShopActivity :
                     }
                 },
                 onFailure = {
-                    showErrorDialog(it.localizedMessage) { finish() }
+                    showErrorDialog(
+                        message = "Оплата не пройшла. Перевір картку або вибери інший спосіб оплати",
+                        error = it,
+                        onRetry = { buyItem(product) }
+                    )
                 }
             )
         }

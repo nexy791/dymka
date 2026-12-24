@@ -236,14 +236,14 @@ class LessonActivity :
 
     override fun initObs() = with(viewModel) {
         getUser()
-        userStatus.observeResource(this@LessonActivity, onError = { showErrorAndFinish(it) }) {
+        userStatus.observeResource(this@LessonActivity, onError = { showErrorAndFinish(it, ::getUser) }) {
             initAdapterAndRecycler(it.image)
             chatStatus.value?.let(::updateChat)
             getLesson(lessonId)
         }
         lessonStatus.observeResource(
             this@LessonActivity,
-            onError = { showErrorAndFinish(it) }
+            onError = { showErrorAndFinish(it) { getLesson(lessonId) } }
         ) { getContent(it.content) }
         contentStatus.observeResource(
             this@LessonActivity,
@@ -251,7 +251,7 @@ class LessonActivity :
                 disableButton()
                 state?.showLoading()
             },
-            onError = { showErrorAndFinish(it) }
+            onError = { showErrorAndFinish(it) { getLesson(lessonId) } }
         ) {
             state?.showContent()
         }

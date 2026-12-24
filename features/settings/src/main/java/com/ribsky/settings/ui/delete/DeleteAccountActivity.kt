@@ -13,6 +13,7 @@ import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
 import com.ribsky.common.utils.ext.AnimExt.Companion.shake
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.navigation.features.LoaderNavigation
@@ -39,6 +40,7 @@ class DeleteAccountActivity :
         backBlocker = onBackPressedDispatcher.addCallback(this, enabled = false) {}
         binding.toolBar.onBackTap { onBackPressedDispatcher.onBackPressed() }
         binding.imageView.popIn()
+        binding.scrollView.limitContentWidth()
         initTexts()
         initBtns()
     }
@@ -103,7 +105,8 @@ class DeleteAccountActivity :
             "Не вдалося видалити акаунт. Перевір підключення до інтернету та спробуй ще раз"
         } else {
             "Не вдалося видалити акаунт. Перевір підключення до інтернету та вибери той самий акаунт, з яким ти користуєшся dymka"
-        }
+        },
+        onRetry = ::delete
     )
 
     override fun clear() {

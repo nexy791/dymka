@@ -2,9 +2,11 @@ package com.ribsky.dialogs.factory.notification
 
 import android.Manifest
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import com.ribsky.analytics.Analytics
+import com.ribsky.common.utils.ext.ActionExt.Companion.openNotificationSettings
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.permission.manager.PermissionManager
 import com.ribsky.permission.manager.PermissionManagerImpl
@@ -42,6 +44,16 @@ class ReminderOffer private constructor(private val activity: AppCompatActivity)
     }
 
     companion object {
+
+        /** For a switch in the settings: the user has already said yes, so only the system asks. */
+        fun AppCompatActivity.allowNotifications(onDone: () -> Unit) {
+            val offer = ReminderOffer(this)
+            when {
+                NotificationManagerCompat.from(this).areNotificationsEnabled() -> onDone()
+                offer.permissionManager.hasPermissions() -> openNotificationSettings()
+                else -> offer.request(onDone)
+            }
+        }
 
         /** [takeOffer] is asked only when the offer can really be shown. */
         fun Fragment.offerReminders(takeOffer: () -> Boolean, onDone: (isShown: Boolean) -> Unit) {

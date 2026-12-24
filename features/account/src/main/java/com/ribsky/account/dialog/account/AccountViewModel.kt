@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.account.dialog.base.BaseProfileViewModel
 import com.ribsky.account.model.UserModel
 import com.ribsky.core.Resource
+import com.ribsky.domain.usecase.award.AwardInteractor
 import com.ribsky.domain.usecase.bio.GetGoalByIdUseCase
 import com.ribsky.domain.usecase.bio.GetLevelByIdUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
@@ -21,6 +22,7 @@ class AccountViewModel(
     private val getLevelByIdUseCase: GetLevelByIdUseCase,
     private val getGoalByIdUseCase: GetGoalByIdUseCase,
     private val stressInteractor: StressInteractor,
+    private val awardInteractor: AwardInteractor,
 ) : BaseProfileViewModel() {
 
     fun getProfile() {
@@ -54,7 +56,8 @@ class AccountViewModel(
                         getLevelByIdUseCase.invoke(user.bioLevel)?.name?.let { add(it) }
                     },
                     blitzRecord = user.blitzRecord,
-                    stress = UserModel.StressModel(user.stressCount, stressInteractor.getTotalCount())
+                    stress = UserModel.StressModel(user.stressCount, stressInteractor.getTotalCount()),
+                    awards = awardInteractor.getAwards()
                 )
                 _userStatus.value = Resource.success(model)
             } else {

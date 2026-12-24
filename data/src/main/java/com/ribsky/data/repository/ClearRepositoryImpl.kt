@@ -4,6 +4,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.utils.reminder.StreakReminderManager
 import com.ribsky.common.utils.widget.StreakWidgetManager
+import com.ribsky.common.utils.widget.WordWidgetManager
 import com.ribsky.core.storage.Storage
 import com.ribsky.data.service.file.FileService
 import com.ribsky.data.service.offline.active.ActiveLessonDao
@@ -29,6 +30,7 @@ class ClearRepositoryImpl(
     private val starsLessonDao: StarsLessonDao,
     private val topDao: TopDao,
     private val streakWidgetManager: StreakWidgetManager,
+    private val wordWidgetManager: WordWidgetManager,
     private val streakReminderManager: StreakReminderManager,
     private val subManager: SubManager,
 ) : ClearRepository {
@@ -48,6 +50,7 @@ class ClearRepositoryImpl(
         storage.edit { it.clear() }
         subManager.welcomeDiscountTime = welcomeDiscountTime
         streakWidgetManager.update()
+        wordWidgetManager.update()
         streakReminderManager.update()
     }
 }

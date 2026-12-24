@@ -44,6 +44,20 @@ class ActionExt {
             context?.sendEmail(email, subject, text)
         }
 
+        /**
+         * Opens a letter to the support in the mail app.
+         *
+         * @return false when the phone has no mail app. A chooser would open even then, only empty
+         */
+        fun Context.writeLetter(subject: String, text: String): Boolean {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(Const.EMAIL))
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            return runCatching { startActivity(intent) }.isSuccess
+        }
+
         fun Context.openWifiSettings() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 try {

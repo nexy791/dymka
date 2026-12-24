@@ -6,11 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
+import com.ribsky.domain.model.offline.OfflineTopic
 import com.ribsky.domain.model.stress.StressWordModel
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.usecase.blitz.BlitzInteractor
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
+import com.ribsky.domain.usecase.offline.OfflineTopicInteractor
 import com.ribsky.domain.usecase.review.StoreReviewInteractor
 import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.GetTestScoreUseCase
@@ -27,6 +29,7 @@ import com.ribsky.tests.model.TestHeaderModel
 import com.ribsky.tests.model.TestModel
 import com.ribsky.tests.model.TestShelf
 import com.ribsky.tests.model.TestsItem
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class TestsViewModel(
@@ -44,6 +47,7 @@ class TestsViewModel(
     private val saveWordInteractor: SaveWordInteractor,
     private val testProgressInteractor: TestProgressInteractor,
     private val storeReviewInteractor: StoreReviewInteractor,
+    private val offlineTopicInteractor: OfflineTopicInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
     private val _testStatus: MutableLiveData<Resource<List<TestsItem>>> =
@@ -66,9 +70,17 @@ class TestsViewModel(
 
     fun takeReminderOffer(): Boolean = streakReminderInteractor.takeOffer()
 
-    fun isFileExists(content: String): Boolean {
-        return if (content == ".") true
-        else isContentExistsUseCase.invoke(content)
+    fun isFileExists(content: String): Boolean = isContentExistsUseCase.invoke(content)
+
+    /** All the tests are one topic for the download. */
+    fun getOfflineTests(): Flow<OfflineTopic> = offlineTopicInteractor.getTopic(OfflineTopic.TESTS_ID) { isSub }
+
+    fun setOffline(isOffline: Boolean) =
+        if (isOffline) offlineTopicInteractor.turnOn(OfflineTopic.TESTS_ID)
+        else offlineTopicInteractor.turnOff(OfflineTopic.TESTS_ID)
+
+    fun updateOfflineTests() {
+        if (isSub) offlineTopicInteractor.update(OfflineTopic.TESTS_ID)
     }
 
     fun getHeader() {

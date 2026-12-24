@@ -5,6 +5,9 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
@@ -20,6 +23,7 @@ import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.startLoading
 import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
+import com.ribsky.dialogs.adapter.offline.OfflineTopicAdapter
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.favorite.SaveLimitFactory
@@ -30,6 +34,7 @@ import com.ribsky.dialogs.factory.streak.StreakPassedFactory
 import com.ribsky.dialogs.factory.success.ResultMistake
 import com.ribsky.dialogs.factory.success.ReviewAction
 import com.ribsky.dialogs.factory.success.SuccessFactoryTest
+import com.ribsky.domain.model.offline.OfflineTopic
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.BlitzNavigation
 import com.ribsky.navigation.features.BotNavigation
@@ -54,6 +59,7 @@ import com.ribsky.tests.dialogs.info.TestInfoDialog
 import com.ribsky.tests.model.TestModel
 import com.ribsky.tests.model.TestsItem
 import com.ribsky.tests.utils.askStoreReview
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -75,6 +81,7 @@ class TestsFragment :
 
     private var testAdapter: TestsAdapter? = null
     private var testHeaderAdapter: TestHeaderAdapter? = null
+    private var offlineAdapter: OfflineTopicAdapter? = null
     private var adapter: ConcatAdapter? = null
 
     // A finished test changes the cards in place
@@ -184,6 +191,8 @@ class TestsFragment :
         super.onResume()
         // The matches change it for themselves
         setTabMotion()
+        // The internet or the subscription may be back
+        if (internetManager.isOnline()) viewModel.updateOfflineTests()
     }
 
     override fun initView() {
@@ -222,7 +231,15 @@ class TestsFragment :
                 )
             }
         })
-        adapter = ConcatAdapter(testHeaderAdapter, testAdapter)
+        offlineAdapter = OfflineTopicAdapter(isTests = true, onClick = ::processOfflineClick)
+        adapter = ConcatAdapter(testHeaderAdapter, offlineAdapter, testAdapter)
+    }
+
+    private fun processOfflineClick(tests: OfflineTopic) {
+        if (tests.isClosed) return shopNavigation.offer(this, viewModel, ShopSource.DOWNLOAD)
+        if (!tests.isOn && !internetManager.isOnline()) return showConnectionError { processOfflineClick(tests) }
+        Analytics.logEvent(if (tests.isOn) Analytics.Event.TESTS_DOWNLOAD_OFF else Analytics.Event.TESTS_DOWNLOAD_ON)
+        viewModel.setOffline(!tests.isOn)
     }
 
     // A notification asks for one test. It opens once, not every time the list is updated
@@ -264,7 +281,8 @@ class TestsFragment :
         val columns = resources.getInteger(R.integer.tests_in_row)
         return GridLayoutManager(activity, columns).apply {
             spanSizeLookup = TestsSpanSizeLookup(columns) { position ->
-                testAdapter?.isTile(position - (testHeaderAdapter?.itemCount ?: 0)) == true
+                val rowsAbove = (testHeaderAdapter?.itemCount ?: 0) + (offlineAdapter?.itemCount ?: 0)
+                testAdapter?.isTile(position - rowsAbove) == true
             }
         }
     }
@@ -289,6 +307,18 @@ class TestsFragment :
                 if (view != null) showContent()
             }
             openPickedTest(it.filterIsInstance<TestsItem.Test>().map { item -> item.test })
+        }
+        observeOfflineTests()
+    }
+
+    private fun observeOfflineTests() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.getOfflineTests().collect {
+                    offlineAdapter?.submitList(listOf(it))
+                    testAdapter?.downloaded = it.lessons
+                }
+            }
         }
     }
 
@@ -325,5 +355,6 @@ class TestsFragment :
         adapter = null
         testAdapter = null
         testHeaderAdapter = null
+        offlineAdapter = null
     }
 }

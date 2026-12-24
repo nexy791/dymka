@@ -33,14 +33,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="12dp"
-            android:text="Завантажити тему"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             app:fontFamily="@font/e_ukraine_medium"
             app:layout_constraintBottom_toTopOf="@+id/tv_description"
             app:layout_constraintEnd_toStartOf="@+id/switch_state"
             app:layout_constraintStart_toEndOf="@+id/iv_cloud"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
+            app:layout_constraintVertical_chainStyle="packed"
+            tools:text="Завантажити тему" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_description"
@@ -67,14 +67,6 @@
             app:layout_constraintBottom_toTopOf="@+id/progress_bar"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/iv_prem"
-            style="@style/PremiumBadge"
-            android:importantForAccessibility="no"
-            app:layout_constraintBottom_toBottomOf="@+id/switch_state"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/switch_state" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress_bar"

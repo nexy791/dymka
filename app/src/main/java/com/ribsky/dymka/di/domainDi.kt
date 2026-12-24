@@ -314,7 +314,9 @@ val domainUi = module {
     single<OfflineTopicInteractor> {
         OfflineTopicInteractorImpl(
             offlineRepository = get(),
-            lessonInteractor = get()
+            lessonInteractor = get(),
+            testInteractor = get(),
+            stressRepository = get()
         )
     }
 

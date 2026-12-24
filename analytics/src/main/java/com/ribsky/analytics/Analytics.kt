@@ -249,6 +249,8 @@ object Analytics {
             val FREE_LESSON_OPEN = Event("free_lesson_open")
             val TOPIC_DOWNLOAD_ON = Event("topic_download_on")
             val TOPIC_DOWNLOAD_OFF = Event("topic_download_off")
+            val TESTS_DOWNLOAD_ON = Event("tests_download_on")
+            val TESTS_DOWNLOAD_OFF = Event("tests_download_off")
             val FAVORITES_OPEN = Event("favorites_open")
             val SAVE_LIMIT = Event("save_limit")
             val STORE_REVIEW_ASK = Event("store_review_ask")

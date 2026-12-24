@@ -25,6 +25,16 @@ class TestsAdapter(private val onClick: (TestModel) -> Unit) :
         )
     ) {
 
+    /** The ids of the tests that work without the internet. */
+    var downloaded: Set<String> = emptySet()
+        set(value) {
+            val changed = (value - field) + (field - value)
+            field = value
+            currentList.forEachIndexed { index, item ->
+                if (item is TestsItem.Test && item.test.id in changed) notifyItemChanged(index, Unit)
+            }
+        }
+
     fun isTile(position: Int): Boolean = currentList.getOrNull(position) is TestsItem.Test
 
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
@@ -41,7 +51,7 @@ class TestsAdapter(private val onClick: (TestModel) -> Unit) :
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
             is TestsItem.Shelf -> (holder as ShelfViewHolder).bind(item)
-            is TestsItem.Test -> (holder as TestViewHolder).bind(item, onClick)
+            is TestsItem.Test -> (holder as TestViewHolder).bind(item, item.test.id in downloaded, onClick)
         }
     }
 }

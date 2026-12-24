@@ -6,7 +6,10 @@ import com.bumptech.glide.Glide
 import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.core.storage.Storage
 import com.ribsky.data.service.file.FileService
+import com.ribsky.data.service.file.readContent
+import com.ribsky.data.utils.moshi.Adapters
 import com.ribsky.domain.model.content.BaseContentModel
+import com.ribsky.domain.model.offline.OfflineFile
 import com.ribsky.domain.repository.LessonRepository
 import com.ribsky.domain.repository.OfflineRepository
 import java.util.concurrent.TimeUnit
@@ -29,12 +32,16 @@ class OfflineRepositoryImpl(
         storage[PREF_TOPICS] = if (isOffline) getTopics() + id else getTopics() - id
     }
 
-    override suspend fun keep(content: String): Result<Unit> {
-        if (fileService.isKept(content)) return fileService.downloadAndGetFile(content).map { }
+    override suspend fun keep(file: OfflineFile): Result<Unit> {
+        if (fileService.isKept(file.content)) return fileService.downloadAndGetFile(file.content).map { }
         // It is read first, so a broken file is never kept
-        return lessonRepository.getContent(content)
-            .onSuccess { loadImages(it) }
-            .mapCatching { fileService.keep(content).getOrThrow() }
+        return read(file).mapCatching { fileService.keep(file.content).getOrThrow() }
+    }
+
+    private suspend fun read(file: OfflineFile): Result<Any> = when (file.type) {
+        OfflineFile.Type.LESSON -> lessonRepository.getContent(file.content).onSuccess { loadImages(it) }
+        OfflineFile.Type.TEST -> fileService.readContent(file.content, Adapters.words)
+        OfflineFile.Type.STRESS -> fileService.readContent(file.content, Adapters.stressWords)
     }
 
     // Glide has a cache of its own that the system may clean. A lesson works without its pictures too

@@ -285,7 +285,8 @@ val uiDi = module {
             streakReminderInteractor = get(),
             saveWordInteractor = get(),
             testProgressInteractor = get(),
-            storeReviewInteractor = get()
+            storeReviewInteractor = get(),
+            offlineTopicInteractor = get()
         )
     }
 

@@ -26,6 +26,7 @@ import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.startLoading
 import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
+import com.ribsky.dialogs.adapter.offline.OfflineTopicAdapter
 import com.ribsky.dialogs.base.ButtonConfig
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
@@ -63,7 +64,6 @@ import com.ribsky.navigation.features.show
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import com.ribsky.lessons.adapter.offline.OfflineTopicAdapter
 
 class LessonsFragment :
     BaseFragment<LessonsViewModel, FragmentLessonsBinding>(
@@ -228,7 +228,7 @@ class LessonsFragment :
         adapterStar = StarAdapter {
             processStarClick(it)
         }
-        adapterOffline = OfflineTopicAdapter(::processOfflineClick)
+        adapterOffline = OfflineTopicAdapter(onClick = ::processOfflineClick)
         adapter = ConcatAdapter(adapterHeader, adapterStar, adapterNotes, adapterOffline, adapterItem)
     }
 

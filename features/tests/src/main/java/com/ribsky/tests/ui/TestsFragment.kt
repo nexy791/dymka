@@ -27,7 +27,6 @@ import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.offerRemi
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.score.ScoreFactory
 import com.ribsky.dialogs.factory.streak.StreakPassedFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.dialogs.factory.success.ResultMistake
 import com.ribsky.dialogs.factory.success.ReviewAction
 import com.ribsky.dialogs.factory.success.SuccessFactoryTest
@@ -40,11 +39,11 @@ import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.StressNavigation
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
-import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.showProgress
 import com.ribsky.tests.R
 import com.ribsky.tests.adapter.header.TestHeaderAdapter
@@ -117,7 +116,7 @@ class TestsFragment :
             mistakes = result.review?.mistakes.orEmpty().map { createMistake(it) { isOfferShown = true } },
             review = result.review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } },
             onOpenTest = if (result.isTrialOver) {
-                { next = { shopNavigation.open(requireContext(), ShopSource.TRIAL) } }
+                { next = { shopNavigation.offer(this, viewModel, ShopSource.TRIAL) } }
             } else {
                 null
             }
@@ -154,7 +153,7 @@ class TestsFragment :
 
     private fun showSaveLimit() = showBottomSheetDialog(
         SaveLimitFactory(
-            onPremium = { shopNavigation.open(requireContext(), ShopSource.LIKE) },
+            onPremium = { shopNavigation.offer(this, viewModel, ShopSource.LIKE) },
             onRemove = { favoritesNavigation.openList(requireContext()) }
         ).createDialog()
     )
@@ -218,17 +217,13 @@ class TestsFragment :
             override fun onScoreInfoClick() {
                 showBottomSheetDialog(
                     ScoreFactory(
-                        onPremium = { openPremium(ShopSource.SCORE) }.takeIf { !viewModel.isSub },
+                        onPremium = { shopNavigation.offer(this@TestsFragment, viewModel, ShopSource.SCORE) }.takeIf { !viewModel.isSub },
                     ).createDialog()
                 )
             }
         })
         adapter = ConcatAdapter(testHeaderAdapter, testAdapter)
     }
-
-    private fun openPremium(source: ShopSource) = showBottomSheetDialog(
-        navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), source) }
-    )
 
     // A notification asks for one test. It opens once, not every time the list is updated
     private fun openPickedTest(tests: List<TestModel>) {
@@ -237,25 +232,22 @@ class TestsFragment :
         tests.firstOrNull { it.id == id }?.let(::processTestClick)
     }
 
+    private fun createInfoDialog(test: TestModel) = TestInfoDialog.newInstance(
+        test.id,
+        onPremium = { shopNavigation.offer(this, viewModel, ShopSource.TRIAL) }
+    ) {
+        testNavigation.navigate(requireContext(), TestNavigation.Params(test.id), testListener)
+    }
+
     private fun processTestClick(test: TestModel) {
         if (internetManager.isOnline() || viewModel.isFileExists(test.content)) {
-            val dialog = if (test.isInProgress()) {
-                ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
-            } else if (!test.isActive && !viewModel.hasTrial(test)) {
-                navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.WORDS) }
-            } else {
-                TestInfoDialog.newInstance(
-                    test.id,
-                    onPremium = { shopNavigation.open(requireContext(), ShopSource.TRIAL) }
-                ) {
-                    testNavigation.navigate(
-                        requireContext(),
-                        TestNavigation.Params(test.id),
-                        testListener
-                    )
-                }
+            when {
+                test.isInProgress() ->
+                    showBottomSheetDialog(ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog())
+
+                !test.isActive && !viewModel.hasTrial(test) -> shopNavigation.offer(this, viewModel, ShopSource.WORDS)
+                else -> showBottomSheetDialog(createInfoDialog(test))
             }
-            showBottomSheetDialog(dialog)
         } else {
             showConnectionError()
         }

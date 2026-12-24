@@ -12,7 +12,7 @@ import com.ribsky.core.utils.DateUtils
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.share.databinding.DialogStreakCalendarBinding
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -38,7 +38,7 @@ class StreakCalendarSheet :
         premium.root.isGone = viewModel.isSub
         premium.tvOffer.text = StreakRepository.PREMIUM_FREEZES.formatFreezeOffer()
         premium.root.onTap {
-            shopNavigation.open(requireContext(), ShopSource.CALENDAR)
+            shopNavigation.offer(this@StreakCalendarSheet, viewModel, ShopSource.CALENDAR)
             dismiss()
         }
         btnNext.onTap { dismiss() }

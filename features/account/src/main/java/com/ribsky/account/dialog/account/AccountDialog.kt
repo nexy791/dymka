@@ -51,6 +51,6 @@ class AccountDialog : BaseProfileDialog() {
     override fun updatePremInfo(isPrem: Boolean) = with(binding.container) {
         tvDescriptionPreminum.text =
             if (isPrem) "Дякуємо за підтримку!" else "Отримай доступ до\nвсіх курсів та тестів"
-        btnShop.text = "Керувати"
+        btnShop.text = if (isPrem) "Керувати" else "Отримати"
     }
 }

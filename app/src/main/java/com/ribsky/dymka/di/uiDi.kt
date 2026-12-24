@@ -85,6 +85,8 @@ val uiDi = module {
             isTodayStreakUseCase = get(),
             stressInteractor = get(),
             awardInteractor = get(),
+            subManager = get(),
+            getDiscountUseCase = get(),
         )
     }
 
@@ -198,6 +200,8 @@ val uiDi = module {
             isGuestUseCase = get(),
             openReviewAccessUseCase = get(),
             notificationInteractor = get(),
+            subManager = get(),
+            getDiscountUseCase = get(),
         )
     }
 
@@ -252,6 +256,8 @@ val uiDi = module {
             getGoalByIdUseCase = get(),
             moderationInteractor = get(),
             stressInteractor = get(),
+            subManager = get(),
+            getDiscountUseCase = get(),
         )
     }
 
@@ -374,6 +380,7 @@ val uiDi = module {
     viewModel {
         StreakCalendarViewModel(
             subManager = get(),
+            getDiscountUseCase = get(),
             streakFreezeInteractor = get()
         )
     }

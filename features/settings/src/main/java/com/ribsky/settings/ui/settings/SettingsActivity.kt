@@ -32,7 +32,7 @@ import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.show
 import com.ribsky.settings.adapter.collaboration.CollaborationAdapter
 import com.ribsky.settings.adapter.settings.SettingsAdapter
@@ -147,7 +147,7 @@ class SettingsActivity :
         when (type) {
             Settings.Type.SHARE -> shareApp()
             Settings.Type.SUPPORT -> {
-                shopNavigation.open(this@SettingsActivity, ShopSource.SETTINGS)
+                shopNavigation.offer(this@SettingsActivity, viewModel, ShopSource.SETTINGS)
             }
 
             Settings.Type.CONTACT -> contact()

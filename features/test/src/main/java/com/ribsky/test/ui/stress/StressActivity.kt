@@ -132,7 +132,7 @@ class StressActivity :
             binding.ivLike.pulse(1.25f)
             speak(getSavedText(isSaved))
         } else {
-            showBottomSheetDialog(createSaveLimitDialog(shopNavigation))
+            showBottomSheetDialog(createSaveLimitDialog(shopNavigation, viewModel))
         }
     }
 

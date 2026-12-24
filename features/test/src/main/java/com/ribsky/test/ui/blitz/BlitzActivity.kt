@@ -130,7 +130,7 @@ class BlitzActivity :
             speak(getSavedText(isSaved))
             return
         }
-        val dialog = createSaveLimitDialog(shopNavigation)
+        val dialog = createSaveLimitDialog(shopNavigation, viewModel)
         // The minute waits until the sheet is closed
         setDialogOpen(true)
         dialog.lifecycle.addObserver(LifecycleEventObserver { _, event ->

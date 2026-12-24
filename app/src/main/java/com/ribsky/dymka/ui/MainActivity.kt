@@ -46,7 +46,7 @@ import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.show
 import com.skydoves.balloon.balloon
 import org.koin.android.ext.android.inject
@@ -178,7 +178,7 @@ class MainActivity :
         }
 
         btnPremium.onTap {
-            shopNavigation.open(this@MainActivity, ShopSource.MENU)
+            shopNavigation.offer(this@MainActivity, viewModel, ShopSource.MENU)
         }
     }
 
@@ -192,7 +192,7 @@ class MainActivity :
                 freeze = freeze,
                 history = viewModel.streakHistory,
                 freezesLimit = viewModel.freezesLimit,
-                onPremium = { shopNavigation.open(this, ShopSource.FREEZE) }.takeUnless { viewModel.isSub }
+                onPremium = { shopNavigation.offer(this, viewModel, ShopSource.FREEZE) }.takeUnless { viewModel.isSub }
             )
         )
         return true

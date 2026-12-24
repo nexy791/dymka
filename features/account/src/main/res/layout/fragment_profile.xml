@@ -168,7 +168,7 @@
                         android:layout_marginTop="16dp"
                         android:backgroundTint="#fff"
                         app:fontFamily="@font/e_ukraine_medium"
-                        android:text="Керувати"
+                        android:text="Отримати"
                         android:textColor="#0F1547"
                         android:textSize="14sp"
                         app:icon="@drawable/ic_round_navigate_next_24"

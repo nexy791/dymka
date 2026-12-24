@@ -28,7 +28,6 @@ import com.ribsky.common.utils.ext.startLoading
 import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.progress.ProgressFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.best.BaseBestWordModel
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
 import com.ribsky.domain.model.promo.BasePromoModel
@@ -51,6 +50,7 @@ import com.ribsky.navigation.features.ShareWordNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StreakCalendarNavigation
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.open
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Job
@@ -218,7 +218,7 @@ class FeedFragment :
                     openTopic(LessonsNavigation.Params(limit.topicId))
                 },
                 onPrem = {
-                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireActivity(), ShopSource.STARS) })
+                    shopNavigation.offer(this@FeedFragment, viewModel, ShopSource.STARS)
                 }
             ))
         }

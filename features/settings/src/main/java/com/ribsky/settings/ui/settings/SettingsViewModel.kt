@@ -2,12 +2,14 @@ package com.ribsky.settings.ui.settings
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ribsky.billing.manager.SubManager
+import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Event
 import com.ribsky.domain.model.news.NewsTopic
 import com.ribsky.domain.usecase.auth.IsGuestUseCase
 import com.ribsky.domain.usecase.auth.SignOutUseCase
+import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.config.OpenReviewAccessUseCase
 import com.ribsky.domain.usecase.notification.NotificationInteractor
 import com.ribsky.settings.model.NotificationsModel
@@ -20,7 +22,9 @@ class SettingsViewModel(
     private val isGuestUseCase: IsGuestUseCase,
     private val openReviewAccessUseCase: OpenReviewAccessUseCase,
     private val notificationInteractor: NotificationInteractor,
-) : ViewModel() {
+    subManager: SubManager,
+    getDiscountUseCase: GetDiscountUseCase,
+) : BaseViewModel(subManager, getDiscountUseCase) {
 
     private val _notifications = MutableLiveData(readNotifications())
     val notifications: LiveData<NotificationsModel> get() = _notifications

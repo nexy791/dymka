@@ -17,13 +17,12 @@ import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.notes.NoteHowToAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.note.BaseNoteModel
 import com.ribsky.navigation.features.NotesNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.notes.adapter.ChatAdapter
 import com.ribsky.notes.databinding.ActivityNotesBinding
 import org.koin.android.ext.android.inject
@@ -66,7 +65,7 @@ class NotesActivity :
                     onConfirm = {},
                     onDismiss = {
                         if (!viewModel.isSub) {
-                            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@NotesActivity, ShopSource.NOTES) })
+                            shopNavigation.offer(this@NotesActivity, viewModel, ShopSource.NOTES)
                         }
                     }
                 ).createDialog()
@@ -144,7 +143,7 @@ class NotesActivity :
             showBottomSheetDialog(NoteLimitFactory(
                 onConfirm = {},
                 onDismiss = {
-                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@NotesActivity, ShopSource.NOTES) })
+                    shopNavigation.offer(this@NotesActivity, viewModel, ShopSource.NOTES)
                 }
             ).createDialog())
         }

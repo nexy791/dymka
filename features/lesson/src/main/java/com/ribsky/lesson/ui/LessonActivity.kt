@@ -34,7 +34,6 @@ import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.notes.NoteAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
 import com.ribsky.dialogs.factory.stars.StarsFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.databinding.ActivityLessonBinding
@@ -45,7 +44,7 @@ import com.ribsky.navigation.features.LessonNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -80,6 +79,7 @@ class LessonActivity :
         initBtns()
         initBackPressed()
         initEditText()
+        supportFragmentManager.setFragmentResultListener(HintSheet.KEY_PREMIUM, this) { _, _ -> showSubPrompt() }
     }
 
     private fun initState() = with(binding) {
@@ -107,7 +107,7 @@ class LessonActivity :
                     positiveButtonCallback = {},
                     negativeButtonCallback = {
                         if (!viewModel.isSub) {
-                            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@LessonActivity, ShopSource.STARS) })
+                            shopNavigation.offer(this@LessonActivity, viewModel, ShopSource.STARS)
                         }
                     },
                 ).createDialog()
@@ -197,7 +197,7 @@ class LessonActivity :
                                     NoteLimitFactory(
                                         onConfirm = {},
                                         onDismiss = {
-                                            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@LessonActivity, ShopSource.NOTES) })
+                                            shopNavigation.offer(this@LessonActivity, viewModel, ShopSource.NOTES)
                                         }
                                     ).createDialog()
                                 )
@@ -368,7 +368,7 @@ class LessonActivity :
     }
 
     private fun showSubPrompt() {
-        showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.HINT) })
+        shopNavigation.offer(this, viewModel, ShopSource.HINT)
     }
 
     private fun enableButton() = with(binding) {

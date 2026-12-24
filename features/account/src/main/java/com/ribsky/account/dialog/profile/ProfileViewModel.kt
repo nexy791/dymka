@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.ribsky.account.dialog.base.BaseProfileViewModel
 import com.ribsky.account.model.UserModel
+import com.ribsky.billing.manager.SubManager
 import com.ribsky.core.Event
 import com.ribsky.core.Resource
 import com.ribsky.domain.exceptions.Exceptions
@@ -12,6 +13,7 @@ import com.ribsky.domain.model.award.Award
 import com.ribsky.domain.model.award.AwardModel
 import com.ribsky.domain.usecase.bio.GetGoalByIdUseCase
 import com.ribsky.domain.usecase.bio.GetLevelByIdUseCase
+import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.moderation.ModerationInteractor
 import com.ribsky.domain.usecase.stress.StressInteractor
@@ -25,7 +27,9 @@ class ProfileViewModel(
     private val getGoalByIdUseCase: GetGoalByIdUseCase,
     private val moderationInteractor: ModerationInteractor,
     private val stressInteractor: StressInteractor,
-) : BaseProfileViewModel() {
+    subManager: SubManager,
+    getDiscountUseCase: GetDiscountUseCase,
+) : BaseProfileViewModel(subManager, getDiscountUseCase) {
 
     private val _isBlocked: MutableLiveData<Boolean> = MutableLiveData()
     val isBlocked: LiveData<Boolean> get() = _isBlocked

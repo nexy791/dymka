@@ -1,19 +1,19 @@
 package com.ribsky.share.ui.calendar
 
-import androidx.lifecycle.ViewModel
 import com.ribsky.billing.manager.SubManager
+import com.ribsky.common.base.BaseViewModel
 import com.ribsky.common.ui.streak.StreakDaysView
 import com.ribsky.core.utils.DateUtils
+import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.streak.StreakFreezeInteractor
 
 class StreakCalendarViewModel(
-    private val subManager: SubManager,
+    subManager: SubManager,
+    getDiscountUseCase: GetDiscountUseCase,
     private val streakFreezeInteractor: StreakFreezeInteractor,
-) : ViewModel() {
+) : BaseViewModel(subManager, getDiscountUseCase) {
 
     val history = streakFreezeInteractor.getHistory()
-
-    val isSub: Boolean get() = subManager.isSub()
 
     val freezesLeft: Int get() = streakFreezeInteractor.getFreezesLeft()
 

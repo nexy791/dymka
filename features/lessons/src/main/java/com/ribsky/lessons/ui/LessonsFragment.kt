@@ -33,7 +33,6 @@ import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.offerRemi
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.stars.StarsFactory
 import com.ribsky.dialogs.factory.streak.StreakPassedFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.dialogs.factory.success.LessonSummarySheet
 import com.ribsky.dialogs.factory.success.ReviewAction
 import com.ribsky.domain.model.lesson.BaseLessonModel
@@ -41,7 +40,6 @@ import com.ribsky.domain.model.offline.OfflineTopic
 import com.ribsky.lessons.adapter.lessons.header.LessonsHeaderAdapter
 import com.ribsky.lessons.adapter.lessons.item.LessonsAdapter
 import com.ribsky.lessons.adapter.notes.NotesAdapter
-import com.ribsky.lessons.adapter.offline.OfflineTopicAdapter
 import com.ribsky.lessons.adapter.stars.StarAdapter
 import com.ribsky.lessons.databinding.FragmentLessonsBinding
 import com.ribsky.lessons.dialogs.free.FreeLessonSheet
@@ -58,13 +56,14 @@ import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
-import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.show
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import com.ribsky.lessons.adapter.offline.OfflineTopicAdapter
 
 class LessonsFragment :
     BaseFragment<LessonsViewModel, FragmentLessonsBinding>(
@@ -236,7 +235,7 @@ class LessonsFragment :
     private fun processStarClick(star: StarModel) {
         showBottomSheetDialog(StarsFactory(star.stars, star.allStars, negativeButtonCallback = {
             if (!viewModel.isSub) {
-                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireActivity(), ShopSource.STARS) })
+                shopNavigation.offer(this@LessonsFragment, viewModel, ShopSource.STARS)
             }
         }
         ).createDialog())
@@ -306,27 +305,26 @@ class LessonsFragment :
 
     private fun processLessonClick(model: BaseLessonModel) {
         if (internetManager.isOnline() || viewModel.isFileExists(model.content)) {
-            val dialog = if (model.isInProgress()) {
-                ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
-            } else if (!model.isOpenFor(viewModel.isSub)) {
-                createClosedLessonDialog(model)
-            } else {
-                LessonInfoDialog.newInstance(model.id, ::openLesson)
+            when {
+                model.isInProgress() ->
+                    showBottomSheetDialog(ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog())
+
+                !model.isOpenFor(viewModel.isSub) -> processClosedLesson(model)
+                else -> showBottomSheetDialog(LessonInfoDialog.newInstance(model.id, ::openLesson))
             }
-            showBottomSheetDialog(dialog)
         } else {
             showConnectionError { processLessonClick(model) }
         }
     }
 
     // One lesson with Преміум is free for everybody, the next one needs the subscription
-    private fun createClosedLessonDialog(model: BaseLessonModel) = if (viewModel.isFreeLessonAvailable) {
-        FreeLessonSheet(model) {
+    private fun processClosedLesson(model: BaseLessonModel) = if (viewModel.isFreeLessonAvailable) {
+        showBottomSheetDialog(FreeLessonSheet(model) {
             viewModel.openFreeLesson(model)
             openLesson(model.id)
-        }
+        })
     } else {
-        navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.LESSON) }
+        shopNavigation.offer(this, viewModel, ShopSource.LESSON)
     }
 
     private fun openLesson(id: String) {
@@ -336,7 +334,7 @@ class LessonsFragment :
 
     private fun processOfflineClick(topic: OfflineTopic) {
         if (topic.isClosed) {
-            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.DOWNLOAD) })
+            shopNavigation.offer(this@LessonsFragment, viewModel, ShopSource.DOWNLOAD)
             return
         }
         if (!topic.isOn && !internetManager.isOnline()) {

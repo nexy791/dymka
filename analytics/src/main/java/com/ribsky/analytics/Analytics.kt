@@ -78,6 +78,9 @@ object Analytics {
 
             val PREMIUM_OPEN_DIALOG_WELCOME = Event("premium_open_dialog_welcome")
 
+            /** The sheet with Premium, by the place that has opened it. */
+            fun premiumOffered(source: String) = Event("premium_sheet_from_$source")
+
             val PREMIUM_OPEN = Event("premium_open")
             val PREMIUM_FROM_LESSON = Event("premium_from_lesson")
             val PREMIUM_FROM_WORDS = Event("premium_from_words")

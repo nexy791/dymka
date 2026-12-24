@@ -20,7 +20,6 @@ import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.progress.ProgressFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.games.R
 import com.ribsky.games.adapter.games.GamesAdapter
 import com.ribsky.games.databinding.FragmentGamesBinding
@@ -30,7 +29,7 @@ import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.GameNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -90,7 +89,7 @@ class GamesFragment :
                 if (game.isActive) {
                     pickGame(game)
                 } else {
-                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.GAME) })
+                    shopNavigation.offer(this@GamesFragment, viewModel, ShopSource.GAME)
                 }
             } else {
                 showBottomSheetDialog(ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog())

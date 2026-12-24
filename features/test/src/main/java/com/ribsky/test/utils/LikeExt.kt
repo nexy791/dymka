@@ -6,13 +6,14 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.ribsky.common.alias.commonColor
+import com.ribsky.common.base.BaseViewModel
 import com.ribsky.common.utils.ext.ResourceExt.Companion.color
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toStateList
 import com.ribsky.common.utils.ext.showSaved
 import com.ribsky.dialogs.factory.favorite.SaveLimitFactory
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import com.ribsky.test.ui.favorites.FavoritesActivity
 
 /** The round button is filled when the word is saved. */
@@ -25,8 +26,11 @@ fun FloatingActionButton.showSaved(isSaved: Boolean) {
 }
 
 /** The free places are taken: the subscription or an old word that can go. */
-fun AppCompatActivity.createSaveLimitDialog(shopNavigation: ShopNavigation): BottomSheetDialogFragment =
+fun AppCompatActivity.createSaveLimitDialog(
+    shopNavigation: ShopNavigation,
+    viewModel: BaseViewModel,
+): BottomSheetDialogFragment =
     SaveLimitFactory(
-        onPremium = { shopNavigation.open(this, ShopSource.LIKE) },
+        onPremium = { shopNavigation.offer(this, viewModel, ShopSource.LIKE) },
         onRemove = { startActivity(FavoritesActivity.createListIntent(this)) }
     ).createDialog()

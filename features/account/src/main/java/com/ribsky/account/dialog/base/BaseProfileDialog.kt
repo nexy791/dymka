@@ -25,7 +25,7 @@ import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.SettingsNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import org.koin.android.ext.android.inject
 
 abstract class BaseProfileDialog :
@@ -61,11 +61,13 @@ abstract class BaseProfileDialog :
         }
     }
 
+    private fun openPremium() = shopNavigation.offer(this, viewModel, ShopSource.USER)
+
     private fun initBtns() = with(binding.container) {
         binding.fabBack.onTap { dismiss() }
 
-        cardShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
-        btnShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
+        cardShop.onTap { openPremium() }
+        btnShop.onTap { openPremium() }
         btnSettings.onTap { settingsNavigation.navigate(requireContext()) }
         binding.fabSettings.onTap { settingsNavigation.navigate(requireContext()) }
         rvAwards.adapter = awardAdapter

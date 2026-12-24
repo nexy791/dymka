@@ -40,7 +40,6 @@ import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinis
 import com.ribsky.dialogs.factory.favorite.SaveLimitFactory
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.streak.StreakPassedFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.dialogs.factory.success.ResultMistake
 import com.ribsky.dialogs.factory.success.ReviewAction
 import com.ribsky.dialogs.factory.success.SuccessFactoryTest
@@ -54,7 +53,7 @@ import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TestNavigation
-import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.offer
 import dev.chrisbanes.insetter.applyInsetter
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -178,11 +177,11 @@ class ArticleActivity :
         }
         btnSave.onTap {
             if (viewModel.canToggleSaved) toggleSaved()
-            else showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@ArticleActivity, ShopSource.SAVED) })
+            else shopNavigation.offer(this@ArticleActivity, viewModel, ShopSource.SAVED)
         }
         endingTest.root.onEndTap { viewModel.endingStatus.value?.test?.let(::openTest) }
         endingArticle.root.onEndTap { viewModel.endingStatus.value?.next?.let(::openArticle) }
-        btnPremium.onEndTap { shopNavigation.open(this@ArticleActivity, ShopSource.ARTICLE) }
+        btnPremium.onEndTap { shopNavigation.offer(this@ArticleActivity, viewModel, ShopSource.ARTICLE) }
         btnOther.onEndTap { finish() }
     }
 
@@ -211,7 +210,7 @@ class ArticleActivity :
         when {
             !internetManager.isOnline() && !viewModel.isFileExists(test.content) -> showConnectionError()
             !test.hasPrem || viewModel.isSub || viewModel.hasTrial(test) -> startTest(test)
-            else -> showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.WORDS) })
+            else -> shopNavigation.offer(this, viewModel, ShopSource.WORDS)
         }
     }
 
@@ -237,7 +236,7 @@ class ArticleActivity :
             mistakes = result.review?.mistakes.orEmpty().map(::createMistake),
             review = result.review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } },
             onOpenTest = if (result.isTrialOver) {
-                { next = { shopNavigation.open(this, ShopSource.TRIAL) } }
+                { next = { shopNavigation.offer(this, viewModel, ShopSource.TRIAL) } }
             } else {
                 null
             }
@@ -261,7 +260,7 @@ class ArticleActivity :
 
     private fun showSaveLimit() = showBottomSheetDialog(
         SaveLimitFactory(
-            onPremium = { shopNavigation.open(this, ShopSource.LIKE) },
+            onPremium = { shopNavigation.offer(this, viewModel, ShopSource.LIKE) },
             onRemove = { favoritesNavigation.openList(this) }
         ).createDialog()
     )

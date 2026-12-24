@@ -54,17 +54,17 @@ import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.notes.NoteAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.open
-import java.util.*
+import com.ribsky.navigation.features.offer
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
+
+import java.util.*
 
 @SuppressLint("ClickableViewAccessibility")
 class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBinding::inflate) {
@@ -117,7 +117,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         state = LoadingStateDelegate(btnMain, btnMainLoading)
         initEditText()
         btnPremium.apply {
-            onTap { shopNavigation.open(this@BotActivity, ShopSource.MENU) }
+            onTap { shopNavigation.offer(this@BotActivity, viewModel, ShopSource.MENU) }
             setPremium(viewModel.isSub)
         }
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
@@ -235,7 +235,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
     }
 
     private fun openShop(source: ShopSource) =
-        showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, source) })
+        shopNavigation.offer(this, viewModel, source)
 
     private fun clearEditText() {
         binding.etName.setText("")

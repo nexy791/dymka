@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":navigation"))
     implementation(project(":domain"))
+    implementation(project(":billing"))
     implementation(project(":dialogs"))
     implementation(project(":analytics"))
 }

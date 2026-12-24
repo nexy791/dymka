@@ -3,10 +3,12 @@ package com.ribsky.account.dialog.account
 import androidx.lifecycle.viewModelScope
 import com.ribsky.account.dialog.base.BaseProfileViewModel
 import com.ribsky.account.model.UserModel
+import com.ribsky.billing.manager.SubManager
 import com.ribsky.core.Resource
 import com.ribsky.domain.usecase.award.AwardInteractor
 import com.ribsky.domain.usecase.bio.GetGoalByIdUseCase
 import com.ribsky.domain.usecase.bio.GetLevelByIdUseCase
+import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
@@ -23,7 +25,9 @@ class AccountViewModel(
     private val getGoalByIdUseCase: GetGoalByIdUseCase,
     private val stressInteractor: StressInteractor,
     private val awardInteractor: AwardInteractor,
-) : BaseProfileViewModel() {
+    subManager: SubManager,
+    getDiscountUseCase: GetDiscountUseCase,
+) : BaseProfileViewModel(subManager, getDiscountUseCase) {
 
     fun getProfile() {
         viewModelScope.launch {

@@ -12,6 +12,8 @@ dependencies {
 
     implementation(project(":common"))
     implementation(project(":domain"))
+    implementation(project(":billing"))
+    implementation(project(":dialogs"))
 
     api(Deps.navigationFragmentKtx)
     api(Deps.navigationUiKtx)

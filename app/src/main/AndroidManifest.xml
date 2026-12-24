@@ -182,12 +182,6 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.ribsky.share.ui.story.ShareStoryActivity"
-            android:label="Отримати знижку"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
-            android:screenOrientation="portrait"
-            android:theme="@style/StoryTheme" />
-        <activity
             android:name="com.ribsky.intro.ui.IntroActivity"
             android:label="Знайомство"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"

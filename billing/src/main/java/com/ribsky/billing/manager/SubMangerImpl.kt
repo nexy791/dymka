@@ -91,16 +91,16 @@ class SubMangerImpl(
             storage[TAG_WELCOME_DISCOUNT_TIME] = value
         }
 
-    override fun getWelcomeDiscountHours(registerTime: Long): Int? = listOfNotNull(
-        getHoursLeft(registerTime, REGISTER_DISCOUNT_HOURS),
-        getHoursLeft(welcomeDiscountTime, WELCOME_DISCOUNT_HOURS)
+    override fun getWelcomeDiscountEnd(registerTime: Long): Long? = listOfNotNull(
+        getEnd(registerTime, REGISTER_DISCOUNT_HOURS),
+        getEnd(welcomeDiscountTime, WELCOME_DISCOUNT_HOURS)
     ).maxOrNull()
 
-    private fun getHoursLeft(start: Long, hours: Int): Int? {
+    private fun getEnd(start: Long, hours: Int): Long? {
         // The registration time comes from the server, the clock of the phone can be a bit behind
-        val passed = System.currentTimeMillis() - start
-        if (passed !in -HOUR until hours * HOUR) return null
-        return hours - (passed.coerceAtLeast(0) / HOUR).toInt()
+        val now = System.currentTimeMillis()
+        if (now - start !in -HOUR until hours * HOUR) return null
+        return start.coerceAtMost(now) + hours * HOUR
     }
 
     override fun startWelcomeDiscount() {

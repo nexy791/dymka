@@ -3,4 +3,4 @@ package com.ribsky.navigation.features
 import android.content.Context
 import com.ribsky.navigation.base.Navigation
 
-interface ShareStoryNavigation : Navigation<Context>
+interface CollaborationNavigation : Navigation<Context>

@@ -69,19 +69,13 @@
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/imageView2" />
 
-                        <com.google.android.material.chip.Chip
+                        <com.ribsky.common.ui.prem.DiscountChip
                             android:id="@+id/chip2"
+                            style="@style/ChipStyle.Discount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:checkable="false"
-                            android:clickable="false"
-                            android:focusable="false"
                             android:text="⏳ До 20.09.2021"
-                            android:textSize="14sp"
-                            app:chipCornerRadius="16sp"
-                            app:chipMinTouchTargetSize="0dp"
-                            app:fontFamily="@font/e_ukraine_regular"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toBottomOf="@+id/imageView2" />
 

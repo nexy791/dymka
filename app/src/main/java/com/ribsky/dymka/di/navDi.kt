@@ -20,6 +20,7 @@ import com.ribsky.navigation.features.AuthNavigation
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.BlitzNavigation
 import com.ribsky.navigation.features.BotNavigation
+import com.ribsky.navigation.features.CollaborationNavigation
 import com.ribsky.navigation.features.FavoritesNavigation
 import com.ribsky.navigation.features.FeedNavigation
 import com.ribsky.navigation.features.GameNavigation
@@ -36,7 +37,6 @@ import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ProfileNavigation
 import com.ribsky.navigation.features.SettingsNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
-import com.ribsky.navigation.features.ShareStoryNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShareWordNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -49,10 +49,10 @@ import com.ribsky.navigation.features.TopNavigation
 import com.ribsky.notes.nav.MyNotesNavigationImpl
 import com.ribsky.notes.nav.NotesNavigationImpl
 import com.ribsky.paywall.nav.PayWallNavigationImpl
+import com.ribsky.settings.nav.CollaborationNavigationImpl
 import com.ribsky.settings.nav.LibraryNavigationImpl
 import com.ribsky.settings.nav.SettingsNavigationImpl
 import com.ribsky.share.ui.nav.ShareMessageNavigationImpl
-import com.ribsky.share.ui.nav.ShareStoryNavigationImpl
 import com.ribsky.share.ui.nav.ShareStreakNavigationImpl
 import com.ribsky.share.ui.nav.ShareWordNavigationImpl
 import com.ribsky.share.ui.nav.StreakCalendarNavigationImpl
@@ -104,6 +104,10 @@ val navDi = module {
         LibraryNavigationImpl()
     }
 
+    factory<CollaborationNavigation> {
+        CollaborationNavigationImpl()
+    }
+
     factory<LessonsNavigation> {
         LessonsNavigationImpl()
     }
@@ -150,10 +154,6 @@ val navDi = module {
 
     factory<GameNavigation> {
         GameNavigationImpl()
-    }
-
-    factory<ShareStoryNavigation> {
-        ShareStoryNavigationImpl()
     }
 
     factory<ProfileNavigation> {

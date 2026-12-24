@@ -15,7 +15,6 @@ object Analytics {
         companion object {
             val SHARE_SMS = Event("share_sms")
             val SHARE_WORDS = Event("share_words")
-            val SHARE_STORY = Event("share_story")
             val SHARE_STREAK = Event("share_streak")
             val SHARE_ARTICLE = Event("share_article")
             val SHARE_AWARD = Event("share_award")

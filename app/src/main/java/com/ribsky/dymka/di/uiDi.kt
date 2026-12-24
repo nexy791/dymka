@@ -32,7 +32,6 @@ import com.ribsky.settings.ui.delete.DeleteAccountViewModel
 import com.ribsky.settings.ui.settings.SettingsViewModel
 import com.ribsky.share.ui.calendar.StreakCalendarViewModel
 import com.ribsky.share.ui.share.ShareStreakViewModel
-import com.ribsky.share.ui.story.ShareStoryViewModel
 import com.ribsky.share.ui.word.ShareWordViewModel
 import com.ribsky.shop.ui.ShopViewModel
 import com.ribsky.test.ui.TestDetailsViewModel
@@ -342,10 +341,6 @@ val uiDi = module {
         ShareWordViewModel(
             bestWordUseCase = get()
         )
-    }
-
-    viewModel {
-        ShareStoryViewModel()
     }
 
     viewModel {

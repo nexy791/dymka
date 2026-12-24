@@ -38,8 +38,8 @@ interface SubManager {
     // When the 24-hour discount has started, 0 if it is unused
     var welcomeDiscountTime: Long
 
-    // Hours left of the 36 hours after the registration or of the 24-hour discount
-    fun getWelcomeDiscountHours(registerTime: Long): Int?
+    // The end of the 36 hours after the registration or of the 24-hour discount, null if both are over
+    fun getWelcomeDiscountEnd(registerTime: Long): Long?
 
     // The 24-hour discount is given once
     fun startWelcomeDiscount()

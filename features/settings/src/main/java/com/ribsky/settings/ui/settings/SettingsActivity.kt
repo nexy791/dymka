@@ -27,6 +27,7 @@ import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.theme.AppTheme
 import com.ribsky.dialogs.consent.PrivacySheet
 import com.ribsky.domain.repository.TextSizeRepository
+import com.ribsky.navigation.features.CollaborationNavigation
 import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -39,7 +40,6 @@ import com.ribsky.settings.adapter.settings.SettingsGroupDecoration
 import com.ribsky.settings.databinding.ActivitySettingsBinding
 import com.ribsky.settings.model.Settings
 import com.ribsky.settings.ui.blocked.BlockedUsersActivity
-import com.ribsky.settings.ui.collaboration.CollaborationActivity
 import com.ribsky.settings.ui.delete.DeleteAccountActivity
 import com.ribsky.settings.ui.reminder.NotificationsSheet
 import com.ribsky.settings.ui.review.ReviewCodeSheet
@@ -57,6 +57,7 @@ class SettingsActivity :
 
     private val shopNavigation: ShopNavigation by inject()
     private val libraryNavigation: LibraryNavigation by inject()
+    private val collaborationNavigation: CollaborationNavigation by inject()
     private val loaderNavigation: LoaderNavigation by inject()
     private val textSizeRepository: TextSizeRepository by inject()
 
@@ -95,9 +96,7 @@ class SettingsActivity :
             showBottomSheetDialog(SaveProgressSheet())
         }
         saveProgress.isShown = viewModel.isGuest
-        val collaboration = CollaborationAdapter {
-            startActivity(Intent(this@SettingsActivity, CollaborationActivity::class.java))
-        }
+        val collaboration = CollaborationAdapter { collaborationNavigation.navigate(this@SettingsActivity) }
         adapter = ConcatAdapter(saveProgress, collaboration, mAdapter)
         addItemDecoration(SettingsGroupDecoration(this@SettingsActivity))
         limitContentWidth()

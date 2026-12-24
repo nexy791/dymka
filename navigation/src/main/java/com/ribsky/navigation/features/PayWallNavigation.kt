@@ -8,6 +8,7 @@ import kotlinx.parcelize.Parcelize
 
 interface PayWallNavigation : NavigationWithResultAndParams<FragmentManager, PayWallNavigation.Params, PayWallNavigation.Callback> {
 
+    // The date is a text to show, for the welcome discount it is the end in milliseconds
     @Parcelize
     data class Params(val date: String, val isWelcome: Boolean) : Base.Params, Parcelable
 

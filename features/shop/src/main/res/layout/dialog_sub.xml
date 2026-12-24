@@ -372,24 +372,6 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_sub"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8sp"
-            android:layout_marginEnd="16dp"
-            android:backgroundTint="@color/md_theme_light_primary"
-            android:fontFamily="@font/e_ukraine_medium"
-            android:text="Отримати знижку"
-            android:textSize="16sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/card_lifetime" />
-
-
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_description"
             android:layout_width="0dp"
@@ -404,7 +386,7 @@
             android:textColorLink="@color/md_theme_light_primary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btn_sub" />
+            app:layout_constraintTop_toBottomOf="@+id/card_lifetime" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

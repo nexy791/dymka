@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.view.View
 import android.widget.TextView
 import androidx.core.text.parseAsHtml
-import androidx.core.view.isGone
 import com.revenuecat.purchases.models.StoreProduct
 import com.revenuecat.purchases.models.googleProduct
 import com.ribsky.billing.BillingState
@@ -24,7 +23,6 @@ class SubDialog(
 
     interface Callback {
         fun onResult(product: StoreProduct)
-        fun onDiscount()
     }
 
     private val isDiscount = discount is BillingState.Discount ||
@@ -51,11 +49,6 @@ class SubDialog(
         initCard(cardMonth, tvMonth, Product.MONTHLY_LITE, Product.MONTHLY_FULL, "на місяць")
         initCard(cardYear, tvYear, Product.YEARLY_LITE, Product.YEARLY_FULL, "на рік")
         initCard(cardLifetime, tvLifetime, Product.LIFETIME_LITE, Product.LIFETIME_FULL, "один раз")
-        btnSub.isGone = isDiscount
-        btnSub.onTap {
-            callback?.onDiscount()
-            dismiss()
-        }
     }
 
     /** With the discount [lite] is sold and the price of [full] is crossed out. */

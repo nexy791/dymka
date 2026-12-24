@@ -112,8 +112,7 @@ class ViewExt {
             else -> "$this $many"
         }
 
-        fun String.formatHours(): String =
-            toIntOrNull()?.plural("година", "години", "годин") ?: "$this годин"
+        fun Int.formatHours(): String = plural("година", "години", "годин")
 
         fun Int.formatDays(): String = plural("день", "дні", "днів")
 

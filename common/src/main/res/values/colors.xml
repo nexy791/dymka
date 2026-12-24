@@ -31,6 +31,7 @@
     <color name="indigo_card">#2c3377</color>
     <color name="indigo_stroke">#4DFFFFFF</color>
     <color name="blue">#64B5F6</color>
+    <color name="discount">#EFBD46</color>
     <color name="black">#0B0B0B</color>
 
     <!-- Colors that differ in the dark theme, see values-night -->

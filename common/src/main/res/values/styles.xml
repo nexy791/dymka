@@ -157,6 +157,25 @@
         <item name="chipStrokeWidth">0dp</item>
     </style>
 
+    <!-- The end of a discount, see DiscountChip -->
+    <style name="ChipStyle.Discount">
+        <item name="android:checkable">false</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:textColor">@color/indigo</item>
+        <item name="android:textSize">14sp</item>
+        <item name="chipBackgroundColor">@color/discount</item>
+        <item name="chipCornerRadius">16sp</item>
+        <item name="chipMinTouchTargetSize">0dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+    </style>
+
+    <!-- For a yellow card -->
+    <style name="ChipStyle.Discount.Dark">
+        <item name="android:textColor">@color/white</item>
+        <item name="chipBackgroundColor">@color/indigo</item>
+    </style>
+
     <style name="DialogCorners">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>

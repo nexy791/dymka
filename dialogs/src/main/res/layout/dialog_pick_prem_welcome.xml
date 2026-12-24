@@ -230,20 +230,14 @@
 
     </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.chip.Chip
+    <com.ribsky.common.ui.prem.DiscountChip
         android:id="@+id/chip"
+        style="@style/ChipStyle.Discount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="24dp"
-        android:checkable="false"
-        android:clickable="false"
-        android:focusable="false"
         android:text="🎁 Знижка до 20.05.2024"
-        android:textSize="14sp"
-        app:chipCornerRadius="16sp"
-        app:chipMinTouchTargetSize="0dp"
-        app:fontFamily="@font/e_ukraine_regular"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@+id/btn_buy"
         app:layout_constraintTop_toBottomOf="@+id/btn_buy" />

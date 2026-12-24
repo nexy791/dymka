@@ -10,6 +10,7 @@ import com.ribsky.billing.client.PurchaseState
 import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.ui.cats.CatsRow
+import com.ribsky.common.ui.collaboration.onOpen
 import com.ribsky.common.ui.snackbar.ActionSnackbar
 import com.ribsky.common.utils.ext.ActionExt.Companion.openSubscriptions
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
@@ -17,7 +18,6 @@ import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
-import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.common.utils.ext.observeNewPremium
@@ -28,8 +28,8 @@ import com.ribsky.common.utils.party.celebrate
 import com.ribsky.dialogs.factory.cats.CatsFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.navigation.features.CollaborationNavigation
 import com.ribsky.navigation.features.LoaderNavigation
-import com.ribsky.navigation.features.ShareStoryNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.shop.databinding.ActivityShopBinding
 import com.ribsky.shop.dialogs.sub.SubDialog
@@ -42,7 +42,7 @@ class ShopActivity :
 
     override val viewModel: ShopViewModel by viewModel()
 
-    private val shareNavigation: ShareStoryNavigation by inject()
+    private val collaborationNavigation: CollaborationNavigation by inject()
     private val loaderNavigation: LoaderNavigation by inject()
 
     private val analyticEventFrom: Analytics.Event by lazy {
@@ -66,17 +66,13 @@ class ShopActivity :
         override fun onResult(product: StoreProduct) {
             buyItem(product)
         }
-
-        override fun onDiscount() {
-            shareNavigation.navigate(this@ShopActivity)
-        }
     }
 
     override fun initView() {
         Analytics.logEvent(Analytics.Event.PREMIUM_OPEN)
         initState()
         initToolbar()
-        initShare()
+        initCollaboration()
         initSubBtn()
         initRestoreBtn()
         initTexts()
@@ -93,14 +89,12 @@ class ShopActivity :
             is BillingState.Discount -> {
                 cardDiscount.isGone = false
                 cardWelcome.isGone = true
-                cardShare.isGone = true
-                tvDescPrice2.text = "Вітаємо! Ти маєш знижку на підписку до ${state.date!!}"
+                chipDiscount.text = "⏳ До ${state.date}"
             }
 
             is BillingState.Infinite -> {
                 cardDiscount.isGone = true
                 cardWelcome.isGone = false
-                cardShare.isGone = true
                 tvTitleWelcome.text = "\uD83D\uDE3B Знижка назавжди!"
                 tvDescWelcome.text = "Вітаємо! Ти маєш знижку на підписку!"
                 chipWelcome.text = "\uD83C\uDF81 ${state.date}"
@@ -109,19 +103,16 @@ class ShopActivity :
             is BillingState.WelcomeDiscount -> {
                 cardDiscount.isGone = true
                 cardWelcome.isGone = false
-                cardShare.isGone = true
                 tvDescWelcome.text = "Вітаємо! Ти маєш знижку на підписку!"
-                chipWelcome.text = "⏳ Залишилось: ${state.date.formatHours()}"
+                chipWelcome.showTimeLeft(state.endsAt)
             }
 
             is BillingState.NoDiscount, null -> {
                 cardDiscount.isGone = true
                 cardWelcome.isGone = true
-                cardShare.isGone = false
             }
         }
         if (viewModel.isSub) {
-            cardShare.isGone = true
             cardDiscount.isGone = true
             cardWelcome.isGone = true
         }
@@ -151,11 +142,8 @@ class ShopActivity :
         }
     }
 
-    private fun initShare() = with(binding) {
-        cardShare.onTap {
-            shareNavigation.navigate(this@ShopActivity)
-        }
-    }
+    private fun initCollaboration() =
+        binding.bannerCollaboration.onOpen { collaborationNavigation.navigate(this) }
 
     private fun initSubBtn() = with(binding) {
         btnSub.onTap {

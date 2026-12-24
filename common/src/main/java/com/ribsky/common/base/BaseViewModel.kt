@@ -95,15 +95,15 @@ abstract class BaseViewModel(
 
     private fun getWelcomeDiscount(): BillingState {
         val registerTime = firebaseAuth.currentUser?.metadata?.creationTimestamp ?: 0
-        return subManager.getWelcomeDiscountHours(registerTime)
-            ?.let { BillingState.WelcomeDiscount(it.toString()) }
+        return subManager.getWelcomeDiscountEnd(registerTime)
+            ?.let { BillingState.WelcomeDiscount(it) }
             ?: BillingState.NoDiscount
     }
 
     private fun getDiscountDate(): String? = when (val state = discount) {
         is BillingState.Discount -> state.date
         is BillingState.Infinite -> state.date
-        is BillingState.WelcomeDiscount -> state.date
+        is BillingState.WelcomeDiscount -> state.endsAt.toString()
         is BillingState.NoDiscount, null -> null
     }
 

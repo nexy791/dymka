@@ -226,12 +226,10 @@ class TestDetailsViewModel(
         }
         testId = test.id
         isFavorites = test.id == TestNavigation.FAVORITES_ID
-        isClosed = test.hasPrem && !isFavorites && test.id != TestNavigation.ALL_ID
+        isClosed = test.hasPrem && !isFavorites
         viewModelScope.launch {
-            val result = when (test.id) {
-                TestNavigation.ALL_ID, TestNavigation.FAVORITES_ID -> getTestContentUseCase.getContentAll()
-                else -> getTestContentUseCase.getContent(test.content)
-            }
+            val result = if (isFavorites) getTestContentUseCase.getContentAll()
+            else getTestContentUseCase.getContent(test.content)
             result.fold(
                 onSuccess = { list ->
                     words = list.map { WordModel(it) }

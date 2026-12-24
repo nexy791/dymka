@@ -46,6 +46,11 @@ object Analytics {
 
             val START_BLITZ = Event("start_blitz")
             val END_BLITZ = Event("end_blitz")
+            val BLITZ_SETTINGS_SAVE = Event("blitz_settings_save")
+
+            fun blitzTime(seconds: Int) = Event("blitz_time_$seconds")
+
+            fun blitzGoal(answers: Int?) = Event("blitz_goal_${answers ?: "none"}")
 
             val START_STRESS = Event("start_stress")
             val END_STRESS = Event("end_stress")
@@ -93,6 +98,7 @@ object Analytics {
             val PREMIUM_FROM_USER = Event("premium_from_user")
             val PREMIUM_FROM_HINT = Event("premium_from_hint")
             val PREMIUM_FROM_DOWNLOAD = Event("premium_from_download")
+            val PREMIUM_FROM_BLITZ = Event("premium_from_blitz")
             val PREMIUM_FROM_STRESS = Event("premium_from_stress")
             val PREMIUM_FROM_SAVED = Event("premium_from_saved")
             val PREMIUM_FROM_MENU = Event("premium_from_menu")
@@ -116,6 +122,7 @@ object Analytics {
             val PREMIUM_BUY_FROM_USER = Event("premium_buy_from_user")
             val PREMIUM_BUY_FROM_HINT = Event("premium_buy_from_hint")
             val PREMIUM_BUY_FROM_DOWNLOAD = Event("premium_buy_from_download")
+            val PREMIUM_BUY_FROM_BLITZ = Event("premium_buy_from_blitz")
             val PREMIUM_BUY_FROM_STRESS = Event("premium_buy_from_stress")
             val PREMIUM_BUY_FROM_SAVED = Event("premium_buy_from_saved")
             val PREMIUM_BUY_FROM_MENU = Event("premium_buy_from_menu")

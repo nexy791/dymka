@@ -11,7 +11,6 @@ import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.stress.StressInteractor
 import com.ribsky.domain.usecase.test.GetTestContentUseCase
 import com.ribsky.domain.usecase.test.TestInteractor
-import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.test.model.FavoriteModel
 import com.ribsky.test.model.FavoriteModel.Group
 import kotlinx.coroutines.launch
@@ -63,7 +62,7 @@ class FavoritesViewModel(
     }
 
     private suspend fun isContentComplete(): Boolean = testInteractor.getTests()
-        .filter { it.id != TestNavigation.ALL_ID && it.id != TestNavigation.FAVORITES_ID && !it.isInProgress() }
+        .filter { !it.isCollection && !it.isInProgress() }
         .all { getTestContentUseCase.getContent(it.content).isSuccess }
 
     // The word stays in the list, so it can be saved again. It had a place, so the limit is not asked

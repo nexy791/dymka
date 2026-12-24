@@ -105,6 +105,11 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
+            android:name="com.ribsky.test.ui.blitz.settings.BlitzSettingsActivity"
+            android:label="Налаштування бліцу"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
             android:name="com.ribsky.test.ui.stress.StressActivity"
             android:label="Тренажер наголосів"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"

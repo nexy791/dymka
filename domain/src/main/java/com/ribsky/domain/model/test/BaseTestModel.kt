@@ -18,4 +18,11 @@ interface BaseTestModel {
     fun getBackgroundColor(): String = colors.getOrElse("background") { "#000000" }
 
     fun isInProgress(): Boolean = content.isEmpty()
+
+    /** The questions of other tests, without a file of its own. */
+    val isCollection: Boolean get() = content == COLLECTION
+
+    companion object {
+        const val COLLECTION = "."
+    }
 }

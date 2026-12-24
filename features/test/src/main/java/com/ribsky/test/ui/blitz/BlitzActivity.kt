@@ -29,6 +29,7 @@ import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.TapExt.Companion.tick
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatAnswers
+import com.ribsky.common.utils.ext.ViewExt.Companion.formatTests
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.common.utils.ext.getSavedText
@@ -42,8 +43,10 @@ import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.test.adapter.test.TestAdapter
 import com.ribsky.test.databinding.ActivityBlitzBinding
+import com.ribsky.test.model.BlitzTime
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.ui.blitz.BlitzViewModel.Stage
+import com.ribsky.test.ui.blitz.settings.BlitzSettingsActivity
 import com.ribsky.test.utils.EmojiMapper
 import com.ribsky.test.utils.createSaveLimitDialog
 import com.ribsky.test.utils.finishWithResult
@@ -66,6 +69,10 @@ class BlitzActivity :
     private val emojiMapper = EmojiMapper()
     private val tapToContinue by lazy {
         TapToContinue(this, with(binding) { listOf(ivBack, fabLike, btnNext) }) { goOn() }
+    }
+
+    private val settingsListener = registerForActivityResult(BlitzSettingsActivity.Contract()) { isSaved ->
+        if (isSaved) viewModel.reload()
     }
 
     // Only one answer for a question
@@ -115,6 +122,8 @@ class BlitzActivity :
             viewModel.start()
         }
         round.btnExit.onTap { finishWithResult(viewModel.getResult()) }
+        round.cardSettings.isVisible = true
+        round.cardSettings.onTap { settingsListener.launch(Unit) }
     }
 
     private fun goOn() {
@@ -178,7 +187,7 @@ class BlitzActivity :
         timeLeft.observe(this@BlitzActivity) { time ->
             // Rounded up: zero on the screen means that the time is over
             updateTime(((time + 999) / 1000).toInt())
-            binding.progressTime.setProgressCompat((time * 100 / BlitzViewModel.TIME).toInt(), false)
+            binding.progressTime.setProgressCompat((time * 100 / viewModel.time).toInt(), false)
         }
     }
 
@@ -195,7 +204,7 @@ class BlitzActivity :
         val description = "Залишилось секунд: $seconds"
         if (contentDescription == description) return@with
         contentDescription = description
-        text = "$seconds с"
+        text = if (viewModel.settings.time > MINUTE) "%d:%02d".format(seconds / MINUTE, seconds % MINUTE) else "$seconds с"
         if (seconds == 30 || seconds == 10) speak(description)
 
         val isHurry = seconds in 1..HURRY_SECONDS
@@ -215,12 +224,19 @@ class BlitzActivity :
         containerGame.isInvisible = !isRunning
         round.root.isGone = isRunning
         updateRecord()
+        updateSettings()
         when (stage) {
             Stage.Ready -> {
                 round.imageView.setImageResource(commonDrawable.cat_time)
-                round.tvTitle.text = "Бліц на хвилину ⚡"
-                round.tvDescription.text =
-                    "Дай якомога більше правильних відповідей за 60 секунд. Кожна з них — бал у рейтинг"
+                val time = BlitzTime.of(viewModel.settings.time).title
+                val goal = viewModel.settings.goal
+                round.tvTitle.text = "Бліц на $time ⚡"
+                round.tvDescription.isVisible = true
+                round.tvDescription.text = if (goal == null) {
+                    "Дай якомога більше правильних відповідей за $time. Кожна з них — бал у рейтинг"
+                } else {
+                    "Дай $goal правильних відповідей за $time. Кожна з них — бал у рейтинг"
+                }
                 round.btnStart.text = "Почати"
             }
 
@@ -234,7 +250,8 @@ class BlitzActivity :
                     konfettiView.celebrate(Party.burst)
                     round.cardProgress.pulse(1.05f)
                 }
-                round.tvDescription.isGone = true
+                round.tvDescription.isVisible = stage.goalTime != null
+                round.tvDescription.text = "Мету досягнуто за ${stage.goalTime} с 🎯"
                 round.tvProgressTitle.text = if (stage.isNewRecord) "Новий рекорд!" else "Твій рекорд"
                 round.btnStart.text = "Ще раз"
             }
@@ -247,6 +264,13 @@ class BlitzActivity :
         if (place != null) container.animateChanges()
         this.place.root.isVisible = place != null
         if (place != null) this.place.show(place, viewModel.record)
+    }
+
+    private fun updateSettings() {
+        val settings = viewModel.settings
+        val goal = settings.goal?.let { "до ${it.formatAnswers()}" } ?: "без ліміту"
+        val tests = settings.tests?.size?.formatTests() ?: if (viewModel.isSub) "усі тести" else "безкоштовні тести"
+        binding.round.tvSettings.text = "${BlitzTime.of(settings.time).shortTitle} · $goal · $tests"
     }
 
     private fun updateRecord() = with(binding) {
@@ -285,6 +309,7 @@ class BlitzActivity :
 
     private companion object {
         const val HURRY_SECONDS = 10
+        const val MINUTE = 60
 
         // In dp
         const val MIN_HEIGHT = 760

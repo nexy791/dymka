@@ -13,8 +13,6 @@ class ShelfViewHolder(private val binding: ItemTestShelfBinding) :
         tvTitle.text = item.shelf.title
         tvNote.text = when (item.shelf) {
             TestShelf.EXAM -> "ЗНО/НМТ"
-            // The collection of all the tests is there, it is not one more test
-            TestShelf.OTHER -> null
             else -> item.count.formatTests()
         }
     }

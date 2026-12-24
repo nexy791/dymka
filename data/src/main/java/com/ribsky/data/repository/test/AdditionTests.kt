@@ -1,5 +1,6 @@
 package com.ribsky.data.repository.test
 
+import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.test.TestModel
 
 object AdditionTests {
@@ -11,7 +12,7 @@ object AdditionTests {
             title = "Всі тести",
             description = "Колекція всіх тестів",
             image = "gs://dymka-ua.appspot.com/images/books/ballot_black_24dp.svg",
-            content = ".",
+            content = BaseTestModel.COLLECTION,
             hasPrem = true,
             colors = mapOf(
                 "background" to "#50AE94",
@@ -24,7 +25,7 @@ object AdditionTests {
             title = "Обране",
             description = "Твої обрані слова",
             image = "gs://dymka-ua.appspot.com/images/books/favorite_border_black_24dp.svg",
-            content = ".",
+            content = BaseTestModel.COLLECTION,
             hasPrem = true,
             colors = mapOf(
                 "background" to "#ECF0F8",

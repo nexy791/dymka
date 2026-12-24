@@ -8,6 +8,8 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
+import com.ribsky.domain.model.blitz.BlitzSettings
+import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.domain.usecase.blitz.BlitzInteractor
@@ -42,7 +44,9 @@ class BlitzViewModel(
     sealed class Stage {
         object Ready : Stage()
         object Running : Stage()
-        class Finished(val score: Int, val isNewRecord: Boolean) : Stage()
+
+        /** @param goalTime the seconds it took to reach the goal, null when the time was over first */
+        class Finished(val score: Int, val isNewRecord: Boolean, val goalTime: Int?) : Stage()
     }
 
     private val _stageStatus: MutableLiveData<Resource<Stage>> = MutableLiveData()
@@ -62,7 +66,7 @@ class BlitzViewModel(
     private var ranking: Deferred<Result<Unit>>? = null
 
     /** In milliseconds. */
-    private val _timeLeft: MutableLiveData<Long> = MutableLiveData(TIME)
+    private val _timeLeft: MutableLiveData<Long> = MutableLiveData()
     val timeLeft: LiveData<Long> get() = _timeLeft
 
     /** The time stands still while the app is in the background or the exit dialog is open. */
@@ -70,14 +74,23 @@ class BlitzViewModel(
 
     val record: Int get() = blitzInteractor.getRecord()
 
+    /** They change only between the rounds. */
+    val settings: BlitzSettings get() = blitzInteractor.getSettings()
+
+    /** In milliseconds. */
+    val time: Long get() = settings.time * 1000L
+
     val isRunning: Boolean get() = _stageStatus.value?.data is Stage.Running
 
     private var words: List<WordModel> = emptyList()
     private var questions: Iterator<WordModel> = words.iterator()
     private var nextWordJob: Job? = null
+    private var timerJob: Job? = null
 
     var isMistakeShown = false
         private set
+
+    private val isGoalReached: Boolean get() = _score.value == settings.goal
 
     // Of all the rounds since the screen was opened
     private var totalScore = 0
@@ -105,22 +118,33 @@ class BlitzViewModel(
         }
     }
 
-    // A few tests are enough for a minute, the next ones are only needed when none of these could be loaded
+    /** Other tests may be chosen now. */
+    fun reload() {
+        words = emptyList()
+        questions = words.iterator()
+        load()
+    }
+
     private suspend fun loadWords(): List<WordModel> {
         val tests = testInteractor.getTests().filter {
-            it.id !in COLLECTIONS && !it.isInProgress() && (!it.hasPrem || subManager.isSub())
+            !it.isCollection && !it.isInProgress() && (!it.hasPrem || subManager.isSub())
         }
+        // The chosen tests may be closed again or leave the list
+        val chosen = tests.filter { settings.tests?.contains(it.id) == true }
+        if (chosen.isNotEmpty()) return loadWords(chosen)
+        // A few tests are enough for a round, the next ones are only needed when none of these could be loaded
         tests.shuffled().chunked(TESTS_COUNT).forEach { chunk ->
-            val words = chunk
-                .map { viewModelScope.async { getTestContentUseCase.getContent(it.content) } }
-                .awaitAll()
-                .flatMap { it.getOrNull().orEmpty() }
-                .filter { word -> word.translatedWords.size > 1 && word.translatedWords.any { it.correct } }
-                .map { WordModel(it) }
-            if (words.isNotEmpty()) return words
+            loadWords(chunk).ifEmpty { null }?.let { return it }
         }
         return emptyList()
     }
+
+    private suspend fun loadWords(tests: List<BaseTestModel>): List<WordModel> = tests
+        .map { viewModelScope.async { getTestContentUseCase.getContent(it.content) } }
+        .awaitAll()
+        .flatMap { it.getOrNull().orEmpty() }
+        .filter { word -> word.translatedWords.size > 1 && word.translatedWords.any { it.correct } }
+        .map { WordModel(it) }
 
     fun start() {
         if (words.isEmpty() || isRunning) return
@@ -128,12 +152,13 @@ class BlitzViewModel(
         loadRanking()
         _place.value = null
         _score.value = 0
-        _timeLeft.value = TIME
+        _timeLeft.value = time
         _stageStatus.value = Resource.success(Stage.Running)
         nextWordJob?.cancel()
         showNextWord()
-        viewModelScope.launch {
-            var left = TIME
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            var left = time
             var lastTick = SystemClock.elapsedRealtime()
             while (left > 0) {
                 delay(TICK)
@@ -161,6 +186,7 @@ class BlitzViewModel(
         // The right answer has to be read after a mistake: the user goes on with the button
         isMistakeShown = !answer.correct
         if (isMistakeShown) return
+        if (isGoalReached) timerJob?.cancel()
         nextWordJob = viewModelScope.launch {
             delay(CORRECT_ANSWER_TIME)
             goOn()
@@ -171,7 +197,8 @@ class BlitzViewModel(
     fun goOn() {
         nextWordJob?.cancel()
         isMistakeShown = false
-        if (isRunning) showNextWord()
+        if (!isRunning) return
+        if (isGoalReached) finish() else showNextWord()
     }
 
     private fun showNextWord() {
@@ -197,6 +224,7 @@ class BlitzViewModel(
     // The result does not wait for it
     private fun showPlace() {
         viewModelScope.launch {
+            if (!settings.isRecordCounted) return@launch
             if (ranking?.await()?.isSuccess == true && !isRunning) _place.value = topInteractor.getBlitzPlace()
         }
     }
@@ -205,18 +233,16 @@ class BlitzViewModel(
         Analytics.logEvent(Analytics.Event.END_BLITZ)
         val score = _score.value ?: 0
         val isNewRecord = blitzInteractor.saveScore(score)
-        _stageStatus.value = Resource.success(Stage.Finished(score, isNewRecord))
+        val goalTime = if (isGoalReached) ((time - (_timeLeft.value ?: 0)) / 1000).toInt().coerceAtLeast(1) else null
+        _stageStatus.value = Resource.success(Stage.Finished(score, isNewRecord, goalTime))
         showPlace()
     }
 
-    companion object {
-        const val TIME = 60_000L
+    private companion object {
+        const val TICK = 50L
 
-        private const val TICK = 50L
+        const val CORRECT_ANSWER_TIME = 350L
 
-        private const val CORRECT_ANSWER_TIME = 350L
-
-        private const val TESTS_COUNT = 5
-        private val COLLECTIONS = setOf(TestNavigation.ALL_ID, TestNavigation.FAVORITES_ID)
+        const val TESTS_COUNT = 5
     }
 }

@@ -103,8 +103,8 @@ class TestsViewModel(
     fun getTests() {
         viewModelScope.launch {
             _testStatus.value = Resource.loading()
-            // The saved words have their own card
-            val list = testInteractor.getTests().filter { it.id != TestNavigation.FAVORITES_ID }
+            // The saved words have their own card, and a blitz takes the questions of all the tests
+            val list = testInteractor.getTests().filter { !it.isCollection }
             val generatedList = list.map { test ->
                 TestModel(test, isTestActive(test.hasPrem))
             }
@@ -118,9 +118,9 @@ class TestsViewModel(
                 shelfTests.map { TestsItem.Test(it, testProgressInteractor.getAnswers(it.id).share) }
         }
 
-    /** One closed test of the person's choice has free questions, the collection of all the tests has not. */
+    /** One closed test of the person's choice has free questions. */
     fun hasTrial(test: TestModel): Boolean =
-        !test.isActive && test.id != TestNavigation.ALL_ID && testProgressInteractor.getTrialLeft(test.id) > 0
+        !test.isActive && testProgressInteractor.getTrialLeft(test.id) > 0
 
     /** The wrong answers with a heart for each word. */
     fun isWordSaved(id: String): Boolean = saveWordInteractor.isWordAdded(id)

@@ -1,5 +1,6 @@
 package com.ribsky.domain.usecase.blitz
 
+import com.ribsky.domain.model.blitz.BlitzSettings
 import com.ribsky.domain.repository.BlitzRepository
 
 interface BlitzInteractor {
@@ -8,6 +9,10 @@ interface BlitzInteractor {
 
     /** Returns true when the score is a new record. */
     fun saveScore(score: Int): Boolean
+
+    fun getSettings(): BlitzSettings
+
+    fun setSettings(settings: BlitzSettings)
 }
 
 class BlitzInteractorImpl(
@@ -17,8 +22,12 @@ class BlitzInteractorImpl(
     override fun getRecord(): Int = blitzRepository.getRecord()
 
     override fun saveScore(score: Int): Boolean {
-        if (score <= getRecord()) return false
+        if (!getSettings().isRecordCounted || score <= getRecord()) return false
         blitzRepository.setRecord(score)
         return true
     }
+
+    override fun getSettings(): BlitzSettings = blitzRepository.getSettings()
+
+    override fun setSettings(settings: BlitzSettings) = blitzRepository.setSettings(settings)
 }

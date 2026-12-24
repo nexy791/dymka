@@ -36,6 +36,7 @@ import com.ribsky.share.ui.word.ShareWordViewModel
 import com.ribsky.shop.ui.ShopViewModel
 import com.ribsky.test.ui.TestDetailsViewModel
 import com.ribsky.test.ui.blitz.BlitzViewModel
+import com.ribsky.test.ui.blitz.settings.BlitzSettingsViewModel
 import com.ribsky.test.ui.favorites.FavoritesViewModel
 import com.ribsky.test.ui.stress.StressListViewModel
 import com.ribsky.test.ui.stress.StressViewModel
@@ -285,6 +286,15 @@ val uiDi = module {
             saveWordInteractor = get(),
             testProgressInteractor = get(),
             storeReviewInteractor = get()
+        )
+    }
+
+    viewModel {
+        BlitzSettingsViewModel(
+            testInteractor = get(),
+            blitzInteractor = get(),
+            subManager = get(),
+            getDiscountUseCase = get()
         )
     }
 

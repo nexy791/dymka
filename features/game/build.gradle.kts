@@ -48,6 +48,5 @@ dependencies {
     implementation(project(":dialogs"))
 
     implementation(Deps.nearby)
-    implementation(Deps.multiWave)
     implementation(Deps.rippleView)
 }

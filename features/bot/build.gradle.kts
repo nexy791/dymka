@@ -44,8 +44,6 @@ dependencies {
     implementation(project(":billing"))
     implementation(project(":dialogs"))
 
-    implementation(Deps.mlKitSmartReply)
-    implementation(Deps.mlKitTranslate)
     implementation(Deps.loadingDots)
     implementation(Deps.openAi) {
         exclude("com.google.android.material", "material")

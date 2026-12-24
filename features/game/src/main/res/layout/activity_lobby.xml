@@ -6,23 +6,6 @@
     android:background="@color/md_theme_light_primary"
     android:fitsSystemWindows="true">
 
-    <com.scwang.wave.MultiWaveHeader
-        android:id="@+id/waveHeader"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_alignParentTop="true"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="128dp"
-        android:rotationX="180"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ivAccount"
-        app:mwhCloseColor="#ffffff"
-        app:mwhCornerRadius="16dp"
-        app:mwhStartColor="#ffffff"
-        app:mwhWaveHeight="60dp" />
-
     <zhan.rippleview.RippleView
         android:id="@+id/root_rv"
         android:layout_width="0dp"

@@ -61,7 +61,7 @@
             android:layout_marginStart="16sp"
             android:layout_marginEnd="16dp"
             app:fontFamily="@font/e_ukraine_medium"
-            android:text="Доступ до всіх тестів"
+            android:text="Доступ до всіх готових тестів"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
             android:textColor="#CBFFFFFF"
             app:layout_constraintBottom_toBottomOf="parent"

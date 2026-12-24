@@ -13,14 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.TransitionManager
 import com.google.android.material.transition.MaterialSharedAxis
 import com.google.android.play.core.splitcompat.SplitCompat
-import com.google.mlkit.common.internal.CommonComponentRegistrar
-import com.google.mlkit.common.sdkinternal.MlKitContext
-import com.google.mlkit.dynamic.DynamicLoadingRegistrar
-import com.google.mlkit.nl.languageid.bundled.internal.ThickLanguageIdRegistrar
-import com.google.mlkit.nl.languageid.internal.LanguageIdRegistrar
-import com.google.mlkit.nl.smartreply.bundled.internal.ThickSmartReplyRegistrar
-import com.google.mlkit.nl.smartreply.internal.SmartReplyRegistrar
-import com.google.mlkit.nl.translate.NaturalLanguageTranslateRegistrar
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
 import com.ribsky.bot.adapter.chat.ChatAdapter
@@ -84,20 +76,6 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         super.attachBaseContext(newBase)
         SplitCompat.install(this)
         loadKoinModules(botDi)
-        try {
-            val registrars = listOf(
-                CommonComponentRegistrar(),
-                DynamicLoadingRegistrar(),
-                NaturalLanguageTranslateRegistrar(),
-                SmartReplyRegistrar(),
-                ThickLanguageIdRegistrar(),
-                ThickSmartReplyRegistrar(),
-                LanguageIdRegistrar()
-            )
-            MlKitContext.initialize(this@BotActivity, registrars)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     override fun initView(): Unit = with(binding) {

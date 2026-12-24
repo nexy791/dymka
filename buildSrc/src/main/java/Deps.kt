@@ -43,14 +43,10 @@ object Deps {
 
         const val nearby = "19.3.0"
 
-        const val multiWave = "1.0.0-andx"
-
         const val rippleView = "v1.0"
 
         const val avatarView = "1.0.7"
 
-        const val mlKitSmartReply = "17.0.3"
-        const val mlKitTranslate = "17.0.2"
         const val openAi = "1.1.5"
 
         const val loadingDots = "1.3.2"
@@ -60,10 +56,6 @@ object Deps {
         const val typeWriter = "v1.3"
 
         const val delivery = "2.1.0"
-
-        const val deliveryDynamic = "16.0.0-beta2"
-
-        const val mlKit = "18.10.0"
 
     }
 
@@ -144,14 +136,9 @@ object Deps {
 
     const val nearby = "com.google.android.gms:play-services-nearby:${Versions.nearby}"
 
-    const val multiWave = "com.scwang.wave:MultiWaveHeader:${Versions.multiWave}"
-
     const val rippleView = "com.github.ruzhan123:RippleView:${Versions.rippleView}"
 
     const val avatarView = "io.getstream:avatarview-glide:${Versions.avatarView}"
-
-    const val mlKitSmartReply = "com.google.mlkit:smart-reply:${Versions.mlKitSmartReply}"
-    const val mlKitTranslate = "com.google.mlkit:translate:${Versions.mlKitTranslate}"
 
     const val openAi = "com.github.mardillu:OpenAI-Client-Android:${Versions.openAi}"
 
@@ -163,8 +150,4 @@ object Deps {
 
     const val delivery = "com.google.android.play:feature-delivery:${Versions.delivery}"
 
-    const val deliveryDynamic =
-        "com.google.mlkit:playstore-dynamic-feature-support:${Versions.deliveryDynamic}"
-
-    const val mlKit = "com.google.mlkit:common:${Versions.mlKit}"
 }

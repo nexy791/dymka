@@ -7,6 +7,6 @@ interface BotHelper {
     fun getAnswer(
         question: String,
         callback: (answer: String) -> Unit,
-        error: (error: String) -> Unit,
+        errorCallback: (error: String, ignoreError: Boolean) -> Unit,
     )
 }

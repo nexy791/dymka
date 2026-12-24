@@ -117,10 +117,6 @@ dependencies {
     api("dev.chrisbanes.insetter:insetter:0.6.1")
 
     api(Deps.delivery)
-    api(Deps.mlKit)
-    api(Deps.deliveryDynamic) {
-        exclude(group = "com.google.android.play", module = "core")
-    }
 
 
     api(Deps.balloon)

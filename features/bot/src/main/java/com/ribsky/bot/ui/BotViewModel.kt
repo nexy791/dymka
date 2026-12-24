@@ -8,10 +8,6 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.bot.helper.bot.BotHelper
 import com.ribsky.bot.helper.bot.BotHelperImpl
-import com.ribsky.bot.helper.reply.SmartReplyHelper
-import com.ribsky.bot.helper.reply.SmartReplyHelperImpl
-import com.ribsky.bot.helper.translator.TranslatorHelper
-import com.ribsky.bot.helper.translator.TranslatorHelperImpl
 import com.ribsky.bot.model.ChatModel
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
@@ -57,8 +53,6 @@ class BotViewModel(
     val syncStatus: LiveData<Resource<Unit>> get() = _syncStatus
 
     private val botHelper: BotHelper by lazy { BotHelperImpl() }
-    private val translatorHelper: TranslatorHelper by lazy { TranslatorHelperImpl() }
-    private val smartReplyHelper: SmartReplyHelper by lazy { SmartReplyHelperImpl() }
 
     fun getBot() {
         viewModelScope.launch {
@@ -66,8 +60,6 @@ class BotViewModel(
             result.fold(
                 onSuccess = {
                     botHelper.init(it)
-                    translatorHelper.init()
-                    smartReplyHelper.init()
                     _botStatus.value = Resource.success(Unit)
                 },
                 onFailure = {
@@ -123,7 +115,6 @@ class BotViewModel(
                 callback = {
                     Analytics.logEvent(Analytics.Event.BOT_ANSWER)
                     addBotScore()
-                    updateSmartReply(question, it)
                     viewModelScope.launch {
                         delay(300)
                         _chatStatus.value = Resource.success(
@@ -134,63 +125,17 @@ class BotViewModel(
                         )
                     }
                 },
-                error = {
+                errorCallback = { error, ignoreError ->
                     Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
-                    updateSmartReply(question, it)
+                    if (ignoreError) {
+                        addBotScore()
+                    }
                     viewModelScope.launch {
                         delay(300)
-                        _chatStatus.value = Resource.success(list + ChatModel.Bot(it))
+                        _chatStatus.value = Resource.success(list + ChatModel.Bot(error))
                     }
                 }
             )
-        }
-    }
-
-    private fun updateSmartReply(question: String, answer: String) {
-
-        viewModelScope.launch {
-            _repliesStatus.value = Resource.loading()
-            val question = translatorHelper.translate(question, TranslatorHelper.Language.UKRAINIAN)
-            val answer = translatorHelper.translate(answer, TranslatorHelper.Language.UKRAINIAN)
-
-            if (question.isFailure || answer.isFailure) {
-                _repliesStatus.value = Resource.error(Throwable("Error translating"))
-                return@launch
-            }
-
-            smartReplyHelper.addMessage(question.getOrThrow(), true)
-            smartReplyHelper.addMessage(answer.getOrThrow(), false)
-
-            val replies = smartReplyHelper.getReplies()
-
-            if (replies.isFailure) {
-                _repliesStatus.value =
-                    Resource.error(replies.exceptionOrNull() ?: Throwable("Error getting replies"))
-                return@launch
-            }
-
-            val repliesTranslated = mutableListOf<String>()
-            replies.getOrThrow().forEach { reply ->
-                val replyTranslated =
-                    translatorHelper.translate(reply, TranslatorHelper.Language.ENGLISH)
-                if (replyTranslated.isSuccess) {
-                    var reply = replyTranslated.getOrThrow()
-                    reply = reply.replace(",", "")
-                    reply = reply.replace(".", "")
-                    reply = reply.replace("!", "")
-                    if (reply == "Великий") reply = "Чудово"
-                    if (reply == "Хороший") reply = "Добре"
-                    repliesTranslated.add(reply)
-                } else {
-                    Analytics.logEvent(Analytics.Event.BOT_REPLY_ERROR)
-                    _repliesStatus.value = Resource.error(
-                        replyTranslated.exceptionOrNull() ?: Throwable("Error translating")
-                    )
-                    return@launch
-                }
-            }
-
-            _repliesStatus.value = Resource.success(repliesTranslated)
         }
     }
 

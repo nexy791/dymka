@@ -20,6 +20,7 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
+import com.ribsky.common.utils.ext.observeNewPremium
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.party.Party
@@ -222,7 +223,7 @@ class ShopActivity :
             r.fold(
                 onSuccess = {
                     if (it == PurchaseState.ACTIVE) {
-                        loaderNavigation.navigate(this)
+                        openPremium()
                     } else {
                         showPurchaseAlert(
                             title = "Покупок не знайдено",
@@ -239,6 +240,14 @@ class ShopActivity :
                 }
             )
         }
+    }
+
+    // The other screens have been drawn without Premium, so the app starts again
+    private fun openPremium() {
+        // The answer to the purchase and the news about Premium come together
+        if (isFinishing) return
+        loaderNavigation.navigate(this)
+        finish()
     }
 
     private fun showPurchaseAlert(title: String, message: String) = showAlert(
@@ -295,6 +304,7 @@ class ShopActivity :
     }
 
     override fun initObs() = with(viewModel) {
+        observeNewPremium(this, ::openPremium)
         getUser()
         discountStatus.observeResource(this@ShopActivity, onError = { initOffer() }) { initOffer() }
         userStatus.observeResource(this@ShopActivity, onError = { showErrorAndFinish(it, ::getUser) }) {
@@ -345,7 +355,7 @@ class ShopActivity :
             r.fold(
                 onSuccess = {
                     when (it) {
-                        PurchaseState.ACTIVE -> loaderNavigation.navigate(this)
+                        PurchaseState.ACTIVE -> openPremium()
                         PurchaseState.CANCELLED -> showCancelled()
                         PurchaseState.PENDING -> showPurchaseAlert(
                             title = "Очікуємо на оплату",
@@ -355,6 +365,11 @@ class ShopActivity :
                         PurchaseState.INACTIVE -> showPurchaseAlert(
                             title = "Преміум ще не увімкнувся",
                             message = "Магазин прийняв покупку, але Преміум поки не активний. Зачекай кілька хвилин і натисни «Відновити» або напиши в підтримку"
+                        )
+
+                        PurchaseState.OWNED -> showPurchaseAlert(
+                            title = "Ця покупка вже є в магазині",
+                            message = "Платити ще раз не потрібно. Якщо платіж уже пройшов, натисни «Відновити» або напиши в підтримку"
                         )
                     }
                 },

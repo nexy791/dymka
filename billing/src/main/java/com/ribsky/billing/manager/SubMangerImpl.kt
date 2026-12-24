@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.core.storage.Storage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
 
 class SubMangerImpl(
@@ -29,6 +31,8 @@ class SubMangerImpl(
 
     // The store is asked at every start and knows nothing about the code, so the code is kept apart
     override fun isSub(): Boolean = storage[TAG] == true || reviewCodeHash != null
+
+    override fun observeSub(): Flow<Boolean> = storage.observe(TAG).map { it == true }
 
     override fun saveSub(isSub: Boolean) {
         storage[TAG] = isSub

@@ -16,6 +16,7 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeNewPremium
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadAvatar
 import com.ribsky.common.utils.party.ProfileBalloonFactory
@@ -37,6 +38,7 @@ import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.IntroNavigation
 import com.ribsky.navigation.features.LessonsNavigation
+import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -66,6 +68,7 @@ class MainActivity :
     private val payWallNavigation: PayWallNavigation by inject()
 
     private val lessonsNavigation: LessonsNavigation by inject()
+    private val loaderNavigation: LoaderNavigation by inject()
 
     private val streakReminderManager: StreakReminderManager by inject()
 
@@ -253,6 +256,8 @@ class MainActivity :
         topDialogsNavigation.show(supportFragmentManager, TopDialogsNavigation.Status.DOWN, type, users)
 
     override fun initObs() = with(viewModel) {
+        // The screens have been drawn without Premium, so the app starts again
+        observeNewPremium(this) { loaderNavigation.navigate(this@MainActivity) }
         getProfile()
         userStatus.observeResource(
             this@MainActivity,

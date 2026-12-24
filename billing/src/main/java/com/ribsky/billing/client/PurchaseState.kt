@@ -12,4 +12,7 @@ enum class PurchaseState {
 
     /** The store has answered without an error, but there is no Premium. */
     INACTIVE,
+
+    /** The store has this purchase already, but it could not be restored. Nothing has been paid again. */
+    OWNED,
 }

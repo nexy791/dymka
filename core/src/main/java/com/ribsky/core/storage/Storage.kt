@@ -13,8 +13,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -55,6 +58,9 @@ class Storage(
     val all: Map<Preferences.Key<*>, Any> get() = values.value.asMap()
 
     operator fun <T> get(key: Preferences.Key<T>): T? = values.value[key]
+
+    /** The value now and after every change. */
+    fun <T> observe(key: Preferences.Key<T>): Flow<T?> = values.map { it[key] }.distinctUntilChanged()
 
     /** Null deletes the value. */
     operator fun <T> set(key: Preferences.Key<T>, value: T?) =

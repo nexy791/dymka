@@ -53,9 +53,9 @@ class BillingClientWrapperImpl(
             billingClient.getInventory { r ->
                 r.fold(
                     onSuccess = { list ->
-                        val productList =
-                            list.map { BillingClientWrapper.Product.fromSku(it) ?: BillingClientWrapper.Product.PROMO }
+                        val productList = list.toProducts()
                         saveSubInfoToCache(productList)
+                        observeInventory()
                         callback(Result.success(productList))
                     },
                     onFailure = {
@@ -65,6 +65,14 @@ class BillingClientWrapperImpl(
             }
         }
     }
+
+    // A pending payment can be confirmed while the app is open. The end of Premium waits for the next start
+    private fun observeInventory() = billingClient.observeInventory { list ->
+        if (list.isNotEmpty()) saveSubInfoToCache(list.toProducts())
+    }
+
+    private fun List<String>.toProducts() =
+        map { BillingClientWrapper.Product.fromSku(it) ?: BillingClientWrapper.Product.PROMO }
 
     private fun syncPurchases(callback: (Result<Unit>) -> Unit) {
         if (!subManager.isSubWasRestored()) {

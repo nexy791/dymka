@@ -1,10 +1,14 @@
 package com.ribsky.billing.manager
 
 import com.ribsky.billing.wrapper.BillingClientWrapper
+import kotlinx.coroutines.flow.Flow
 
 interface SubManager {
 
     fun isSub(): Boolean
+
+    // Premium from the store, now and after every change
+    fun observeSub(): Flow<Boolean>
 
     fun saveSub(isSub: Boolean)
 

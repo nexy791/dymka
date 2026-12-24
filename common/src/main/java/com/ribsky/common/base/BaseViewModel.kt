@@ -9,6 +9,9 @@ import com.ribsky.billing.BillingState
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.core.Resource
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.java.KoinJavaComponent.inject
 
@@ -28,6 +31,11 @@ abstract class BaseViewModel(
             null, is BillingState.Infinite, is BillingState.Discount -> state
             else -> getWelcomeDiscount()
         }
+
+    private val wasSub = subManager.isSub()
+
+    // Premium that has come from the store after the screen was drawn
+    val newPremium: Flow<Unit> = subManager.observeSub().filter { it && !wasSub }.map { }
 
     init {
         getIsFreeDiscountAvailable()

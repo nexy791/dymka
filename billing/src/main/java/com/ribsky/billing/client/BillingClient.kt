@@ -16,6 +16,9 @@ interface BillingClient {
 
     fun getInventory(callback: (Result<List<String>>) -> Unit)
 
+    // Called on every change, also when a pending payment is confirmed
+    fun observeInventory(callback: (List<String>) -> Unit)
+
     fun destroy()
 
     fun syncPurchases(callback: (Result<Unit>) -> Unit)

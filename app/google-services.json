@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "420910559899",
+    "firebase_url": "https://dymka-ua-default-rtdb.europe-west1.firebasedatabase.app",
     "project_id": "dymka-ua",
     "storage_bucket": "dymka-ua.appspot.com"
   },
@@ -14,11 +15,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "420910559899-ogkgcilmkrm524brhk681smde2bac7gj.apps.googleusercontent.com",
+          "client_id": "420910559899-jhh2jd4s0sfgn4b4j50qknmbajk7n92s.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.ribsky.dymka",
-            "certificate_hash": "fa8fcc7584aeb71d88edd58da7d67ba13ea87b85"
+            "certificate_hash": "6a54b6b081209ac2353202cedc5876a51d14a3f3"
           }
         },
         {

@@ -30,7 +30,8 @@ abstract class IntroPickFragment<VM : Any>(
             binding.btnNext.isEnabled = value != -1
         }
 
-    protected abstract fun getAnswers(): List<String>
+    /** The texts of the answers by their numbers. */
+    protected abstract fun getAnswers(): Map<Int, String>
 
     protected abstract fun save(id: Int)
 
@@ -50,8 +51,8 @@ abstract class IntroPickFragment<VM : Any>(
 
     private fun initChips() = with(binding.chipGroup) {
         removeAllViews()
-        getAnswers().forEachIndexed { index, answer ->
-            addView(createChip(text = answer, id = index, isChecked = selectedId == index))
+        getAnswers().forEach { (id, answer) ->
+            addView(createChip(text = answer, id = id, isChecked = selectedId == id))
         }
         // The chips stay the same views, so their colors can change smoothly
         setOnCheckedStateChangeListener { _, ids -> selectedId = ids.firstOrNull() ?: -1 }

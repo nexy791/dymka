@@ -15,7 +15,7 @@ class IntroFromFragment : IntroPickFragment<IntroFromViewModel>(
 
     override val viewModel: IntroFromViewModel by viewModel()
 
-    override fun getAnswers() = viewModel.getFroms().map { it.name }
+    override fun getAnswers() = viewModel.getFroms().associate { it.id to it.name }
 
     override fun save(id: Int) = viewModel.setFrom(id)
 

@@ -91,7 +91,8 @@ class LoaderActivity :
                             onSuccess = {
                                 Purchases.sharedInstance.apply {
                                     setEmail(user.email)
-                                    setDisplayName(user.name)
+                                    // Older versions sent the name too, null deletes it there
+                                    setDisplayName(null)
                                     setCampaign(user.bioFrom.toString())
                                 }
                                 viewModel.loadData()

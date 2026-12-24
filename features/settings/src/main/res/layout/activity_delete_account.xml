@@ -125,7 +125,7 @@
                         android:layout_marginTop="12dp"
                         android:drawablePadding="12dp"
                         android:gravity="center_vertical"
-                        android:text="Ім\'я, фото та пошта"
+                        android:text="Ім\'я та фото"
                         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
                         android:textColor="?attr/colorOnSurface"
                         app:drawableStartCompat="@drawable/ic_outline_account_circle_24"

@@ -15,7 +15,7 @@ class IntroGoalFragment : IntroPickFragment<IntroGoalViewModel>(
 
     override val viewModel: IntroGoalViewModel by viewModel()
 
-    override fun getAnswers() = viewModel.getGoals().map { it.name }
+    override fun getAnswers() = viewModel.getGoals().associate { it.id to it.name }
 
     override fun save(id: Int) = viewModel.setGoal(id)
 

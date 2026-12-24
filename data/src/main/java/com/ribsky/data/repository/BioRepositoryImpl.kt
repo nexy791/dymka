@@ -84,8 +84,8 @@ class BioRepositoryImpl(
     )
 
     private val fromsList: List<FromApiModel> = listOf(
-        FromApiModel(0, "\uD83D\uDCF8 З Інсти"),
-        FromApiModel(1, "✈️ З Тг"),
+        // 0 and 1 were two separate social networks, the numbers stay in the old profiles and in the statistics
+        FromApiModel(5, "\uD83D\uDCF1 Із соціальних мереж"),
         FromApiModel(2, "\uD83D\uDD0D З пошуку"),
         FromApiModel(3, "\uD83D\uDC08 Рекомендація друга"),
         FromApiModel(4, "\uD83C\uDF81 Інше")

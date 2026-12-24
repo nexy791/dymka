@@ -15,7 +15,7 @@ class IntroLevelFragment : IntroPickFragment<IntroLevelViewModel>(
 
     override val viewModel: IntroLevelViewModel by viewModel()
 
-    override fun getAnswers() = viewModel.getLevels().map { it.name }
+    override fun getAnswers() = viewModel.getLevels().associate { it.id to it.name }
 
     override fun save(id: Int) = viewModel.setLevel(id)
 

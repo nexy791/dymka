@@ -78,7 +78,7 @@
 
                     <com.google.android.material.textview.MaterialTextView
                         style="@style/AuthLine.Text"
-                        android:text="Уроки у вигляді чату з котом" />
+                        android:text="Уроки разом із котом Думкою" />
 
                 </LinearLayout>
 

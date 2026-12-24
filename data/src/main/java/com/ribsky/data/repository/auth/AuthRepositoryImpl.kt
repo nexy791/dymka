@@ -17,7 +17,6 @@ import com.ribsky.data.utils.ext.accountName
 import com.ribsky.domain.exceptions.Exceptions
 import com.ribsky.domain.repository.AuthRepository
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 class AuthRepositoryImpl(
@@ -81,26 +80,19 @@ class AuthRepositoryImpl(
 
     override suspend fun isAuth(): Boolean = userService.getUserFromCache() != null
 
-    override suspend fun signOut() {
-        // Nobody can sign in to a guest account again, so its data must not stay in the ranking
-        if (isGuest) withTimeoutOrNull(GUEST_DELETE_TIMEOUT) { deleteAccount(null) }
-        auth.signOut()
-    }
+    override suspend fun signOut() = auth.signOut()
 
     override suspend fun deleteAccount(token: String?): Result<Unit> = runCatching {
         val user = auth.currentUser ?: throw Exceptions.AuthException()
-        // The server deletes an account only after a recent sign-in, a guest has nothing to confirm it with
-        if (!user.isAnonymous) {
-            try {
-                user.reauthenticate(GoogleAuthProvider.getCredential(token!!, null)).await()
-            } catch (e: FirebaseAuthInvalidUserException) {
-                // The last time the account was deleted, but the answer of the server was lost
-                if (e.errorCode == ERROR_USER_NOT_FOUND) return@runCatching
-                throw e
-            }
+        try {
+            // The server deletes an account only after a recent sign-in, a guest has nothing to confirm it with
+            if (!user.isAnonymous) user.reauthenticate(GoogleAuthProvider.getCredential(token!!, null)).await()
+            // The progress, the reports and the account itself: functions/account.js
+            functions.getHttpsCallable("deleteAccount").call().await()
+        } catch (e: FirebaseAuthInvalidUserException) {
+            // The last time the account was deleted, but the answer of the server was lost
+            if (e.errorCode != ERROR_USER_NOT_FOUND) throw e
         }
-        // The progress, the reports and the account itself: functions/account.js
-        functions.getHttpsCallable("deleteAccount").call().await()
     }
 
     private fun FirebaseUser.toUserApi() = if (isAnonymous) {
@@ -116,7 +108,6 @@ class AuthRepositoryImpl(
     }
 
     private companion object {
-        private const val GUEST_DELETE_TIMEOUT = 5_000L
         private const val ERROR_USER_NOT_FOUND = "ERROR_USER_NOT_FOUND"
     }
 }

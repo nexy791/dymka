@@ -18,6 +18,7 @@ import com.ribsky.common.utils.ext.ActionExt.Companion.shareApp
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showChoiceAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showGuestExitAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showGuestExitError
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
@@ -190,16 +191,21 @@ class SettingsActivity :
         )
     }
 
-    private fun signOutGuest() = showGuestExitAlert(
-        onExit = { viewModel.signOut(isWithoutSaving = true) }
-    )
+    private fun signOutGuest() = showGuestExitAlert(onExit = ::deleteGuest)
+
+    private fun deleteGuest() {
+        Toast.makeText(this, "Видаляємо акаунт гостя…", Toast.LENGTH_SHORT).show()
+        viewModel.signOut(isWithoutSaving = true)
+    }
 
     override fun initObs() = with(viewModel) {
         status.observe(this@SettingsActivity) {
             if (it) loaderNavigation.navigate(this@SettingsActivity)
         }
         notifications.observe(this@SettingsActivity) { updateList() }
-        signOutError.observe(this@SettingsActivity) { showSignOutError() }
+        signOutError.observe(this@SettingsActivity) {
+            if (isGuest) showGuestExitError(onRetry = ::deleteGuest) else showSignOutError()
+        }
     }
 
     override fun onResume() {

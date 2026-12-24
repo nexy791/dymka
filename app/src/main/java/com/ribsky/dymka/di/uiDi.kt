@@ -192,6 +192,7 @@ val uiDi = module {
             loadDataUseCase = get(),
             syncUserUseCase = get(),
             getUserUseCase = get(),
+            signOutUseCase = get(),
         )
     }
 

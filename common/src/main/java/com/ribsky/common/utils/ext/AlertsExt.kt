@@ -88,13 +88,28 @@ class AlertsExt {
             onStay: () -> Unit = {},
         ) = showAlert(
             title = "Вийти з гостьового акаунта?",
-            message = "Ти користуєшся dymka як гість. Після виходу весь прогрес зникне назавжди: " +
+            message = "Ти користуєшся dymka як гість. Після виходу ми видалимо цей акаунт і весь прогрес: " +
                 "уроки, зірочки, бали, дні поспіль, збережені слова та конспект.\n\n" +
                 "Щоб зберегти його, залишся та прив’яжи акаунт у налаштуваннях",
             positiveButton = "Залишитися",
             positiveAction = onStay,
             negativeButton = "Вийти",
             negativeAction = onExit,
+            cancelable = false,
+        )
+
+        /** The account of a guest could not be deleted, so the guest is still signed in. */
+        fun Context.showGuestExitError(
+            onRetry: () -> Unit,
+            onCancel: () -> Unit = {},
+        ) = showAlert(
+            title = "Не вдалося вийти",
+            message = "Разом із виходом ми видаляємо акаунт гостя, а для цього потрібен інтернет. " +
+                "Перевір підключення та спробуй ще раз",
+            positiveButton = "Спробувати ще раз",
+            positiveAction = onRetry,
+            negativeButton = "Скасувати",
+            negativeAction = onCancel,
             cancelable = false,
         )
 

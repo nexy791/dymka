@@ -15,7 +15,6 @@ import com.ribsky.domain.usecase.notification.NotificationInteractor
 import com.ribsky.settings.model.NotificationsModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 class SettingsViewModel(
     private val signOutUseCase: SignOutUseCase,
@@ -73,18 +72,14 @@ class SettingsViewModel(
     fun signOut(isWithoutSaving: Boolean = false) {
         if (signOutJob?.isActive == true) return
         signOutJob = viewModelScope.launch {
-            val result = withTimeoutOrNull(SIGN_OUT_TIMEOUT) { signOutUseCase.invoke(isWithoutSaving) }
-            if (result?.isSuccess == true) _status.value = true else _signOutError.value = Unit
+            signOutUseCase.invoke(isWithoutSaving)
+                .onSuccess { _status.value = true }
+                .onFailure { _signOutError.value = Unit }
         }
     }
 
     fun openReviewAccess(code: String) {
         if (reviewJob?.isActive == true) return
         reviewJob = viewModelScope.launch { _reviewAccess.value = openReviewAccessUseCase.invoke(code) }
-    }
-
-    private companion object {
-        // Without a working connection Firebase does not answer for a long time
-        const val SIGN_OUT_TIMEOUT = 10_000L
     }
 }

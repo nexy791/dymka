@@ -13,6 +13,7 @@ import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showGuestExitAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showGuestExitError
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.dialogs.consent.ConsentSheet.Companion.askConsent
 import com.ribsky.domain.exceptions.Exceptions
@@ -147,6 +148,11 @@ class LoaderActivity :
         ) {
             askConsent { navigateToMain() }
         }
+        guestExit.observe(this@LoaderActivity) { result ->
+            result
+                .onSuccess { authNavigation.navigate(this@LoaderActivity) }
+                .onFailure { showGuestExitError(onRetry = ::signOutGuest, onCancel = ::loadUser) }
+        }
     }
 
     private fun navigateToMain() {
@@ -175,7 +181,7 @@ class LoaderActivity :
     private fun showExitConfirm(onCancel: () -> Unit) {
         if (Firebase.auth.currentUser?.isAnonymous == true) {
             showGuestExitAlert(
-                onExit = { authNavigation.navigate(this) },
+                onExit = viewModel::signOutGuest,
                 onStay = onCancel
             )
             return

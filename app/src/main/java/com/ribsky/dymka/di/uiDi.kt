@@ -17,6 +17,7 @@ import com.ribsky.intro.ui.fragments.BaseViewModel
 import com.ribsky.intro.ui.fragments.from.IntroFromViewModel
 import com.ribsky.intro.ui.fragments.goal.IntroGoalViewModel
 import com.ribsky.intro.ui.fragments.level.IntroLevelViewModel
+import com.ribsky.intro.ui.fragments.notifications.IntroNotificationsViewModel
 import com.ribsky.lesson.ui.LessonViewModel
 import com.ribsky.lesson.utils.checker.factory.CheckerFactory
 import com.ribsky.lesson.utils.checker.factory.CheckerFactoryImpl
@@ -410,6 +411,12 @@ val uiDi = module {
         IntroLevelViewModel(
             setLevelBioUseCase = get(),
             getLevelsBioUseCase = get()
+        )
+    }
+
+    viewModel {
+        IntroNotificationsViewModel(
+            streakReminderInteractor = get()
         )
     }
 

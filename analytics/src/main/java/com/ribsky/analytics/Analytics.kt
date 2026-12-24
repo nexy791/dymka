@@ -170,6 +170,8 @@ object Analytics {
 
             val INTRO_FROM_PICK = Event("intro_from_pick")
 
+            val INTRO_NOTIFICATIONS_PICK = Event("intro_notifications_pick")
+
             val ACCOUNT_OPEN = Event("account_open")
             val PROFILE_OPEN = Event("profile_open")
             val USER_REPORT = Event("user_report")

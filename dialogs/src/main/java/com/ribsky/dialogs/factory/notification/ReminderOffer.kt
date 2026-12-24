@@ -19,11 +19,11 @@ class ReminderOffer private constructor(private val activity: AppCompatActivity)
 
     private fun show(onDone: () -> Unit) = activity.showBottomSheetDialog(
         NotificationPermissionFactory { isConfirmed ->
-            if (isConfirmed) request(onDone) else onDone()
+            if (isConfirmed) request(onDone = onDone) else onDone()
         }.createDialog()
     )
 
-    private fun request(onDone: () -> Unit) {
+    private fun request(canOpenSettings: Boolean = true, onDone: () -> Unit) {
         val isRationaleShown =
             activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         permissionManager.requestPermission(object : PermissionManager.PermissionCallback {
@@ -35,7 +35,7 @@ class ReminderOffer private constructor(private val activity: AppCompatActivity)
             override fun onPermissionDenied() {
                 Analytics.logEvent(Analytics.Event.NOTIFICATION_PERMISSION_DENIED)
                 // The system showed no dialog, so only the settings can help
-                if (!isRationaleShown && permissionManager.hasBlockedPermissions()) {
+                if (canOpenSettings && !isRationaleShown && permissionManager.hasBlockedPermissions()) {
                     permissionManager.openAppSettings()
                 }
                 onDone()
@@ -51,9 +51,17 @@ class ReminderOffer private constructor(private val activity: AppCompatActivity)
             when {
                 NotificationManagerCompat.from(this).areNotificationsEnabled() -> onDone()
                 offer.permissionManager.hasPermissions() -> openNotificationSettings()
-                else -> offer.request(onDone)
+                else -> offer.request(onDone = onDone)
             }
         }
+
+        /** False before Android 13: there notifications need no permission. */
+        fun AppCompatActivity.hasToAskForNotifications(): Boolean =
+            !ReminderOffer(this).permissionManager.hasPermissions()
+
+        /** For the first steps in the app: a "no" is just a "no" there, it does not lead to the settings. */
+        fun AppCompatActivity.askForNotifications(onDone: () -> Unit) =
+            ReminderOffer(this).request(canOpenSettings = false, onDone = onDone)
 
         /** [takeOffer] is asked only when the offer can really be shown. */
         fun Fragment.offerReminders(takeOffer: () -> Boolean, onDone: (isShown: Boolean) -> Unit) {

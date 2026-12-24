@@ -17,4 +17,8 @@
         <attr name="shopIcon" format="string" />
         <attr name="shopColor" format="color" />
     </declare-styleable>
+
+    <declare-styleable name="ButtonRow">
+        <attr name="isFilled" format="boolean" />
+    </declare-styleable>
 </resources>

@@ -9,11 +9,13 @@ import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.hasToAskForNotifications
 import com.ribsky.intro.adapter.ViewPagerAdapter
 import com.ribsky.intro.databinding.ActivityIntroBinding
 import com.ribsky.intro.ui.fragments.from.IntroFromFragment
 import com.ribsky.intro.ui.fragments.goal.IntroGoalFragment
 import com.ribsky.intro.ui.fragments.level.IntroLevelFragment
+import com.ribsky.intro.ui.fragments.notifications.IntroNotificationsFragment
 import com.ribsky.intro.ui.fragments.success.IntroSuccessFragment
 import com.ribsky.intro.utils.IntroCallback
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -36,6 +38,7 @@ class IntroActivity :
         viewPagerAdapter = ViewPagerAdapter(this).apply {
             if (viewModel.getGoal() == null) addFragment(IntroGoalFragment.newInstance())
             if (viewModel.getLevel() == null) addFragment(IntroLevelFragment.newInstance())
+            if (hasToAskForNotifications()) addFragment(IntroNotificationsFragment.newInstance())
             if (viewModel.getFrom() == null) addFragment(IntroFromFragment.newInstance())
             addFragment(IntroSuccessFragment.newInstance())
         }

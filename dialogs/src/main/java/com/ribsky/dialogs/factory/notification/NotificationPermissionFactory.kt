@@ -16,13 +16,15 @@ class NotificationPermissionFactory(
 
     override fun createDialog(): SimpleDialog = SimpleDialog.create {
         Analytics.logEvent(Analytics.Event.NOTIFICATION_DIALOG_OPEN)
-        title = "Нагадати про серію? \uD83D\uDD25"
-        description = "Одне нагадування на день і лише тоді, коли урок або тест ще не пройдено"
+        title = "Увімкнути сповіщення?\u00A0\uD83D\uDD14"
+        // The permission also lets the news in, they are on from the start
+        description = "Нагадаємо про серію, якщо урок ще не пройдено, й інколи підкажемо цікавий урок, " +
+            "тест або добірку. Усе можна змінити в налаштуваннях"
         icon {
             icon = commonDrawable.ic_outline_notification_add_24
         }
         positiveButton {
-            text = "Нагадувати"
+            text = "Увімкнути"
             callback = {
                 Analytics.logEvent(Analytics.Event.NOTIFICATION_DIALOG_CLICK)
                 isConfirmed = true

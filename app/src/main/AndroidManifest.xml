@@ -280,22 +280,6 @@
                     android:pathPrefix="/dymka/app"
                     android:scheme="https" />
             </intent-filter>
-            <!-- Links shared before the move to ribsky.com -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="dymka.me"
-                    android:pathPrefix="/app"
-                    android:scheme="http" />
-                <data
-                    android:host="dymka.me"
-                    android:pathPrefix="/app"
-                    android:scheme="https" />
-            </intent-filter>
         </activity>
 
 

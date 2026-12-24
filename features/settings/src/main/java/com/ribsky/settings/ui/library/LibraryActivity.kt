@@ -3,7 +3,6 @@ package com.ribsky.settings.ui.library
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ribsky.common.utils.ext.ActionExt.Companion.openLink
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.settings.R
@@ -34,9 +33,7 @@ class LibraryActivity : AppCompatActivity(R.layout.activity_library) {
     }
 
     private fun initAdapter() {
-        mAdapter = LibraryAdapter {
-            openLink(it.url)
-        }.apply {
+        mAdapter = LibraryAdapter().apply {
             submitList(Libraries.list)
         }
     }

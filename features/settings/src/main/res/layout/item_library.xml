@@ -5,7 +5,6 @@
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:stateListAnimator="@animator/press_scale"
     android:layout_margin="8dp"
     app:cardCornerRadius="16dp">
 

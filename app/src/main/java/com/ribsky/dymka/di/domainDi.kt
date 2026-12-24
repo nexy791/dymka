@@ -74,6 +74,8 @@ import com.ribsky.domain.usecase.lesson.GetLessonContentUseCase
 import com.ribsky.domain.usecase.lesson.GetLessonContentUseCaseImpl
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.lesson.LessonInteractorImpl
+import com.ribsky.domain.usecase.lesson.LessonProgressInteractor
+import com.ribsky.domain.usecase.lesson.LessonProgressInteractorImpl
 import com.ribsky.domain.usecase.lesson.NextLessonInteractor
 import com.ribsky.domain.usecase.lesson.NextLessonInteractorImpl
 import com.ribsky.domain.usecase.moderation.ModerationInteractor
@@ -364,7 +366,14 @@ val domainUi = module {
         NextLessonInteractorImpl(
             lessonInteractor = get(),
             paragraphInteractor = get(),
-            activeRepository = get()
+            activeRepository = get(),
+            lessonProgressRepository = get()
+        )
+    }
+
+    factory<LessonProgressInteractor> {
+        LessonProgressInteractorImpl(
+            repository = get()
         )
     }
 

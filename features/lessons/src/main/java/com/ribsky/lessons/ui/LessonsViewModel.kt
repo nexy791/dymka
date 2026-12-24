@@ -7,9 +7,7 @@ import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
 import com.ribsky.domain.model.lesson.BaseLessonModel
-import com.ribsky.domain.model.lesson.NextLesson
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
-import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.usecase.active.AddActiveLessonUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
@@ -22,6 +20,8 @@ import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.SetTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.StreakReminderInteractor
 import com.ribsky.domain.usecase.top.TopInteractor
+import com.ribsky.lessons.model.LessonResult
+import com.ribsky.lessons.model.StarModel
 import kotlinx.coroutines.launch
 
 class LessonsViewModel(
@@ -84,24 +84,35 @@ class LessonsViewModel(
         paragraphId: String,
         id: String,
         stars: Float,
-        onSaved: (NextLesson?) -> Unit,
+        onSaved: (LessonResult) -> Unit,
     ) {
         viewModelScope.launch {
             _lessonsStatus.value = Resource.loading()
+            val oldStars = lessonInteractor.getLesson(id).stars
             addActiveLessonUseCase.invoke(id)
             addStarsToLessonUseCase.invoke(id, stars.toInt())
             getLessons(paragraphId)
-            onSaved(nextLessonInteractor.getNextLesson(isSub))
+            onSaved(createResult(paragraphId, stars.toInt(), oldStars))
         }
     }
 
-
-    fun getUsersForUp(callback: (List<BaseTopModel>) -> Unit) {
-        viewModelScope.launch { callback(topInteractor.getUsersForUpByStars()) }
-    }
-
-    fun getUsersForMoreUp(callback: (List<BaseTopModel>) -> Unit) {
-        viewModelScope.launch { callback(topInteractor.getUsersForMoreUpByStars()) }
+    private suspend fun createResult(paragraphId: String, stars: Int, oldStars: Int): LessonResult {
+        val newStars = (stars - oldStars).coerceAtLeast(0)
+        val lessons = lessonInteractor.getLessons(paragraphId)
+        // This one also saves the new stars in the ranking, so it goes first
+        val overtaken = topInteractor.getUsersForUpByStars()
+        return LessonResult(
+            stars = stars,
+            bestStars = maxOf(stars, oldStars),
+            newStars = newStars,
+            topicStars = StarModel(stars = lessons.sumOf { it.stars }, allStars = lessons.size * 3),
+            nextTopic = if (isSub) null
+            else LessonResult.NextTopic.create(paragraphInteractor.getParagraphs(), paragraphId, newStars),
+            place = topInteractor.getPlaceByStars(newStars),
+            overtaken = overtaken,
+            ahead = topInteractor.getUsersForMoreUpByStars(),
+            nextLesson = nextLessonInteractor.getNextLesson(isSub)
+        )
     }
 
     val isTodayStreak get() = isTodayStreakUseCase.invoke()

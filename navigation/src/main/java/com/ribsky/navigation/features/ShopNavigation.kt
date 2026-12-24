@@ -36,6 +36,7 @@ enum class ShopSource(val open: Analytics.Event, val buy: Analytics.Event) {
     LESSON(Analytics.Event.PREMIUM_FROM_LESSON, Analytics.Event.PREMIUM_BUY_FROM_LESSON),
     BOT(Analytics.Event.PREMIUM_FROM_BOT, Analytics.Event.PREMIUM_BUY_FROM_BOT),
     HINT(Analytics.Event.PREMIUM_FROM_HINT, Analytics.Event.PREMIUM_BUY_FROM_HINT),
+    SOLUTION(Analytics.Event.PREMIUM_FROM_SOLUTION, Analytics.Event.PREMIUM_BUY_FROM_SOLUTION),
     USER(Analytics.Event.PREMIUM_FROM_USER, Analytics.Event.PREMIUM_BUY_FROM_USER),
     GAME(Analytics.Event.PREMIUM_FROM_GAME, Analytics.Event.PREMIUM_BUY_FROM_GAME),
     CALENDAR(Analytics.Event.PREMIUM_FROM_CALENDAR, Analytics.Event.PREMIUM_BUY_FROM_CALENDAR),

@@ -5,7 +5,7 @@ sealed class Settings {
     abstract val id: Int
 
     enum class Type {
-        SHARE, SUPPORT, CONTACT, THEME, SOUND, VIBRATION, REMINDER, RATE, UPDATE, LIBRARY,
+        SHARE, SUPPORT, CONTACT, THEME, TEXT_SIZE, SOUND, VIBRATION, REMINDER, RATE, UPDATE, LIBRARY,
         RULES, PRIVACY, BLOCKED, EXIT, DELETE
     }
 

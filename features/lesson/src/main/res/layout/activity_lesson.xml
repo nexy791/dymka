@@ -99,7 +99,8 @@
         app:layout_constraintBottom_toTopOf="@+id/frame"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/appBarLayout" />
+        app:layout_constraintTop_toBottomOf="@+id/appBarLayout"
+        app:layout_constraintWidth_max="@dimen/content_max_width" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress_bar"
@@ -118,7 +119,8 @@
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_next"
@@ -164,7 +166,7 @@
                 android:imeOptions="actionSend"
                 android:inputType="textCapSentences"
                 android:lines="1"
-                android:textSize="16sp"
+                android:textSize="?attr/chatTextSize"
                 android:textStyle="bold" />
 
         </com.google.android.material.textfield.TextInputLayout>

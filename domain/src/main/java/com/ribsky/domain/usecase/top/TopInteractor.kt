@@ -1,6 +1,7 @@
 package com.ribsky.domain.usecase.top
 
 import com.ribsky.domain.model.top.BaseTopModel
+import com.ribsky.domain.model.top.TopPlace
 import com.ribsky.domain.repository.TopRepository
 
 interface TopInteractor {
@@ -19,6 +20,8 @@ interface TopInteractor {
     suspend fun getUsersForDownByStars(): List<BaseTopModel>
 
     suspend fun getUsersForDownByTests(): List<BaseTopModel>
+
+    suspend fun getPlaceByStars(newStars: Int): TopPlace?
 }
 
 class TopInteractorImpl(private val repository: TopRepository) : TopInteractor {
@@ -47,5 +50,7 @@ class TopInteractorImpl(private val repository: TopRepository) : TopInteractor {
 
     override suspend fun getUsersForDownByTests(): List<BaseTopModel> =
         repository.getUsersForDownByTests()
+
+    override suspend fun getPlaceByStars(newStars: Int): TopPlace? = repository.getPlaceByStars(newStars)
 
 }

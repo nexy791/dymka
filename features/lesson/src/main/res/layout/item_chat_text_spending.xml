@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
     android:minHeight="48dp"
-    android:paddingStart="56dp">
+    android:paddingStart="24dp">
 
 
     <FrameLayout
@@ -33,6 +33,7 @@
             android:paddingBottom="10dp"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
             android:textColor="#FFFCFC"
+            android:textSize="?attr/chatTextSize"
             tools:text="Message Message Message " />
 
     </FrameLayout>

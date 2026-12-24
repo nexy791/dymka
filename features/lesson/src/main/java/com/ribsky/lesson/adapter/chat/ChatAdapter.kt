@@ -16,7 +16,7 @@ class ChatAdapter(
     private val photo: String,
     private val callback: OnChatClickListener,
 ) : BubbleAdapter<ChatModel, BaseViewHolder<ChatModel>>(
-    itemCallback({ it.id }, { it.id }),
+    itemCallback({ it.id }, { it.id to it.state }),
     { it is ChatTypingViewHolder }
 ) {
 
@@ -30,7 +30,9 @@ class ChatAdapter(
         /** False when the answer was not taken. */
         fun onChipsClick(chips: List<String>): Boolean
         fun onHintClick()
+        fun onSolutionClick()
         fun onGetCatHelpClick(text: String)
+        fun onRestartClick()
     }
 
     fun disableActiveLastElement() {

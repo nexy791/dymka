@@ -33,6 +33,7 @@
     <color name="answer_wrong">#8F3B3B</color>
     <color name="right_answer_text">#A5D6A7</color>
     <color name="stars_background">#3D3420</color>
+    <color name="streak_background">#5A4418</color>
     <color name="widget_offer">#3D3420</color>
     <color name="frozen_background">#24384C</color>
     <color name="widget_offer_text">#FFB59B</color>

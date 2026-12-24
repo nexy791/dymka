@@ -9,6 +9,8 @@
             <enum name="cheer" value="2" />
         </attr>
     </declare-styleable>
+    <!-- The messages of the lessons and of the chat with the cat, the user picks the size in the settings -->
+    <attr name="chatTextSize" format="dimension" />
     <declare-styleable name="ItemShop">
         <attr name="shopTitle" format="string" />
         <attr name="shopDescription" format="string" />

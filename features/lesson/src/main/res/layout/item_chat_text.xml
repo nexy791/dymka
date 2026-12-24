@@ -5,8 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    android:minHeight="48dp"
-    android:paddingEnd="32dp">
+    android:minHeight="48dp">
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -32,6 +31,7 @@
             android:paddingBottom="10dp"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
             android:textColor="?attr/colorOnSurface"
+            android:textSize="?attr/chatTextSize"
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toStartOf="@+id/iv_arrow"
             app:layout_constraintHorizontal_bias="0"

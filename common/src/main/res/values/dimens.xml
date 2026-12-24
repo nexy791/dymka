@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reading text, chats and settings do not get wider on a tablet -->
+    <dimen name="content_max_width">640dp</dimen>
+</resources>

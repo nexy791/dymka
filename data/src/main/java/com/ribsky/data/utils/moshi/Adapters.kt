@@ -1,6 +1,7 @@
 package com.ribsky.data.utils.moshi
 
 import com.ribsky.data.model.BestWordApiModel
+import com.ribsky.data.model.LessonProgressApiModel
 import com.ribsky.data.model.PromoApiModel
 import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.model.WordApiModel
@@ -24,6 +25,8 @@ object Adapters {
     val bestWords = adapterList<BestWordApiModel>()
 
     val promo = adapter<PromoApiModel>()
+
+    val lessonProgress = adapter<LessonProgressApiModel>()
 
     private inline fun <reified T> adapter(): JsonAdapter<T> = moshi.adapter(T::class.java)!!
 

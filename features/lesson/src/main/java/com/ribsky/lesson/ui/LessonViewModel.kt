@@ -12,18 +12,28 @@ import com.ribsky.core.Resource
 import com.ribsky.core.mapper.ResultMapper.Companion.asResource
 import com.ribsky.domain.model.content.BaseContentModel
 import com.ribsky.domain.model.lesson.BaseLessonModel
+import com.ribsky.domain.model.lesson.LessonProgress
 import com.ribsky.domain.model.user.BaseUserModel
+import com.ribsky.domain.repository.FreeHelpRepository
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.lesson.GetLessonContentUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
+import com.ribsky.domain.usecase.lesson.LessonProgressInteractor
 import com.ribsky.domain.usecase.notes.AddNoteUseCase
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.lesson.mapper.factory.ChatMapperFactory
+import com.ribsky.lesson.model.BaseActiveItem
 import com.ribsky.lesson.model.ChatModel
+import com.ribsky.lesson.model.HelpAccess
+import com.ribsky.lesson.model.Hint
 import com.ribsky.lesson.utils.Mistakes
 import com.ribsky.lesson.utils.checker.base.AnswerCheckerImpl
 import com.ribsky.lesson.utils.checker.factory.CheckerFactory
 import com.ribsky.lesson.utils.checker.strategy.base.Checker
+import com.ribsky.lesson.utils.correctAnswer
+import com.ribsky.lesson.utils.countMinutes
+import com.ribsky.lesson.utils.countTasks
+import com.ribsky.lesson.utils.getVersion
 import com.ribsky.navigation.features.BotNavigation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
@@ -33,6 +43,8 @@ class LessonViewModel(
     private val getLessonContentUseCase: GetLessonContentUseCase,
     private val lessonInteractor: LessonInteractor,
     private val getUserUseCase: GetUserUseCase,
+    private val lessonProgressInteractor: LessonProgressInteractor,
+    private val freeHelpRepository: FreeHelpRepository,
     private val chatMapperFactory: ChatMapperFactory,
     private val checkerFactory: CheckerFactory,
     private val subManager: SubManager,
@@ -44,6 +56,12 @@ class LessonViewModel(
     private val mistakes = Mistakes()
     private var currentContentIndex = -1
     private var lessonId: String = ""
+
+    // The message the lesson goes on with after a break. A task with a right answer is already behind
+    private var resumeIndex = 0
+    private var version = ""
+
+    private var taskErrors = 0
 
     private var typingJob: Job? = null
 
@@ -65,6 +83,9 @@ class LessonViewModel(
     private val _successEvent: Event<Boolean> = Event()
     val successEvent: LiveData<Boolean> get() = _successEvent
 
+    private val _solutionEvent: Event<Boolean> = Event()
+    val solutionEvent: LiveData<Boolean> get() = _solutionEvent
+
     private val _errorEvent: Event<Boolean> = Event()
     val errorEvent: LiveData<Boolean> get() = _errorEvent
 
@@ -74,7 +95,7 @@ class LessonViewModel(
     private val _actionStatus: MutableLiveData<String> = MutableLiveData()
     val actionStatus: LiveData<String> get() = _actionStatus
 
-    private val _starsStatus: MutableLiveData<Float> = MutableLiveData(3f)
+    private val _starsStatus: MutableLiveData<Float> = MutableLiveData(MAX_STARS)
     val starsStatus: LiveData<Float> get() = _starsStatus
 
     private val _progressStatus: MutableLiveData<Int> = MutableLiveData(0)
@@ -82,6 +103,10 @@ class LessonViewModel(
 
     private val content get() = _contentStatus.value?.data!!.content
     private val answers get() = content.getOrNull(currentContentIndex)?.answers
+
+    val isLoaded: Boolean get() = _contentStatus.value?.isSuccess == true
+    val tasksLeft: Int get() = content.countTasks(resumeIndex)
+    val minutesLeft: Int get() = content.countMinutes(resumeIndex)
 
     private val paragraphId get() = _lessonStatus.value?.data?.paragraphId!!
 
@@ -96,17 +121,82 @@ class LessonViewModel(
 
     fun getContent(content: String) {
         // Already loaded: the screen was recreated, the lesson goes on from the same place
-        if (_contentStatus.value?.isSuccess == true) return
+        if (isLoaded) return
         viewModelScope.launch {
             _contentStatus.value = Resource.loading()
             try {
                 val result = getLessonContentUseCase.invoke(content).asResource()
                 _contentStatus.value = result
-                if (result.isSuccess) goNext()
+                if (result.isSuccess) startLesson()
             } catch (ex: Exception) {
                 _contentStatus.value = Resource.error(ex)
             }
         }
+    }
+
+    private fun startLesson() {
+        version = content.getVersion()
+        val progress = lessonProgressInteractor.getProgress(lessonId, version)
+        if (progress == null || progress.index == 0) goNext() else continueLesson(progress)
+    }
+
+    private fun continueLesson(progress: LessonProgress) {
+        logEvent(Analytics.Event.LESSON_CONTINUE)
+        errorCount = progress.errorCount
+        _starsStatus.value = progress.stars.toFloat()
+        mistakes.setAnswers(progress.mistakes)
+        resumeIndex = progress.index
+        taskErrors = progress.taskErrors
+        val history = content.take(resumeIndex).filterNotNull().flatMap(::createPassed)
+        _chatStatus.value = history + listOfNotNull(
+            ChatModel.Resume(),
+            chatMapperFactory.create(content[resumeIndex]!!),
+            if (taskErrors > 0) createWrongReaction() else null
+        )
+        currentContentIndex = resumeIndex - 1
+        moveNext()
+    }
+
+    /** A message from before the break together with the reply to it. */
+    private fun createPassed(item: BaseContentModel.BaseContentType): List<ChatModel> {
+        val message = chatMapperFactory.create(item)
+        (message as? BaseActiveItem)?.isActive = false
+        val reply = (item as? BaseContentModel.BaseContentType.Text)?.action ?: item.correctAnswer
+        return listOfNotNull(
+            message,
+            reply.takeIf { it.isNotBlank() }?.let(chatMapperFactory::createTextFromUser)
+        )
+    }
+
+    fun restart() {
+        logEvent(Analytics.Event.LESSON_RESTART)
+        typingJob?.cancel()
+        taskErrors = 0
+        lessonProgressInteractor.clearProgress(lessonId)
+        errorCount = 0
+        _starsStatus.value = MAX_STARS
+        mistakes.setAnswers(emptyMap())
+        currentContentIndex = -1
+        _progressStatus.value = 0
+        _chatStatus.value = emptyList()
+        goNext()
+    }
+
+    // The beginning is no place to come back to
+    private fun saveProgress() {
+        if (resumeIndex == 0 || content.getOrNull(resumeIndex) == null) return
+        lessonProgressInteractor.saveProgress(
+            LessonProgress(
+                lessonId = lessonId,
+                index = resumeIndex,
+                version = version,
+                tasksLeft = tasksLeft,
+                stars = _starsStatus.value!!.toInt(),
+                errorCount = errorCount,
+                mistakes = mistakes.getAnswers(),
+                taskErrors = taskErrors,
+            )
+        )
     }
 
     fun getUser() {
@@ -127,6 +217,7 @@ class LessonViewModel(
         if (isTyping || answerToText(answer).isBlank()) return false
         val type = content.getOrNull(currentContentIndex)
         val checker = checkerFactory.create(type!!, answer, answers)
+        hideActions()
         sendAnswer(answer)
         processAnswerMsg(checker, answerToText(answer))
         return true
@@ -162,6 +253,7 @@ class LessonViewModel(
             _errorEvent.value = true
             mistakes.add(currentContentIndex, answer)
             val reaction = getWrongReaction()
+            saveProgress()
             typingJob = viewModelScope.launch {
                 showTyping(reaction)
                 addMessageToChat(reaction)
@@ -170,7 +262,12 @@ class LessonViewModel(
     }
 
     private fun goNext(reaction: ChatModel? = null) {
+        hideActions()
+        lockRestart()
         sendAction()
+        resumeIndex = currentContentIndex + 1
+        taskErrors = 0
+        saveProgress()
         typingJob = viewModelScope.launch {
             if (reaction != null) {
                 showTyping(reaction)
@@ -189,6 +286,19 @@ class LessonViewModel(
                 addMessageToChat(message)
             }
         }
+    }
+
+    // A tap on an old message must not take away what was done after it
+    private fun lockRestart() {
+        val chat = _chatStatus.value.orEmpty()
+        if (chat.none { it is ChatModel.Resume && it.canRestart }) return
+        _chatStatus.value = chat.map { if (it is ChatModel.Resume) ChatModel.Resume(false, it.id) else it }
+    }
+
+    private fun hideActions() {
+        val chat = _chatStatus.value.orEmpty()
+        if (chat.none { it is ChatModel.Answer && (it.hasHint || it.hasSolution) }) return
+        _chatStatus.value = chat.map { if (it is ChatModel.Answer) ChatModel.Answer(it.text, it.id) else it }
     }
 
     private fun moveNext() {
@@ -228,35 +338,71 @@ class LessonViewModel(
     }
 
     private fun finishLesson() {
+        lessonProgressInteractor.clearProgress(lessonId)
         _endEvent.value = true
     }
 
     private fun getCorrectReaction(): ChatModel {
-        Analytics.logEvent(
-            Analytics.Event.LESSON_ANSWER_CORRECT,
-            bundle = Bundle().apply { putString("lesson_id", lessonId) }
-        )
-        return chatMapperFactory.createAnswer("\uD83C\uDF89 Все правильно!", true)
+        logEvent(Analytics.Event.LESSON_ANSWER_CORRECT)
+        return chatMapperFactory.createAnswer("\uD83C\uDF89 Все правильно!")
     }
 
     private fun getWrongReaction(): ChatModel {
-        Analytics.logEvent(
-            Analytics.Event.LESSON_ANSWER_INCORRECT,
-            bundle = Bundle().apply { putString("lesson_id", lessonId) }
-        )
+        logEvent(Analytics.Event.LESSON_ANSWER_INCORRECT)
         errorCount++
+        taskErrors++
         _starsStatus.value = if (_starsStatus.value!! > 0) _starsStatus.value!! - 1 else 0f
-        return chatMapperFactory.createAnswer(
-            "\uD83D\uDE35\u200D\uD83D\uDCAB Спробуй інший варіант",
-            false
-        )
+        return createWrongReaction()
     }
+
+    private fun createWrongReaction() = chatMapperFactory.createAnswer(
+        "\uD83D\uDE35\u200D\uD83D\uDCAB Спробуй інший варіант",
+        hasHint = true,
+        hasSolution = taskErrors >= SOLUTION_ERRORS
+    )
+
+    private fun logEvent(event: Analytics.Event) =
+        Analytics.logEvent(event, bundle = Bundle().apply { putString("lesson_id", lessonId) })
 
     private fun addMessageToChat(message: ChatModel) {
         _chatStatus.value = _chatStatus.value.orEmpty() - ChatModel.Typing + message
     }
 
-    fun hint(): String = when (val item = content.getOrNull(currentContentIndex)) {
+    private val currentTask get() = "$lessonId/$currentContentIndex"
+
+    val hintAccess: HelpAccess
+        get() = when {
+            isSub -> HelpAccess.OPEN
+            freeHelpRepository.hintTask == null -> HelpAccess.ONLY_FREE
+            // The same hint can be read once more
+            freeHelpRepository.hintTask == currentTask -> HelpAccess.OPEN
+            else -> HelpAccess.CLOSED
+        }
+
+    val solutionAccess: HelpAccess
+        get() = when {
+            isSub -> HelpAccess.OPEN
+            freeHelpRepository.isSolutionUsed -> HelpAccess.CLOSED
+            else -> HelpAccess.ONLY_FREE
+        }
+
+    /** Null when the hint is closed. */
+    fun takeHint(): Hint? {
+        if (hintAccess == HelpAccess.CLOSED) return null
+        if (!isSub) freeHelpRepository.hintTask = currentTask
+        return Hint(getHint(), isFree = !isSub)
+    }
+
+    /** The cat writes the right answer and goes on. */
+    fun showSolution() {
+        if (isTyping || solutionAccess == HelpAccess.CLOSED) return
+        if (!isSub) freeHelpRepository.isSolutionUsed = true
+        val answer = content[currentContentIndex]?.correctAnswer
+        _solutionEvent.value = true
+        goNext(reaction = chatMapperFactory.createAnswer("Правильна відповідь: <b>$answer</b>"))
+    }
+
+    private fun getHint(): String = when (val item = content.getOrNull(currentContentIndex)) {
         is BaseContentModel.BaseContentType.TestPick -> item.text.firstOrNull()?.translatedText?.filter { it.value }
             ?.map { it.text }
 
@@ -265,6 +411,8 @@ class LessonViewModel(
 
 
     private companion object {
+        const val MAX_STARS = 3f
+        const val SOLUTION_ERRORS = 3
         const val MIN_TYPING_TIME = 200L
         const val MAX_TYPING_TIME = 500L
         const val LETTER_TIME = 2L

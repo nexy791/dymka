@@ -3,6 +3,7 @@ package com.ribsky.domain.usecase.lesson
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.domain.model.lesson.NextLesson
 import com.ribsky.domain.repository.ActiveRepository
+import com.ribsky.domain.repository.LessonProgressRepository
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
 
 interface NextLessonInteractor {
@@ -17,6 +18,7 @@ class NextLessonInteractorImpl(
     private val lessonInteractor: LessonInteractor,
     private val paragraphInteractor: ParagraphInteractor,
     private val activeRepository: ActiveRepository,
+    private val lessonProgressRepository: LessonProgressRepository,
 ) : NextLessonInteractor {
 
     override suspend fun getNextLesson(isSub: Boolean): NextLesson? {
@@ -24,7 +26,10 @@ class NextLessonInteractorImpl(
         val lastId = activeRepository.getLastLesson()
         val lastIndex = lessons.indexOfFirst { it.id == lastId }
         val last = lessons.getOrNull(lastIndex)
-        if (last?.isDone == false) return NextLesson(last, NextLesson.Reason.STARTED)
+        if (last?.isDone == false) {
+            val tasksLeft = lessonProgressRepository.getProgress(last.id)?.tasksLeft
+            return NextLesson(last, NextLesson.Reason.STARTED, tasksLeft ?: 0)
+        }
 
         val next = lessons.drop(lastIndex + 1).firstOrNull { !it.isDone }
             ?: lessons.firstOrNull { !it.isDone }

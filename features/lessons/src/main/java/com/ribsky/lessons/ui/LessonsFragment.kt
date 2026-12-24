@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,24 +23,24 @@ import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.startLoading
 import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
+import com.ribsky.dialogs.base.ButtonConfig
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.offerReminders
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.stars.StarsFactory
-import com.ribsky.dialogs.factory.stars.SuccessStarsFactory
 import com.ribsky.dialogs.factory.streak.StreakPassedFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
+import com.ribsky.dialogs.factory.success.LessonSummarySheet
 import com.ribsky.dialogs.factory.success.ReviewAction
-import com.ribsky.dialogs.factory.success.SuccessFactory
 import com.ribsky.domain.model.lesson.BaseLessonModel
-import com.ribsky.domain.model.lesson.NextLesson
 import com.ribsky.lessons.adapter.lessons.header.LessonsHeaderAdapter
 import com.ribsky.lessons.adapter.lessons.item.LessonsAdapter
 import com.ribsky.lessons.adapter.notes.NotesAdapter
 import com.ribsky.lessons.adapter.stars.StarAdapter
 import com.ribsky.lessons.databinding.FragmentLessonsBinding
 import com.ribsky.lessons.dialogs.info.LessonInfoDialog
+import com.ribsky.lessons.model.LessonResult
 import com.ribsky.lessons.model.StarModel
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.BotNavigation
@@ -53,7 +54,7 @@ import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
 import com.ribsky.navigation.features.open
-import com.ribsky.navigation.features.showProgress
+import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -95,46 +96,62 @@ class LessonsFragment :
                     LessonNavigation.KEY_REVIEW_RESULT,
                     BotNavigation.Review::class.java
                 )
-                val oldStars = viewModel.lessons?.firstOrNull { model -> model.id == id }?.stars ?: 0
                 val isStreakPassed = !viewModel.isTodayStreak
                 if (isStreakPassed) viewModel.updateTodayStreak()
-                viewModel.updateLesson(paragraphId, id, stars) { nextLesson ->
-                    showSuccess(stars, oldStars.toFloat(), isStreakPassed, nextLesson, review)
+                viewModel.updateLesson(paragraphId, id, stars) { result ->
+                    if (isStreakPassed) Analytics.logEvent(Analytics.Event.STREAK_DONE)
+                    showSummary(result, review)
                 }
             }
         }
 
-    // The next lesson or the review opens at the very end, so the reward and the streak are never skipped
-    private fun showSuccess(
-        stars: Float,
-        oldStars: Float,
-        isStreakPassed: Boolean,
-        nextLesson: NextLesson?,
-        review: BotNavigation.Review?,
-    ) {
+    // The next lesson or the review opens at the very end, after the offers
+    private fun showSummary(result: LessonResult, review: BotNavigation.Review?) {
         var next: () -> Unit = {}
-        val onFinish = { next() }
-        showBottomSheetDialog(SuccessFactory(
-            onNextLesson = nextLesson?.let { { next = { openNextLesson(it.lesson) } } },
-            review = review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } }
-        ) {
-            showStarsDialog(stars, oldStars) {
-                if (isStreakPassed) {
-                    showStreak(onFinish)
-                } else {
-                    showWillUp { showPayWall(onFinish) }
-                }
-            }
-        }.createDialog())
+        val rows = LessonSummaryRows(result)
+        showBottomSheetDialog(LessonSummarySheet(LessonSummarySheet.Config(
+            stars = result.stars,
+            newStars = result.newStars,
+            rows = listOfNotNull(
+                rows.createStars { showDetails { processStarClick(result.topicStars) } },
+                rows.createStreak(viewModel.currentStreak) { showDetails(::showStreak) },
+                rows.createTop { showDetails { showTop(result) } }
+            ),
+            nextLesson = result.nextLesson?.let {
+                ButtonConfig(
+                    text = "Наступний урок: ${it.lesson.name}",
+                    callback = { next = { openNextLesson(it.lesson) } }
+                )
+            },
+            review = review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } },
+            onDismiss = { showOffer { next() } }
+        )))
     }
 
-    private fun showStreak(onFinish: () -> Unit) = showBottomSheetDialog(
-        StreakPassedFactory.create(viewModel.currentStreak, ::openStreak) {
-            offerReminders(viewModel::takeReminderOffer) { isShown ->
-                if (isShown) showPayWall(onFinish) else showWillUp { showPayWall(onFinish) }
-            }
-        }
-    )
+    private fun showDetails(show: () -> Unit) {
+        Analytics.logEvent(Analytics.Event.LESSON_SUMMARY_DETAILS)
+        show()
+    }
+
+    private fun showStreak() =
+        showBottomSheetDialog(StreakPassedFactory.createDetails(viewModel.currentStreak, ::openStreak))
+
+    private fun showTop(result: LessonResult) {
+        val isUp = result.overtaken.isNotEmpty()
+        topDialogsNavigation.show(
+            childFragmentManager,
+            if (isUp) TopDialogsNavigation.Status.UP else TopDialogsNavigation.Status.MORE,
+            TopDialogsNavigation.Type.STARS,
+            if (isUp) result.overtaken else result.ahead
+        )
+    }
+
+    // One offer at a time. Both have their own limits, so most lessons end without any
+    private fun showOffer(onFinish: () -> Unit) {
+        // The sheet also closes when the screen itself is closed
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        showPayWall(onLater = onFinish) { offerReminders(viewModel::takeReminderOffer) { onFinish() } }
+    }
 
     private fun openReview(review: BotNavigation.Review) {
         if (!isAdded) return
@@ -281,33 +298,14 @@ class LessonsFragment :
         }
     }
 
-    private fun showPayWall(onLater: () -> Unit) = viewModel.isNeedToShowPayWall {
+    private fun showPayWall(onLater: () -> Unit, onSkipped: () -> Unit) = viewModel.isNeedToShowPayWall {
         if (!isAdded) return@isNeedToShowPayWall
-        val date = it.getOrNull() ?: return@isNeedToShowPayWall onLater()
+        val date = it.getOrNull() ?: return@isNeedToShowPayWall onSkipped()
         payWallNavigation.navigate(
             childFragmentManager,
             PayWallNavigation.Params(date, viewModel.discount is BillingState.WelcomeDiscount),
             shopNavigation.createPayWallCallback(requireContext(), onLater)
         )
-    }
-
-    private fun showWillUp(callback: () -> Unit) = topDialogsNavigation.showProgress(
-        this,
-        TopDialogsNavigation.Type.STARS,
-        viewModel::getUsersForUp,
-        viewModel::getUsersForMoreUp,
-        callback
-    )
-
-    private fun showStarsDialog(stars: Float, starsLesson: Float, callback: () -> Unit) {
-        if (starsLesson < stars) {
-            showBottomSheetDialog(SuccessStarsFactory.create(stars) {
-                callback()
-            })
-        } else {
-            callback()
-        }
-
     }
 
     private fun loadContent() {

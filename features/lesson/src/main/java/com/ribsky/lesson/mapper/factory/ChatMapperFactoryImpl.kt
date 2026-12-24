@@ -28,8 +28,8 @@ class ChatMapperFactoryImpl(
             else -> throw IllegalArgumentException("Unknown type of BaseContentType")
         }
 
-    override fun createAnswer(text: String, isCorrect: Boolean): ChatModel.Answer =
-        ChatModel.Answer(text, isCorrect = isCorrect)
+    override fun createAnswer(text: String, hasHint: Boolean, hasSolution: Boolean): ChatModel.Answer =
+        ChatModel.Answer(text, hasHint = hasHint, hasSolution = hasSolution)
 
     override fun createTextFromUser(text: String): ChatModel.TextFromUser =
         ChatModel.TextFromUser(text)

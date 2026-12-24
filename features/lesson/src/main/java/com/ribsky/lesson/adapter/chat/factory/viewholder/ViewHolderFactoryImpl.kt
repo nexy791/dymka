@@ -12,6 +12,7 @@ import com.ribsky.lesson.databinding.ItemChatAnswerBinding
 import com.ribsky.lesson.databinding.ItemChatChipsBinding
 import com.ribsky.lesson.databinding.ItemChatImageBinding
 import com.ribsky.lesson.databinding.ItemChatMistakeBinding
+import com.ribsky.lesson.databinding.ItemChatResumeBinding
 import com.ribsky.lesson.databinding.ItemChatTestBinding
 import com.ribsky.lesson.databinding.ItemChatTextBinding
 import com.ribsky.lesson.databinding.ItemChatTextSpendingBinding
@@ -28,6 +29,7 @@ class ViewHolderFactoryImpl : ViewHolderFactory {
             R.layout.item_chat_mistake -> ChatMistakeViewHolder(parent.inflateItem(ItemChatMistakeBinding::inflate))
             R.layout.item_chat_image -> ChatImageHolderView(parent.inflateItem(ItemChatImageBinding::inflate))
             R.layout.item_chat_answer -> ChatAnswerViewHolder(parent.inflateItem(ItemChatAnswerBinding::inflate))
+            R.layout.item_chat_resume -> ChatResumeViewHolder(parent.inflateItem(ItemChatResumeBinding::inflate))
             commonLayout.item_chat_typing -> ChatTypingViewHolder(parent.inflateItem(ItemChatTypingBinding::inflate))
             else -> throw IllegalArgumentException("Unknown view type")
         } as BaseViewHolder<ChatModel>

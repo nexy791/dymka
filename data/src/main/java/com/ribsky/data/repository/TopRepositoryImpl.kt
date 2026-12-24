@@ -7,6 +7,7 @@ import com.ribsky.data.service.offline.top.TopDao
 import com.ribsky.data.service.online.top.TopService
 import com.ribsky.data.service.user.UserService
 import com.ribsky.domain.model.top.BaseTopModel
+import com.ribsky.domain.model.top.TopPlace
 import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.TopRepository
 import kotlinx.coroutines.Dispatchers
@@ -119,6 +120,20 @@ class TopRepositoryImpl(
         overtakersByTests = emptySet()
         overtakersByStars = emptySet()
         return createModels(user, nextUser, listOfUsers.getOrNull(nextUserPosition - 1))
+    }
+
+    override suspend fun getPlaceByStars(newStars: Int): TopPlace? {
+        val user = getCurrentUser() ?: return null
+        val users = getUsersByType(TopApiModel.Type.STAR)
+        val others = users.filterNot { it.checkIsUser(user) }
+        if (others.isEmpty()) return null
+        // A full list without the user says nothing about the places below it
+        val isWhole = others.size < users.size || topDao.get().count { it.type == TopApiModel.Type.STAR } < MAX_USERS
+        fun getPlace(stars: Int): Int? {
+            val above = others.count { it.starsCount > stars }
+            return (above + 1).takeIf { isWhole || above < others.size }
+        }
+        return getPlace(user.starsCount)?.let { TopPlace(it, oldPlace = getPlace(user.starsCount - newStars)) }
     }
 
     private fun createModels(user: TopApiModel, nextUser: TopApiModel, otherUser: TopApiModel?): List<BaseTopModel> =

@@ -103,7 +103,7 @@
         android:layout_marginTop="16dp"
         app:fontFamily="@font/e_ukraine_regular"
         android:gravity="center"
-        android:text="Ти зберіг серію днів вивчення!"
+        android:text="Повертайся завтра, щоб її продовжити!"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
         android:textColor="?attr/colorOnSurface"

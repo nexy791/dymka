@@ -7,6 +7,9 @@ sealed class ChatModel : BaseItem {
 
     open val text: String get() = ""
 
+    /** What changes in a message that is already in the chat. */
+    open val state: Any? get() = null
+
     class Text(
         override val text: String,
         override val id: Int = Random.nextInt(),
@@ -66,8 +69,20 @@ sealed class ChatModel : BaseItem {
     class Answer(
         override val text: String,
         override val id: Int = Random.nextInt(),
-        val isCorrect: Boolean,
+        /** The way out of the task. Only the last answer to it has them. */
+        val hasHint: Boolean = false,
+        val hasSolution: Boolean = false,
     ) : ChatModel() {
+        override val state get() = hasHint to hasSolution
+        override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
+    }
+
+    /** The lesson goes on from here. */
+    class Resume(
+        val canRestart: Boolean = true,
+        override val id: Int = Random.nextInt(),
+    ) : ChatModel() {
+        override val state get() = canRestart
         override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
     }
 

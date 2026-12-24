@@ -22,5 +22,7 @@ class TypeFactoryImpl : TypeFactory {
 
     override fun type(item: ChatModel.Answer): Int = R.layout.item_chat_answer
 
+    override fun type(item: ChatModel.Resume): Int = R.layout.item_chat_resume
+
     override fun type(item: ChatModel.Typing): Int = commonLayout.item_chat_typing
 }

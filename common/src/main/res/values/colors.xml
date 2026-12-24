@@ -46,6 +46,7 @@
     <color name="answer_wrong">#EF9A9A</color>
     <color name="right_answer_text">#2E7D32</color>
     <color name="stars_background">#FFF3D6</color>
+    <color name="streak_background">#F6D68A</color>
     <!-- On the pictures of the topics -->
     <color name="stars_pill">#99000000</color>
     <color name="widget_offer">#FFF6E0</color>

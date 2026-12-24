@@ -11,6 +11,8 @@ import com.ribsky.data.repository.ClearRepositoryImpl
 import com.ribsky.data.repository.ConfigRepositoryImpl
 import com.ribsky.data.repository.DataRepositoryImpl
 import com.ribsky.data.repository.FileRepositoryImpl
+import com.ribsky.data.repository.FreeHelpRepositoryImpl
+import com.ribsky.data.repository.LessonProgressRepositoryImpl
 import com.ribsky.data.repository.LessonRepositoryImpl
 import com.ribsky.data.repository.ModerationRepositoryImpl
 import com.ribsky.data.repository.NotesRepositoryImpl
@@ -18,6 +20,7 @@ import com.ribsky.data.repository.ParagraphRepositoryImpl
 import com.ribsky.data.repository.SaveRepositoryImpl
 import com.ribsky.data.repository.SettingsRepositoryImpl
 import com.ribsky.data.repository.StreakRepositoryImpl
+import com.ribsky.data.repository.TextSizeRepositoryImpl
 import com.ribsky.data.repository.TopRepositoryImpl
 import com.ribsky.data.repository.UserRepositoryImpl
 import com.ribsky.data.repository.auth.AuthRepositoryImpl
@@ -54,6 +57,8 @@ import com.ribsky.domain.repository.ClearRepository
 import com.ribsky.domain.repository.ConfigRepository
 import com.ribsky.domain.repository.DataRepository
 import com.ribsky.domain.repository.FileRepository
+import com.ribsky.domain.repository.FreeHelpRepository
+import com.ribsky.domain.repository.LessonProgressRepository
 import com.ribsky.domain.repository.LessonRepository
 import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.NotesRepository
@@ -63,6 +68,7 @@ import com.ribsky.domain.repository.SettingsRepository
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.domain.repository.StressRepository
 import com.ribsky.domain.repository.TestRepository
+import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.domain.repository.TopRepository
 import com.ribsky.domain.repository.UserRepository
 import org.koin.android.ext.koin.androidContext
@@ -108,6 +114,12 @@ val dataDi = module {
             fileService = get(),
             lessonsDao = get(),
             mapper = get()
+        )
+    }
+
+    single<LessonProgressRepository> {
+        LessonProgressRepositoryImpl(
+            storage = get()
         )
     }
 
@@ -238,6 +250,18 @@ val dataDi = module {
         SettingsRepositoryImpl(
             storage = get(),
             timeService = get()
+        )
+    }
+
+    single<FreeHelpRepository> {
+        FreeHelpRepositoryImpl(
+            phoneStorage = Storage.of(androidContext(), "phone")
+        )
+    }
+
+    single<TextSizeRepository> {
+        TextSizeRepositoryImpl(
+            phoneStorage = Storage.of(androidContext(), "phone")
         )
     }
 

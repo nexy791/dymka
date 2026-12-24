@@ -15,18 +15,19 @@ import com.ribsky.common.ui.recycler.ChatLayoutManager
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.KeyboardExt.Companion.followKeyboard
 import com.ribsky.common.utils.ext.ResourceExt.Companion.drawable
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
+import com.ribsky.common.utils.ext.ViewExt.Companion.formatTasks
 import com.ribsky.common.utils.ext.ViewExt.Companion.hideKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.showKeyboard
-import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.sound.SoundHelper.playSound
+import com.ribsky.common.utils.theme.ChatTextSize.applyTextSize
 import com.ribsky.dialogs.base.ListDialog
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.message.MessageActionFactory
@@ -34,9 +35,13 @@ import com.ribsky.dialogs.factory.notes.NoteAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
 import com.ribsky.dialogs.factory.stars.StarsFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
+import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.databinding.ActivityLessonBinding
+import com.ribsky.lesson.dialogs.FreeHelpFactory
 import com.ribsky.lesson.model.ChatModel
+import com.ribsky.lesson.model.HelpAccess
+import com.ribsky.lesson.utils.createHintBar
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.LessonNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
@@ -54,6 +59,7 @@ class LessonActivity :
     private val shareMessageNavigation: ShareMessageNavigation by inject()
     private val shopNavigation: ShopNavigation by inject()
     private val botNavigation: BotNavigation by inject()
+    private val textSizeRepository: TextSizeRepository by inject()
 
     private var state: LoadingStateDelegate? = null
 
@@ -63,6 +69,11 @@ class LessonActivity :
     private val args by lazy { intent.extras!! }
 
     private val lessonId by lazy { args.getString(LessonNavigation.KEY_LESSON_ID)!! }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        applyTextSize(textSizeRepository.textSize)
+        super.onCreate(savedInstanceState)
+    }
 
     override fun initView() {
         Analytics.logEvent(Analytics.Event.START_LESSON)
@@ -145,7 +156,22 @@ class LessonActivity :
 
                 override fun onHintClick() {
                     Analytics.logEvent(Analytics.Event.LESSON_HINT_CLICK)
-                    showHint()
+                    openHelp(viewModel.hintAccess, ShopSource.HINT, FreeHelpFactory.Companion::createHint, ::showHint)
+                }
+
+                override fun onSolutionClick() {
+                    Analytics.logEvent(Analytics.Event.LESSON_SOLUTION_CLICK)
+                    openHelp(
+                        viewModel.solutionAccess, ShopSource.SOLUTION,
+                        FreeHelpFactory.Companion::createSolution, viewModel::showSolution
+                    )
+                }
+
+                override fun onRestartClick() {
+                    clearEditText()
+                    // In a new list the messages rise into their places again
+                    initAdapterAndRecycler(photo)
+                    viewModel.restart()
                 }
 
                 override fun onGetCatHelpClick(text: String) {
@@ -212,7 +238,7 @@ class LessonActivity :
         getUser()
         userStatus.observeResource(this@LessonActivity, onError = { showErrorAndFinish(it) }) {
             initAdapterAndRecycler(it.image)
-            chatStatus.value?.let(::restoreChat)
+            chatStatus.value?.let(::updateChat)
             getLesson(lessonId)
         }
         lessonStatus.observeResource(
@@ -244,6 +270,13 @@ class LessonActivity :
             }
         }
 
+        solutionEvent.observe(this@LessonActivity) {
+            if (it) {
+                clearEditText()
+                adapter?.disableActiveLastElement()
+            }
+        }
+
         errorEvent.observe(this@LessonActivity) {
             if (it) binding.root.resultFeedback(isCorrect = false)
         }
@@ -261,26 +294,25 @@ class LessonActivity :
         }
     }
 
-    // The screen was recreated in the middle of the lesson. The last message may be an answer or typing,
-    // they leave the button and the text field as the task before them has set
-    private fun restoreChat(chat: List<ChatModel>) {
-        chat.lastOrNull { it !is ChatModel.Answer && it !is ChatModel.TextFromUser && it !is ChatModel.Typing }
-            ?.let(::updateKeyBoardAndBtnVisibility)
-        updateChat(chat)
+    private fun updateChat(chat: List<ChatModel>) {
+        val adapter = adapter ?: return
+        val element = chat.lastOrNull() ?: return
+        // The lesson goes on after a break, or the screen was recreated
+        val isRestored = adapter.itemCount == 0 && chat.size > 1
+        if (isRestored) restoreKeyBoardAndBtn(chat)
+        adapter.submitList(chat) {
+            if (element !is ChatModel.Typing) playSound(commonRaw.sound_message)
+            updateKeyBoardAndBtnVisibility(element)
+            if (isRestored) binding.recyclerView.scrollToPosition(chat.lastIndex) else scroll(chat.lastIndex)
+        }
+        speakNewMessages(chat)
     }
 
-    private fun updateChat(item: List<ChatModel>) {
-        val element = item.lastOrNull()
-        if (element != null) {
-            adapter?.submitList(item) {
-                if (element !is ChatModel.Typing) playSound(commonRaw.sound_message)
-                updateKeyBoardAndBtnVisibility(element)
-                scroll(item.size - 1)
-            }
-            speakNewMessages(item)
-        } else {
-            endLesson()
-        }
+    // The last message may be an answer or typing,
+    // they leave the button and the text field as the task before them has set
+    private fun restoreKeyBoardAndBtn(chat: List<ChatModel>) {
+        chat.lastOrNull { it !is ChatModel.Answer && it !is ChatModel.TextFromUser && it !is ChatModel.Typing }
+            ?.let(::updateKeyBoardAndBtnVisibility)
     }
 
     private fun speakNewMessages(chat: List<ChatModel>) {
@@ -327,7 +359,7 @@ class LessonActivity :
             }
 
             is ChatModel.Typing -> disableButton()
-            is ChatModel.Answer -> {}
+            is ChatModel.Answer, is ChatModel.Resume -> {}
             is ChatModel.TextFromUser -> {}
         }
     }
@@ -346,17 +378,26 @@ class LessonActivity :
         hideKeyboard(binding.root)
     }
 
+    private fun openHelp(
+        access: HelpAccess,
+        source: ShopSource,
+        createWarning: (onConfirm: () -> Unit) -> FreeHelpFactory,
+        onOpen: () -> Unit,
+    ) = when (access) {
+        HelpAccess.OPEN -> onOpen()
+        HelpAccess.ONLY_FREE -> showBottomSheetDialog(createWarning(onOpen).createDialog())
+        HelpAccess.CLOSED -> showSubPrompt(source)
+    }
+
     private fun showHint() {
-        if (viewModel.isSub) {
-            binding.snackbar(
-                title = "Підказка",
-                message = viewModel.hint()
-            ).apply {
-                anchorView = if (binding.btnNext.isGone) binding.tilDescription else binding.btnNext
-            }.show()
-        } else {
-            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@LessonActivity, ShopSource.HINT) })
-        }
+        val hint = viewModel.takeHint() ?: return
+        binding.createHintBar(hint).apply {
+            anchorView = if (binding.btnNext.isGone) binding.tilDescription else binding.btnNext
+        }.show()
+    }
+
+    private fun showSubPrompt(source: ShopSource) {
+        showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, source) })
     }
 
     private fun enableButton() = with(binding) {
@@ -385,20 +426,42 @@ class LessonActivity :
 
     private fun initBackPressed() {
         onBackPressedDispatcher.addCallback(this) {
-            showExitAlert(
-                positiveAction = {
-                    Analytics.logEvent(
-                        Analytics.Event.END_LESSON_UNFINISHED,
-                        bundle = Bundle().apply {
-                            putString("lesson_id", lessonId)
-                            putInt("errors", viewModel.errorCount)
-                        }
-                    )
-                    finish()
-                },
-                negativeAction = { }
-            )
+            // Without the messages there is nothing to lose
+            if (viewModel.isLoaded) showExitAlert() else finish()
         }
+    }
+
+    private fun showExitAlert() {
+        val tasksLeft = viewModel.tasksLeft
+        showAlert(
+            title = if (tasksLeft > 0) "Залишилось ${tasksLeft.formatTasks()}" else "Вийти з уроку?",
+            message = "${if (tasksLeft > 0) "Це" else "До кінця"} близько ${formatMinutes(viewModel.minutesLeft)}. " +
+                "Якщо вийдеш, місце в уроці збережеться \uD83D\uDE3A",
+            positiveButton = "Продовжити",
+            positiveAction = {},
+            negativeButton = "Вийти",
+            negativeAction = {
+                Analytics.logEvent(
+                    Analytics.Event.END_LESSON_UNFINISHED,
+                    bundle = Bundle().apply {
+                        putString("lesson_id", lessonId)
+                        putInt("errors", viewModel.errorCount)
+                    }
+                )
+                finish()
+            },
+        )
+    }
+
+    // After «близько» the number changes its form
+    private fun formatMinutes(minutes: Int): String = when {
+        minutes == 1 -> "хвилини"
+        minutes == 2 -> "двох хвилин"
+        minutes == 3 -> "трьох хвилин"
+        minutes == 4 -> "чотирьох хвилин"
+        minutes == 5 -> "п’яти хвилин"
+        minutes % 10 == 1 && minutes % 100 != 11 -> "$minutes хвилини"
+        else -> "$minutes хвилин"
     }
 
     override fun clear() {

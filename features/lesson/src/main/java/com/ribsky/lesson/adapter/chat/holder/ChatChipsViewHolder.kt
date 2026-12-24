@@ -12,6 +12,7 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.core.utils.SizeUtils.Companion.px
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
+import com.ribsky.lesson.adapter.chat.view.FitChip
 import com.ribsky.lesson.databinding.ItemChatChipsBinding
 import com.ribsky.lesson.model.ChatModel
 import com.ribsky.lesson.utils.CatQuestion
@@ -65,7 +66,7 @@ class ChatChipsViewHolder(private val binding: ItemChatChipsBinding) :
     }
 
     private fun generateChip(context: Context, content: String): Chip {
-        val chip = Chip(context).apply {
+        val chip = FitChip(context).apply {
             text = content.parseAsHtml()
             updateSpokenStress()
             tag = Random.nextInt()

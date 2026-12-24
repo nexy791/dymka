@@ -26,12 +26,13 @@ import kotlinx.coroutines.launch
 
 class StreakPassedFactory(
     private val onShare: (() -> Unit)? = null,
+    private val isDetails: Boolean = false,
     private var onDismiss: (() -> Unit) = {},
 ) :
     BaseSheet<DialogStreakPassedBinding>(DialogStreakPassedBinding::inflate) {
 
     override fun initViews(): Unit = with(binding) {
-        Analytics.logEvent(Analytics.Event.STREAK_DONE)
+        if (!isDetails) Analytics.logEvent(Analytics.Event.STREAK_DONE)
         playSound(commonRaw.sound_streak)
         vibrate()
         val days = arguments?.getInt(KEY_DAYS) ?: 0
@@ -42,7 +43,6 @@ class StreakPassedFactory(
             tvTitle.text = "${days.formatDays()} поспіль! \uD83D\uDD25"
         } else {
             tvTitle.text = "Серію розпочато! \uD83D\uDD25"
-            tvDescription.text = "Повертайся завтра, щоб її продовжити!"
         }
         (imageView.drawable as AnimatedVectorDrawable).apply {
             start()
@@ -89,7 +89,13 @@ class StreakPassedFactory(
         private const val FLIP_DELAY = 450L
 
         fun create(days: Int, onShare: () -> Unit, onDismiss: () -> Unit): StreakPassedFactory =
-            StreakPassedFactory(onShare, onDismiss).apply {
+            StreakPassedFactory(onShare, onDismiss = onDismiss).apply {
+                arguments = Bundle().apply { putInt(KEY_DAYS, days) }
+            }
+
+        /** Opened from the summary of a lesson, which has already counted the day. */
+        fun createDetails(days: Int, onShare: () -> Unit): StreakPassedFactory =
+            StreakPassedFactory(onShare, isDetails = true).apply {
                 arguments = Bundle().apply { putInt(KEY_DAYS, days) }
             }
 

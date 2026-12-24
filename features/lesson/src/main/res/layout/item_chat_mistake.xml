@@ -4,8 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    android:minHeight="96dp"
-    android:paddingEnd="56dp">
+    android:minHeight="96dp">
 
 
     <com.ribsky.common.ui.textview.SelectableTextView
@@ -24,6 +23,7 @@
         android:text="Message Message Message Message Message Message Message "
         android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
         android:textColor="?attr/colorOnSurface"
+        android:textSize="?attr/chatTextSize"
         app:layout_constraintStart_toEndOf="@+id/shapeableImageView"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintWidth_max="wrap"

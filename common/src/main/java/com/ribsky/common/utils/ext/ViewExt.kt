@@ -117,13 +117,29 @@ class ViewExt {
 
         fun Int.formatDays(): String = plural("день", "дні", "днів")
 
-        fun Int.formatStars(): String = plural("зірку", "зірки", "зірок")
-
         fun Int.formatStarsV2(): String = plural("зірочку", "зірочки", "зірочок")
+
+        fun Int.formatStarsV3(): String = plural("зірочка", "зірочки", "зірочок")
+
+        /** 1-ше, 2-ге, 3-тє, 7-ме, 12-те, 40-ве (місце) */
+        fun Int.formatPlace(): String {
+            val ending = when {
+                this % 100 in 11..19 -> "те"
+                this % 100 == 40 -> "ве"
+                this % 10 == 1 -> "ше"
+                this % 10 == 2 -> "ге"
+                this % 10 == 3 -> "тє"
+                this % 10 in 7..8 -> "ме"
+                else -> "те"
+            }
+            return "$this-$ending"
+        }
 
         fun Int.formatPoints(): String = plural("бал", "бали", "балів")
 
         fun Int.formatAnswers(): String = plural("відповідь", "відповіді", "відповідей")
+
+        fun Int.formatTasks(): String = plural("завдання", "завдання", "завдань")
 
         fun Fragment.showBottomSheetDialog(dialog: BottomSheetDialogFragment) {
             activity?.let { a ->

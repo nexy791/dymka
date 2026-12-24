@@ -25,6 +25,7 @@ import com.ribsky.common.utils.feedback.Feedback
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.theme.AppTheme
 import com.ribsky.dialogs.consent.PrivacySheet
+import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -37,6 +38,7 @@ import com.ribsky.settings.model.Settings
 import com.ribsky.settings.ui.blocked.BlockedUsersActivity
 import com.ribsky.settings.ui.delete.DeleteAccountActivity
 import com.ribsky.settings.ui.review.ReviewCodeSheet
+import com.ribsky.settings.ui.text.TextSizeSheet
 import com.ribsky.settings.utils.Settings as SettingsList
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -51,6 +53,7 @@ class SettingsActivity :
     private val shopNavigation: ShopNavigation by inject()
     private val libraryNavigation: LibraryNavigation by inject()
     private val loaderNavigation: LoaderNavigation by inject()
+    private val textSizeRepository: TextSizeRepository by inject()
 
     private var mAdapter: SettingsAdapter? = null
     private var versionTaps = 0
@@ -59,6 +62,7 @@ class SettingsActivity :
         initToolbar()
         initAdapter()
         initRecycler()
+        supportFragmentManager.setFragmentResultListener(TextSizeSheet.RESULT, this) { _, _ -> updateList() }
     }
 
     private fun initToolbar() = with(binding) {
@@ -94,6 +98,7 @@ class SettingsActivity :
         mAdapter?.submitList(
             SettingsList.getList(
                 theme = AppTheme.get(this),
+                textSize = textSizeRepository.textSize,
                 isSoundOn = Feedback.SOUND.isOn(this),
                 isVibrationOn = Feedback.VIBRATION.isOn(this),
                 version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
@@ -136,6 +141,7 @@ class SettingsActivity :
 
             Settings.Type.CONTACT -> contact()
             Settings.Type.THEME -> pickTheme()
+            Settings.Type.TEXT_SIZE -> showBottomSheetDialog(TextSizeSheet())
             Settings.Type.SOUND -> switchSound()
             Settings.Type.VIBRATION -> switchVibration()
             Settings.Type.RULES -> openLink(Const.RULES_LINK)

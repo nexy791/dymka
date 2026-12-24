@@ -12,5 +12,6 @@ interface TypeFactory {
     fun type(item: ChatModel.Chips): Int
     fun type(item: ChatModel.Image): Int
     fun type(item: ChatModel.Answer): Int
+    fun type(item: ChatModel.Resume): Int
     fun type(item: ChatModel.Typing): Int
 }

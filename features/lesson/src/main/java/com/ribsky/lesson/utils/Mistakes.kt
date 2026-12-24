@@ -1,7 +1,6 @@
 package com.ribsky.lesson.utils
 
 import androidx.core.text.parseAsHtml
-import com.ribsky.common.ui.textview.SelectableTextViewHelper.Companion.withoutPunctuation
 import com.ribsky.domain.model.content.BaseContentModel.BaseContentType
 import com.ribsky.navigation.features.BotNavigation
 
@@ -13,6 +12,13 @@ class Mistakes {
 
     fun add(taskIndex: Int, answer: String) {
         answers.getOrPut(taskIndex) { LinkedHashSet() }.add(answer.toPlainText().take(MAX_ANSWER))
+    }
+
+    fun getAnswers(): Map<Int, List<String>> = answers.mapValues { it.value.toList() }
+
+    fun setAnswers(saved: Map<Int, List<String>>) {
+        answers.clear()
+        saved.forEach { (index, picked) -> answers[index] = LinkedHashSet(picked) }
     }
 
     fun getReview(content: List<BaseContentType?>): BotNavigation.Review? {
@@ -42,23 +48,6 @@ class Mistakes {
         ).joinToString("\n")
         else -> ""
     }
-
-    private val BaseContentType.options: List<String>
-        get() = when (this) {
-            is BaseContentType.TranslateChips -> text.first().chips
-            is BaseContentType.TestPick -> text.first().translatedText.map { it.text }
-            else -> emptyList()
-        }
-
-    private val BaseContentType.correctAnswer: String
-        get() = when (this) {
-            // The other answers are the same one in other words
-            is BaseContentType.TranslateText -> answers.first()
-            is BaseContentType.TranslateChips -> answers.joinToString()
-            is BaseContentType.TestPick -> text.first().translatedText.filter { it.value }.joinToString { it.text }
-            is BaseContentType.FindMistakes -> answers.joinToString { it.withoutPunctuation() }
-            else -> ""
-        }
 
     private fun String.toPlainText() = parseAsHtml().toString().trim()
 

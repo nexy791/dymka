@@ -1,6 +1,7 @@
 package com.ribsky.domain.repository
 
 import com.ribsky.domain.model.top.BaseTopModel
+import com.ribsky.domain.model.top.TopPlace
 
 interface TopRepository {
 
@@ -25,6 +26,13 @@ interface TopRepository {
     suspend fun getUsersForDownByTests(): List<BaseTopModel>
 
     suspend fun getUsersForDownByStars(): List<BaseTopModel>
+
+    /**
+     * Only the top of the ranking is loaded, so a lower place is null.
+     *
+     * @param newStars how many stars the user has just got
+     */
+    suspend fun getPlaceByStars(newStars: Int): TopPlace?
 
 
 }

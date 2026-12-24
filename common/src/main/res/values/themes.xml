@@ -36,6 +36,7 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/is_light</item>
 
         <item name="textAllCaps">false</item>
+        <item name="chatTextSize">16sp</item>
 
         <!-- Material3 widgets need these since Material 1.14, a MaterialComponents theme does not have them:
              without the motion attributes cards crash on inflation, without the colors outlines turn magenta -->
@@ -69,6 +70,18 @@
     <!-- The top of the screen is blue or yellow -->
     <style name="StoryTheme" parent="Theme.Dymka">
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+    </style>
+
+    <style name="ThemeOverlay.App.TextSmall" parent="">
+        <item name="chatTextSize">14sp</item>
+    </style>
+
+    <style name="ThemeOverlay.App.TextLarge" parent="">
+        <item name="chatTextSize">18sp</item>
+    </style>
+
+    <style name="ThemeOverlay.App.TextHuge" parent="">
+        <item name="chatTextSize">22sp</item>
     </style>
 
     <!-- A picture that is sent to other people looks the same in both themes -->

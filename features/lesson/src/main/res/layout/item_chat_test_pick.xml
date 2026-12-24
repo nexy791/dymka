@@ -26,8 +26,9 @@
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
             android:textColor="?attr/colorOnSurface"
+            android:textSize="?attr/chatTextSize"
             app:fontFamily="@font/e_ukraine_medium"
             tools:text="Урок 1" />
 

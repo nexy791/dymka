@@ -2,12 +2,15 @@ package com.ribsky.settings.utils
 
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.utils.theme.AppTheme
+import com.ribsky.domain.model.text.TextSize
 import com.ribsky.settings.model.Settings
+import com.ribsky.settings.ui.text.title
 
 object Settings {
 
     fun getList(
         theme: AppTheme,
+        textSize: TextSize,
         isSoundOn: Boolean,
         isVibrationOn: Boolean,
         version: String,
@@ -37,6 +40,12 @@ object Settings {
             "Тема: ${theme.title.lowercase()}",
             commonDrawable.ic_outline_dark_mode_24,
             Settings.Type.THEME
+        ),
+        Settings.SettingsModel(
+            19,
+            "Розмір тексту: ${textSize.title}",
+            commonDrawable.ic_round_format_size_24,
+            Settings.Type.TEXT_SIZE
         ),
         Settings.SettingsModel(
             12,

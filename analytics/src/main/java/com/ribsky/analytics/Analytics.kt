@@ -67,6 +67,7 @@ object Analytics {
             val PREMIUM_FROM_BOT = Event("premium_from_bot")
             val PREMIUM_FROM_USER = Event("premium_from_user")
             val PREMIUM_FROM_HINT = Event("premium_from_hint")
+            val PREMIUM_FROM_SOLUTION = Event("premium_from_solution")
             val PREMIUM_FROM_MENU = Event("premium_from_menu")
             val PREMIUM_FROM_SETTINGS = Event("premium_from_settings")
             val PREMIUM_FROM_PAYWALL = Event("premium_from_paywall")
@@ -86,6 +87,7 @@ object Analytics {
             val PREMIUM_BUY_FROM_BOT = Event("premium_buy_from_bot")
             val PREMIUM_BUY_FROM_USER = Event("premium_buy_from_user")
             val PREMIUM_BUY_FROM_HINT = Event("premium_buy_from_hint")
+            val PREMIUM_BUY_FROM_SOLUTION = Event("premium_buy_from_solution")
             val PREMIUM_BUY_FROM_MENU = Event("premium_buy_from_menu")
             val PREMIUM_BUY_FROM_SETTINGS = Event("premium_buy_from_settings")
             val PREMIUM_BUY_FROM_PAYWALL = Event("premium_buy_from_paywall")
@@ -108,6 +110,10 @@ object Analytics {
             val LESSON_ANSWER_INCORRECT = Event("lesson_answer_incorrect")
 
             val LESSON_HINT_CLICK = Event("lesson_hint_click")
+            val LESSON_SOLUTION_CLICK = Event("lesson_solution_click")
+            val LESSON_SUMMARY_DETAILS = Event("lesson_summary_details")
+            val LESSON_CONTINUE = Event("lesson_continue")
+            val LESSON_RESTART = Event("lesson_restart")
 
             val WORDS_ANSWER_CORRECT = Event("words_answer_correct")
             val WORDS_ANSWER_INCORRECT = Event("words_answer_incorrect")
@@ -168,6 +174,7 @@ object Analytics {
             val NEXT_LESSON_FROM_LESSON = Event("next_lesson_from_lesson")
 
             val THEME_CHANGE = Event("theme_change")
+            val TEXT_SIZE_CHANGE = Event("text_size_change")
             val SOUND_CHANGE = Event("sound_change")
             val VIBRATION_CHANGE = Event("vibration_change")
 

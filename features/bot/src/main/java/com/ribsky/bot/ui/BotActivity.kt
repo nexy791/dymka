@@ -3,6 +3,7 @@ package com.ribsky.bot.ui
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
@@ -44,6 +45,7 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.showKeyboard
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.sound.SoundHelper.playSound
+import com.ribsky.common.utils.theme.ChatTextSize.applyTextSize
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
 import com.ribsky.dialogs.factory.bot.BotInfoFactory
@@ -52,6 +54,7 @@ import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinis
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
+import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -67,6 +70,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
     override val viewModel: BotViewModel by viewModel()
     private val shopNavigation: ShopNavigation by inject()
     private val shareMessageNavigation: ShareMessageNavigation by inject()
+    private val textSizeRepository: TextSizeRepository by inject()
 
     private var adapter: ChatAdapter? = null
     private var replyAdapter: ReplyAdapter? = null
@@ -87,6 +91,11 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         command?.let {
             binding.etName.setText(it)
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        applyTextSize(textSizeRepository.textSize)
+        super.onCreate(savedInstanceState)
     }
 
     override fun initView(): Unit = with(binding) {

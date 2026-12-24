@@ -46,7 +46,8 @@ class LessonSummaryRows(private val result: LessonResult) {
     fun createTop(onDetails: () -> Unit): LessonSummarySheet.Row? {
         val place = result.place
         val isKnown = result.overtaken.isNotEmpty() || result.ahead.isNotEmpty()
-        val starsToNext = result.ahead.takeIf { it.size > 1 }?.let { (user, next) -> next.starsCount - user.starsCount }
+        // The same number of stars is not enough
+        val starsToNext = result.ahead.takeIf { it.size > 1 }?.let { (user, next) -> next.starsCount - user.starsCount + 1 }
         val goal = starsToNext?.let { "До наступного місця ще ${it.formatStarsV3()}" }
         val (title, description) = when {
             place != null -> "${place.place.formatPlace()} місце у рейтингу" to when {

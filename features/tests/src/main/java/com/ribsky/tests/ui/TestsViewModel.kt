@@ -29,6 +29,8 @@ import com.ribsky.tests.model.TestHeaderModel
 import com.ribsky.tests.model.TestModel
 import com.ribsky.tests.model.TestShelf
 import com.ribsky.tests.model.TestsItem
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -63,6 +65,8 @@ class TestsViewModel(
     val currentStreak get() = getCurrentStreakUseCase.invoke()
 
     private var stress: StressProgress? = null
+
+    private var usersForUp: Deferred<List<BaseTopModel>>? = null
 
     init {
         getHeader()
@@ -153,8 +157,13 @@ class TestsViewModel(
         return isSub
     }
 
+    /** They are looked for while the result is read: the next rival may have to be loaded. */
+    fun prepareUsersForUp() {
+        usersForUp = viewModelScope.async { topInteractor.getUsersForUpByTests() }
+    }
+
     fun getUsersForUp(callback: (List<BaseTopModel>) -> Unit) {
-        viewModelScope.launch { callback(topInteractor.getUsersForUpByTests()) }
+        viewModelScope.launch { callback(usersForUp?.await().orEmpty()) }
     }
 
     fun getUsersForMoreUp(callback: (List<BaseTopModel>) -> Unit) {

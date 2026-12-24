@@ -147,13 +147,23 @@ class TopRepositoryImpl(
         }
         topDao._insert(listOf(user))
         val listOfUsersNew = getUsersByType(type)
-        val userPositionNew = listOfUsersNew.indexOfFirst { it.isOwn }
         // Only the closest people are known, the next results may overtake all of them
-        if (userPositionNew < FEW_USERS) loadNeighbours()
-        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
-        if (user.value <= nextUser.value) return emptyList()
-        return createModels(user, nextUser, listOfUsersNew.getOrNull(userPositionNew - 1))
+        if (listOfUsersNew.indexOfFirst { it.isOwn } < FEW_USERS) loadNeighbours()
+        // One test may leave several people behind, the best of them is right below the user now
+        val overtaken = listOfUsers.take(userPosition).firstOrNull { it.value < user.value } ?: return emptyList()
+        return createModels(user, overtaken, listOfUsersNew.getRival() ?: loadRival(type))
     }
+
+    /** Everybody known is behind now, the next one is still on the way. Null on the first place. */
+    private suspend fun loadRival(type: TopApiModel.Type): TopApiModel? {
+        waitForNeighbours()
+        return getUsersByType(type).getRival()
+    }
+
+    private suspend fun waitForNeighbours() = withTimeoutOrNull(NEIGHBOURS_TIMEOUT) { neighbours?.join() }
+
+    /** The closest one above the user. */
+    private fun List<TopApiModel>.getRival(): TopApiModel? = getOrNull(indexOfFirst { it.isOwn } - 1)
 
     override suspend fun getUsersForMoreUpByTests(): List<BaseTopModel> = getUsersForMoreUp(TopApiModel.Type.NEAR_TEST)
 
@@ -183,7 +193,7 @@ class TopRepositoryImpl(
     /** The user, the one who has overtaken them and the next one above. */
     private suspend fun getUsersForDown(type: TopApiModel.Type): List<BaseTopModel> {
         // It is asked for at the start, the neighbours may still be on the way
-        withTimeoutOrNull(NEIGHBOURS_TIMEOUT) { neighbours?.join() }
+        waitForNeighbours()
         val overtakers = storage[getOvertakersKey(type)].orEmpty()
         if (overtakers.isEmpty()) return emptyList()
         val user = getOwnRow(type) ?: return emptyList()

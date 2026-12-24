@@ -2,7 +2,6 @@ package com.ribsky.top.dialogs.up
 
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonRaw
-import com.ribsky.top.utils.AnimExt.Companion.swapAnimation
 import com.ribsky.common.utils.party.Party
 import com.ribsky.common.utils.party.celebrate
 import com.ribsky.navigation.features.TopDialogsNavigation
@@ -18,6 +17,7 @@ class UpDialog(
 
     override fun initViews(type: TopDialogsNavigation.Type) = with(binding) {
         konfettiView.celebrate(Party.rain)
+        getMissing(2)?.let { tvDescription.text = "Вітаємо з новим місцем у рейтингу! Ще $it — і піднімешся вище" }
         show(
             btnNext = btnNext,
             rows = listOf(layoutTopView4, layoutTopView, layoutTopView3),

@@ -104,6 +104,7 @@ class TestsFragment :
 
     private fun processResult(result: TestNavigation.Result) {
         if (result.score == 0 && result.review == null) return
+        if (result.score > 0) viewModel.prepareUsersForUp()
 
         // An offer of the subscription and a request of the system never come together with the window of the store
         var isOfferShown = result.isTrialOver

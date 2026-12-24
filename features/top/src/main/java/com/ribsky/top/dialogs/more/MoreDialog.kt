@@ -15,7 +15,7 @@ class MoreDialog(
 
     override fun initViews(type: TopDialogsNavigation.Type) = with(binding) {
         tvTitle.text = "Ще трішечки! 😻"
-        tvDescription.text = "Ще трішки, і ти зможеш піднятися у рейтингу!"
+        tvDescription.text = "Ще ${getMissing(1)} — і ти піднімешся в рейтингу"
         show(
             btnNext = btnNext,
             rows = listOf(layoutTopView, layoutTopView3, layoutTopView4),

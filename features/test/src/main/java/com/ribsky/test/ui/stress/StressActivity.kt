@@ -17,7 +17,6 @@ import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenAction
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.AnimExt.Companion.countUp
 import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
@@ -63,7 +62,7 @@ class StressActivity :
     private val shopNavigation: ShopNavigation by inject()
 
     private val tapToContinue by lazy {
-        TapToContinue(this, with(binding) { listOf(ivBack, ivLike, btnNext) }) { goOn() }
+        TapToContinue(this, with(binding) { listOf(ivBack, btnFinish, ivLike, btnNext) }) { goOn() }
     }
 
     private val listListener = registerForActivityResult(StressListActivity.Contract()) { filter ->
@@ -112,6 +111,7 @@ class StressActivity :
 
     private fun initBtns() = with(binding) {
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
+        btnFinish.onTap { viewModel.finish() }
         ivLike.onTap(commonRaw.sound_pick) { likeWord() }
         btnNext.onTap { viewModel.goOn() }
         round.btnStart.onTap {
@@ -159,14 +159,8 @@ class StressActivity :
 
     private fun initBackPressed() {
         onBackPressedDispatcher.addCallback(this) {
-            if (viewModel.isRunning) {
-                showExitAlert(
-                    positiveAction = { finishWithResult(viewModel.getResult()) },
-                    negativeAction = {}
-                )
-            } else {
-                finishWithResult(viewModel.getResult())
-            }
+            // Nothing is lost: the result of the round is shown first
+            if (viewModel.isRunning) viewModel.finish() else finishWithResult(viewModel.getResult())
         }
     }
 
@@ -209,6 +203,7 @@ class StressActivity :
         state.observe(this@StressActivity) { state: State ->
             val isRunning = state is State.Question
             binding.containerGame.isInvisible = !isRunning
+            binding.btnFinish.isVisible = isRunning
             binding.round.root.isVisible = state is State.Ready || state is State.Finished
             binding.progressLoading.isVisible = state is State.Loading
             setContinueShown(false)
@@ -225,10 +220,9 @@ class StressActivity :
     private fun showReady(progress: Progress) = with(binding.round) {
         imageView.setImageResource(commonDrawable.cat_book)
         tvTitle.text = if (viewModel.isFavorites) "Обрані наголоси" else "Тренажер наголосів"
-        val size = if (viewModel.isFavorites) "До 10 збережених слів" else "10 слів"
         tvDescription.isVisible = true
         setsAdapter.submitList(viewModel.getSets())
-        tvDescription.text = "$size за раунд. Слово з помилкою повернеться ще раз"
+        tvDescription.text = "Вчи скільки завгодно. Слово з помилкою повернеться ще раз"
         showLearned(progress.learnedCount, progress.totalCount)
         btnStart.text = "Почати"
     }
@@ -237,19 +231,20 @@ class StressActivity :
         playSound(commonRaw.sound_end)
         imageView.setImageResource(commonDrawable.cat_like)
         imageView.popIn()
-        tvTitle.countUp(state.score) { "З першого разу: $it з ${state.size}" }
-        if (state.score == state.size) binding.konfettiView.celebrate(Party.burst)
+        tvTitle.countUp(state.score) { "З першого разу: $it з ${state.answeredCount}" }
+        if (state.isPerfect) binding.konfettiView.celebrate(Party.burst)
         tvDescription.isGone = true
         setsAdapter.submitList(viewModel.getSets())
         showLearned(state.progress.learnedCount, state.progress.totalCount)
-        btnStart.text = "Ще раунд"
+        btnStart.text = "Вчити далі"
         btnStart.isVisible = viewModel.hasWords
     }
 
     private fun showQuestion(state: State.Question) = with(binding) {
         val word = state.question.word.word
-        progressRound.max = state.size
-        progressRound.setProgressCompat(state.doneCount, true)
+        tvHint.isInvisible = state.answeredCount > 0
+        tvScore.isInvisible = !tvHint.isInvisible
+        tvScore.text = "З першого разу: ${state.score} з ${state.answeredCount}"
 
         listOf(cardLeft, cardRight).forEach {
             it.setCardBackgroundColor(color(commonColor.md_theme_light_surface))

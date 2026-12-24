@@ -1,5 +1,6 @@
 package com.ribsky.test.ui.stress
 
+import android.os.Bundle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -34,8 +35,13 @@ class StressViewModel(
         object Loading : State()
         class Error(val exception: Throwable) : State()
         class Ready(val progress: Progress) : State()
-        class Question(val question: StressQuestionModel, val doneCount: Int, val size: Int) : State()
-        class Finished(val score: Int, val size: Int, val progress: Progress) : State()
+        class Question(val question: StressQuestionModel, val score: Int, val answeredCount: Int) : State()
+        class Finished(
+            val score: Int,
+            val answeredCount: Int,
+            val isPerfect: Boolean,
+            val progress: Progress,
+        ) : State()
     }
 
     private val _state: MutableLiveData<State> = MutableLiveData(State.Loading)
@@ -139,20 +145,20 @@ class StressViewModel(
         if (isRunning || !hasWords) return
         Analytics.logEvent(Analytics.Event.START_STRESS)
         round = StressRound(
-            if (isFavorites) getSavedWords().shuffled().take(ROUND_SIZE)
-            else getRound()
+            if (isFavorites) getSavedWords().shuffled() else getRound()
         )
         showNext()
     }
 
     // The picked words run out: they are learned now
     private fun getRound(): List<StressWordModel> =
-        stressInteractor.getRound(chosenWords, ROUND_SIZE, filter.isLearned).ifEmpty {
+        stressInteractor.getRound(chosenWords, filter.isLearned).ifEmpty {
             filter = StressFilter.ALL
-            stressInteractor.getRound(chosenWords, ROUND_SIZE)
+            stressInteractor.getRound(chosenWords)
         }
 
     fun answer(isCorrect: Boolean) {
+        val round = round
         val word = round.word ?: return
         val isFirstAnswer = round.answer(isCorrect)
         if (isFirstAnswer) stressInteractor.saveAnswer(word, isCorrect)
@@ -164,7 +170,8 @@ class StressViewModel(
             // The right stress has to be read after a mistake: the user goes on with the button
             if (isCorrect) {
                 delay(CORRECT_ANSWER_TIME)
-                showNext()
+                // The round could be finished in the meantime
+                if (isRunning && round === this@StressViewModel.round) showNext()
             }
         }
         isMistakeShown = !isCorrect
@@ -178,12 +185,21 @@ class StressViewModel(
     }
 
     private fun showNext() {
-        val word = round.word
-        _state.value = if (word != null) {
-            State.Question(StressQuestionModel.create(word), round.doneCount, round.size)
+        val word = round.word ?: return finish()
+        _state.value = State.Question(StressQuestionModel.create(word), round.score, round.answeredCount)
+    }
+
+    /** The words have no end for the user, so every round can be stopped at any word. */
+    fun finish() {
+        if (!isRunning) return
+        isMistakeShown = false
+        val count = round.answeredCount
+        _state.value = if (count == 0) {
+            State.Ready(getProgress())
         } else {
-            Analytics.logEvent(Analytics.Event.END_STRESS)
-            State.Finished(round.score, round.size, getProgress())
+            Analytics.logEvent(Analytics.Event.END_STRESS, Bundle().apply { putInt("words", count) })
+            val isLong = count >= PERFECT_SIZE || round.word == null
+            State.Finished(round.score, count, isPerfect = isLong && round.score == count, getProgress())
         }
     }
 
@@ -193,7 +209,7 @@ class StressViewModel(
     }
 
     private companion object {
-        const val ROUND_SIZE = 10
+        const val PERFECT_SIZE = 10
         const val CORRECT_ANSWER_TIME = 700L
     }
 }

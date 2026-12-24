@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="72dp"
     android:orientation="horizontal"
     android:paddingStart="4dp"
     android:paddingEnd="16dp">
@@ -25,7 +25,6 @@
     <FrameLayout
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_marginStart="4dp"
         android:importantForAccessibility="noHideDescendants">
 
         <com.google.android.material.imageview.ShapeableImageView
@@ -58,37 +57,43 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingVertical="8dp">
+        android:paddingVertical="16dp">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/tv_title"
+        <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="?attr/colorOnSurface"
-            app:fontFamily="@font/e_ukraine_medium"
-            tools:text="ЗНО/НМТ" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_medium"
+                tools:text="ЗНО/НМТ" />
+
+            <ImageView
+                android:id="@+id/iv_premium"
+                style="@style/PremiumBadge"
+                android:layout_marginStart="4dp"
+                android:importantForAccessibility="no" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             app:fontFamily="@font/e_ukraine_regular"
             tools:text="185 слів із програми іспиту" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <ImageView
-        android:id="@+id/iv_premium"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_round_hotel_class_24"
-        app:tint="#F0BE45" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -1,5 +1,6 @@
 package com.ribsky.lessons.adapter.offline
 
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import com.ribsky.common.ui.recycler.BindingAdapter
 import com.ribsky.common.ui.recycler.itemCallback
@@ -18,11 +19,19 @@ class OfflineTopicAdapter(private val onClick: (OfflineTopic) -> Unit) :
 
     override fun ItemOfflineTopicBinding.bind(item: OfflineTopic) {
         root.onTap { onClick(item) }
-        root.setSpokenState(if (item.isOn) "Увімкнено" else "Вимкнено")
+        root.setSpokenState(
+            when {
+                item.isClosed -> "Преміум"
+                item.isOn -> "Увімкнено"
+                else -> "Вимкнено"
+            }
+        )
+        ivPrem.isVisible = item.isClosed
+        switchState.isInvisible = item.isClosed
         switchState.isChecked = item.isOn
         tvDescription.text = when {
             !item.isOn -> "Уроки працюватимуть без інтернету, менше ніж 1 МБ"
-            item.isReady -> "Завантажено: ${item.lessons.size.formatLessons()}${if (item.hasClosed) ", без Преміум-уроків" else ""}"
+            item.isReady -> "Завантажено: ${item.lessons.size.formatLessons()}"
             item.isLoading -> "Завантажуємо: ${item.lessons.size} з ${item.count}"
             else -> "Завантажено ${item.lessons.size} з ${item.count}. Решту докачаємо, коли відкриєш тему з інтернетом"
         }

@@ -5,6 +5,8 @@ import androidx.core.view.isGone
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.base.BaseSheet
 import com.ribsky.common.ui.streak.StreakDaysView
+import com.ribsky.common.ui.streak.formatFreezeOffer
+import com.ribsky.common.ui.streak.show
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.core.utils.DateUtils
 import com.ribsky.domain.repository.StreakRepository
@@ -32,13 +34,14 @@ class StreakCalendarSheet :
             viewModel.showNewer()
             showMonth()
         }
-        btnPremium.isGone = viewModel.isSub
-        btnPremium.onTap {
+        freezeCard.show(viewModel.freezesLeft, viewModel.freezesLimit, StreakRepository.PREMIUM_FREEZES)
+        premium.root.isGone = viewModel.isSub
+        premium.tvOffer.text = StreakRepository.PREMIUM_FREEZES.formatFreezeOffer()
+        premium.root.onTap {
             shopNavigation.open(requireContext(), ShopSource.CALENDAR)
             dismiss()
         }
         btnNext.onTap { dismiss() }
-        tvFreezes.text = getFreezesText()
         showMonth()
     }
 
@@ -57,14 +60,6 @@ class StreakCalendarSheet :
         isEnabled = isShown
         alpha = if (isShown) 1f else DISABLED_ALPHA
     }
-
-    private fun getFreezesText(): String = with(viewModel) {
-        val offer =
-            if (isSub) "" else " З Преміумом їх ${StreakRepository.PREMIUM_FREEZES}."
-        "Коли день пропущено, вона вмикається сама, і серія не згорає. " +
-            "Заморозок на тиждень: $freezesLimit, зараз залишилось $freezesLeft.$offer"
-    }
-
 
     companion object {
         const val TAG = "StreakCalendarSheet"

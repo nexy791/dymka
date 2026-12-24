@@ -4,7 +4,9 @@ import com.ribsky.data.model.TopApiModel
 
 interface TopService {
 
-    suspend fun loadUsers(): Result<List<TopApiModel>>
+    /** The best people of all rankings, everybody once and without a type. */
+    suspend fun loadTop(): Result<List<TopApiModel>>
 
-    suspend fun loadBlitz(): Result<List<TopApiModel>>
+    /** The people just above and below these numbers, one for each number. */
+    suspend fun loadNeighbours(stars: Int, score: Int): Result<List<TopApiModel>>
 }

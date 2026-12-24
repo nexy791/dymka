@@ -38,13 +38,14 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/materialTextView"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 app:fontFamily="@font/e_ukraine_regular"
                 android:text="Зірок за курс:"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                 android:textColor="#FFFFFF"
                 app:layout_constraintBottom_toTopOf="@+id/tv_coins"
+                app:layout_constraintEnd_toStartOf="@+id/btn_trade"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_chainStyle="packed" />

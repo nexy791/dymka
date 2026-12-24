@@ -9,6 +9,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.text.parseAsHtml
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
@@ -19,8 +20,6 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonFont
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
-import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showReportResult
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
@@ -31,7 +30,6 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.showIcon
-import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.dialogs.factory.bot.BotLimitFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
@@ -46,13 +44,13 @@ import com.ribsky.navigation.features.show
 import com.ribsky.test.R
 import com.ribsky.test.adapter.test.TestAdapter
 import com.ribsky.test.databinding.ActivityTestDetailsBinding
+import com.ribsky.test.dialogs.ExplanationSheet
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.ui.TestDetailsViewModel.Explanation
 import com.ribsky.test.utils.AnimListener
 import com.ribsky.test.utils.EmojiMapper
 import com.ribsky.test.utils.createSaveLimitDialog
 import com.ribsky.test.utils.finishWithResult
-import com.ribsky.test.utils.show
 import com.ribsky.test.utils.showSaved
 import com.ribsky.test.utils.speakQuestion
 import com.ribsky.test.utils.speakResult
@@ -154,8 +152,7 @@ class TestDetailsActivity :
         btnNext.onTap {
             if (viewModel.isTrialOver) finishWithResult() else viewModel.generateNewWord()
         }
-        explanation.btnExplain.onTap { viewModel.explain() }
-        explanation.bubble.onTap { reportExplanation() }
+        btnExplain.onTap { showBottomSheetDialog(ExplanationSheet()) }
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
 
         btnPremium.apply {
@@ -177,35 +174,21 @@ class TestDetailsActivity :
         }
     }
 
-    private fun reportExplanation() {
-        val text = (viewModel.explanation.value as? Explanation.Text)?.text ?: return
-        showAlert(
-            title = "Поскаржитись на відповідь?",
-            message = "Її створив AI, тому в ній може бути помилка. Надіслати відповідь нам на перевірку?",
-            positiveButton = "Поскаржитись",
-            positiveAction = { viewModel.reportExplanation(text) },
-            negativeButton = "Скасувати",
-            negativeAction = {}
-        )
-    }
-
     private fun updateExplanation(explanation: Explanation?) = with(binding) {
         if (explanation is Explanation.Limit) {
             showBotLimit()
             viewModel.onLimitShown()
-            return@with
         }
-        // The question itself comes with its own movement
-        if (explanation != null) root.animateChanges()
-        this.explanation.show(explanation)
-        if (explanation is Explanation.Text) {
-            playSound(commonRaw.sound_message)
-            speak(this.explanation.tvWords.text)
+        if (btnExplain.isVisible == (explanation != null)) return@with
+        // The next question comes with its own movement
+        if (explanation != null) {
+            root.animateChanges()
+            scrollView.doOnNextLayout { showEndOfCard() }
         }
-        if (explanation != null) scrollView.doOnNextLayout { showEndOfCard() }
+        btnExplain.isVisible = explanation != null
     }
 
-    /** On a small screen the words of the cat and the button are below the edge. */
+    /** On a small screen the buttons of the card are below the edge. */
     private fun showEndOfCard() = with(binding) {
         if (materialCardView.bottom <= scrollView.height) return@with
         scrollView.post {

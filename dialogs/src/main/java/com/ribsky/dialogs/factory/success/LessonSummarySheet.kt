@@ -19,7 +19,7 @@ import com.ribsky.dialogs.base.bind
 import com.ribsky.dialogs.databinding.DialogLessonSummaryBinding
 import com.ribsky.dialogs.databinding.ItemLessonSummaryBinding
 
-/** Everything a finished lesson has brought. The details of a row open over the sheet, and the user comes back to it. */
+/** Everything a finished lesson has brought. The details of a row take its place until they are closed. */
 class LessonSummarySheet(
     private val config: Config? = null,
 ) : BaseSheet<DialogLessonSummaryBinding>(DialogLessonSummaryBinding::inflate) {
@@ -57,8 +57,6 @@ class LessonSummarySheet(
             config.rows.forEach(::addRow)
             btnNext.bind(config.nextLesson ?: ButtonConfig(text = "Продовжити"), ::dismiss)
             btnReview.bind(config.review?.toButton(), ::dismiss)
-            btnClose.isGone = config.nextLesson == null
-            btnClose.onTap { dismiss() }
         }
     }
 

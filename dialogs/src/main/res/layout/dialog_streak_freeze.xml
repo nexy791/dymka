@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scrolls, because with a big font it does not fit on a small screen -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/circle"
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:background="#FE7043"
+                    android:importantForAccessibility="no"
+                    app:shapeAppearanceOverlay="@style/CircleImage" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/tv_days"
+                    android:layout_width="80dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textColor="@color/white"
+                    app:autoSizeMaxTextSize="44sp"
+                    app:autoSizeMinTextSize="16sp"
+                    app:autoSizeTextType="uniform"
+                    app:fontFamily="@font/e_ukraine_bold"
+                    tools:text="12" />
+
+                <ImageView
+                    android:id="@+id/iv_ice"
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:background="@drawable/circle"
+                    android:backgroundTint="@color/frozen"
+                    android:importantForAccessibility="no"
+                    android:padding="24dp"
+                    android:src="@drawable/ic_round_ac_unit_24"
+                    app:tint="@color/white" />
+
+            </FrameLayout>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:gravity="center"
+                android:text="Серію врятовано!"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_medium"
+                tools:targetApi="p" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                app:fontFamily="@font/e_ukraine_regular"
+                tools:text="Вчора був пропуск, але серія жива" />
+
+            <com.ribsky.common.ui.streak.StreakDaysView
+                android:id="@+id/days_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" />
+
+            <include
+                android:id="@+id/freeze_card"
+                layout="@layout/view_freeze_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" />
+
+            <include
+                android:id="@+id/premium"
+                layout="@layout/view_premium_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_next"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#8FC9F8"
+                android:text="Продовжити"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                android:textColor="@color/md_theme_light_onPrimary"
+                app:fontFamily="@font/e_ukraine_regular" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <nl.dionsegijn.konfetti.xml.KonfettiView
+            android:id="@+id/konfettiView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </FrameLayout>
+
+</androidx.core.widget.NestedScrollView>

@@ -32,4 +32,7 @@ interface BaseUserModel {
     /** The words of the stress trainer. */
     var stressWords: List<String>
     var stressCount: Int
+
+    /** The names of the earned awards, other users see them in the profile. */
+    var awards: List<String>
 }

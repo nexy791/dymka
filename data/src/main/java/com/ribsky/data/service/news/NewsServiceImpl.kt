@@ -7,12 +7,7 @@ class NewsServiceImpl(
 ) : NewsService {
 
     // Firebase remembers both requests and repeats them until there is a connection
-    override fun setInTopic(isIn: Boolean) {
-        if (isIn) messaging.subscribeToTopic(TOPIC) else messaging.unsubscribeFromTopic(TOPIC)
-    }
-
-    private companion object {
-        // The same name is typed in the console
-        const val TOPIC = "news"
+    override fun setInTopic(topic: String, isIn: Boolean) {
+        if (isIn) messaging.subscribeToTopic(topic) else messaging.unsubscribeFromTopic(topic)
     }
 }

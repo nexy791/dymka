@@ -38,10 +38,8 @@ import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.databinding.ActivityLessonBinding
-import com.ribsky.lesson.dialogs.FreeHelpFactory
+import com.ribsky.lesson.dialogs.HintSheet
 import com.ribsky.lesson.model.ChatModel
-import com.ribsky.lesson.model.HelpAccess
-import com.ribsky.lesson.utils.createHintBar
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.LessonNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
@@ -156,15 +154,7 @@ class LessonActivity :
 
                 override fun onHintClick() {
                     Analytics.logEvent(Analytics.Event.LESSON_HINT_CLICK)
-                    openHelp(viewModel.hintAccess, ShopSource.HINT, FreeHelpFactory.Companion::createHint, ::showHint)
-                }
-
-                override fun onSolutionClick() {
-                    Analytics.logEvent(Analytics.Event.LESSON_SOLUTION_CLICK)
-                    openHelp(
-                        viewModel.solutionAccess, ShopSource.SOLUTION,
-                        FreeHelpFactory.Companion::createSolution, viewModel::showSolution
-                    )
+                    if (viewModel.isHintOpen) showHint() else showSubPrompt()
                 }
 
                 override fun onRestartClick() {
@@ -270,13 +260,6 @@ class LessonActivity :
             }
         }
 
-        solutionEvent.observe(this@LessonActivity) {
-            if (it) {
-                clearEditText()
-                adapter?.disableActiveLastElement()
-            }
-        }
-
         errorEvent.observe(this@LessonActivity) {
             if (it) binding.root.resultFeedback(isCorrect = false)
         }
@@ -378,26 +361,14 @@ class LessonActivity :
         hideKeyboard(binding.root)
     }
 
-    private fun openHelp(
-        access: HelpAccess,
-        source: ShopSource,
-        createWarning: (onConfirm: () -> Unit) -> FreeHelpFactory,
-        onOpen: () -> Unit,
-    ) = when (access) {
-        HelpAccess.OPEN -> onOpen()
-        HelpAccess.ONLY_FREE -> showBottomSheetDialog(createWarning(onOpen).createDialog())
-        HelpAccess.CLOSED -> showSubPrompt(source)
-    }
-
     private fun showHint() {
         val hint = viewModel.takeHint() ?: return
-        binding.createHintBar(hint).apply {
-            anchorView = if (binding.btnNext.isGone) binding.tilDescription else binding.btnNext
-        }.show()
+        Analytics.logEvent(if (hint.isFree) Analytics.Event.LESSON_HINT_FREE else Analytics.Event.LESSON_HINT_SHOW)
+        showBottomSheetDialog(HintSheet.newInstance(hint))
     }
 
-    private fun showSubPrompt(source: ShopSource) {
-        showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, source) })
+    private fun showSubPrompt() {
+        showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.HINT) })
     }
 
     private fun enableButton() = with(binding) {

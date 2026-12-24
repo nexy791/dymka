@@ -1,5 +1,7 @@
 package com.ribsky.domain.repository
 
+import com.ribsky.domain.model.news.NewsTopic
+
 /** What the user allows this phone to show. The choice stays after a sign-out. */
 interface NotificationRepository {
 
@@ -12,15 +14,15 @@ interface NotificationRepository {
 
     fun setReminderTime(time: Int?)
 
-    /** The messages that are sent to everybody: new stories, lessons and tests. */
-    fun isNewsOn(): Boolean
+    /** The messages that are sent to everybody. */
+    fun isNewsOn(topic: NewsTopic): Boolean
 
-    fun setNewsOn(isOn: Boolean)
+    fun setNewsOn(topic: NewsTopic, isOn: Boolean)
 
     fun isOpenedToday(): Boolean
 
     fun setOpenedToday()
 
-    /** Only the phones in the topic get the news. */
-    fun setInNewsTopic(isIn: Boolean)
+    /** Only the phones in the topic get its news. */
+    fun setInNewsTopic(topic: NewsTopic, isIn: Boolean)
 }

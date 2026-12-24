@@ -13,12 +13,14 @@ interface TopInteractor {
     suspend fun loadUsersByStars(): List<BaseTopModel>
     suspend fun loadUsersByBlitz(): List<BaseTopModel>
 
-    /** Asks the server only for the ranking of the blitz. */
+    /** Asks the server for the fresh ranking after a round. */
     suspend fun loadBlitz(): Result<Unit>
 
     /** Null before the first record. */
     suspend fun getBlitzPlace(): BlitzPlace?
-    suspend fun getPlayer(id: Int): BaseTopModel
+
+    /** Null when the user has left the ranking in the meantime. */
+    suspend fun getPlayer(id: Int): BaseTopModel?
     suspend fun getUsersForUpByStars(): List<BaseTopModel>
     suspend fun getUsersForUpByTests(): List<BaseTopModel>
     suspend fun getUsersForMoreUpByStars(): List<BaseTopModel>
@@ -41,7 +43,7 @@ class TopInteractorImpl(private val repository: TopRepository) : TopInteractor {
     override suspend fun loadBlitz(): Result<Unit> = repository.loadBlitz()
     override suspend fun getBlitzPlace(): BlitzPlace? = repository.getBlitzPlace()
 
-    override suspend fun getPlayer(id: Int): BaseTopModel = repository.getUser(id)
+    override suspend fun getPlayer(id: Int): BaseTopModel? = repository.getUser(id)
     override suspend fun getUsersForUpByStars(): List<BaseTopModel> =
         repository.getUsersForUpByStars()
 

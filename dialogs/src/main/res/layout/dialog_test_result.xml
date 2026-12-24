@@ -82,7 +82,7 @@
 
                     <include
                         android:id="@+id/premium"
-                        layout="@layout/view_open_test" />
+                        layout="@layout/view_premium_row" />
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 

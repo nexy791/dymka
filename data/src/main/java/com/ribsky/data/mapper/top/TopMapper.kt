@@ -2,6 +2,7 @@ package com.ribsky.data.mapper.top
 
 import com.ribsky.data.mapper.Mapper
 import com.ribsky.data.model.TopApiModel
+import com.ribsky.domain.model.award.Award
 import com.ribsky.domain.model.top.TopModel
 
 interface TopMapper : Mapper<TopApiModel, TopModel>
@@ -22,6 +23,7 @@ class TopMapperImpl : TopMapper {
             uid = input.uid,
             blitzRecord = input.blitzRecord,
             stressCount = input.stressCount,
+            awards = Award.entries.filter { it.name in input.awards },
         )
     }
 }

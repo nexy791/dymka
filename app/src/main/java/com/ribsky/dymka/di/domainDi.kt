@@ -92,6 +92,8 @@ import com.ribsky.domain.usecase.mistakes.MistakesInteractor
 import com.ribsky.domain.usecase.mistakes.MistakesInteractorImpl
 import com.ribsky.domain.usecase.moderation.ModerationInteractor
 import com.ribsky.domain.usecase.moderation.ModerationInteractorImpl
+import com.ribsky.domain.usecase.news.NewsTargetInteractor
+import com.ribsky.domain.usecase.news.NewsTargetInteractorImpl
 import com.ribsky.domain.usecase.notes.AddNoteUseCase
 import com.ribsky.domain.usecase.notes.AddNoteUseCaseImpl
 import com.ribsky.domain.usecase.notes.DeleteNoteUseCase
@@ -318,8 +320,7 @@ val domainUi = module {
 
     factory<FreeLessonInteractor> {
         FreeLessonInteractorImpl(
-            freeLessonRepository = get(),
-            lessonRepository = get()
+            freeLessonRepository = get()
         )
     }
 
@@ -442,7 +443,8 @@ val domainUi = module {
             streakRepository = get(),
             blitzRepository = get(),
             stressInteractor = get(),
-            lessonInteractor = get()
+            lessonInteractor = get(),
+            articleMarksRepository = get()
         )
     }
 
@@ -462,6 +464,16 @@ val domainUi = module {
     factory<NotificationInteractor> {
         NotificationInteractorImpl(
             notificationRepository = get()
+        )
+    }
+
+    factory<NewsTargetInteractor> {
+        NewsTargetInteractorImpl(
+            getArticlesUseCase = get(),
+            articleMarksInteractor = get(),
+            testInteractor = get(),
+            testProgressInteractor = get(),
+            nextLessonInteractor = get()
         )
     }
 

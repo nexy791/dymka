@@ -27,7 +27,6 @@ import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.theme.AppTheme
 import com.ribsky.dialogs.consent.PrivacySheet
 import com.ribsky.domain.repository.TextSizeRepository
-import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.allowNotifications
 import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -42,7 +41,7 @@ import com.ribsky.settings.model.Settings
 import com.ribsky.settings.ui.blocked.BlockedUsersActivity
 import com.ribsky.settings.ui.collaboration.CollaborationActivity
 import com.ribsky.settings.ui.delete.DeleteAccountActivity
-import com.ribsky.settings.ui.reminder.ReminderSheet
+import com.ribsky.settings.ui.reminder.NotificationsSheet
 import com.ribsky.settings.ui.review.ReviewCodeSheet
 import com.ribsky.settings.ui.text.TextSizeSheet
 import com.ribsky.settings.utils.Settings as SettingsList
@@ -113,8 +112,7 @@ class SettingsActivity :
                 textSize = textSizeRepository.textSize,
                 isSoundOn = Feedback.SOUND.isOn(this),
                 isVibrationOn = Feedback.VIBRATION.isOn(this),
-                reminder = notifications.getReminderText(isAllowed),
-                isNewsOn = notifications.isNewsOn && isAllowed,
+                notifications = notifications.getText(isAllowed),
                 version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
             )
         )
@@ -146,13 +144,6 @@ class SettingsActivity :
         updateList()
     }
 
-    private fun switchNews() {
-        Analytics.logEvent(Analytics.Event.NEWS_CHANGE)
-        val isAllowed = NotificationManagerCompat.from(this).areNotificationsEnabled()
-        viewModel.setNewsOn(!(viewModel.notifications.value!!.isNewsOn && isAllowed))
-        if (viewModel.notifications.value!!.isNewsOn) allowNotifications(viewModel::updateNotifications)
-    }
-
     private fun processClick(type: Settings.Type) {
         when (type) {
             Settings.Type.SHARE -> shareApp()
@@ -168,8 +159,7 @@ class SettingsActivity :
             Settings.Type.RULES -> openLink(Const.RULES_LINK)
             Settings.Type.PRIVACY -> showBottomSheetDialog(PrivacySheet())
             Settings.Type.BLOCKED -> startActivity(Intent(this, BlockedUsersActivity::class.java))
-            Settings.Type.REMINDER -> showBottomSheetDialog(ReminderSheet())
-            Settings.Type.NEWS -> switchNews()
+            Settings.Type.NOTIFICATIONS -> showBottomSheetDialog(NotificationsSheet())
             Settings.Type.RATE -> openAppPage()
             Settings.Type.EXIT -> if (viewModel.isGuest) signOutGuest() else signOut()
             Settings.Type.DELETE -> startActivity(Intent(this, DeleteAccountActivity::class.java))

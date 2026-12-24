@@ -15,9 +15,7 @@
         <FrameLayout
             android:id="@+id/card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/rounded_card"
-            android:backgroundTint="@color/award_card">
+            android:layout_height="wrap_content">
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
@@ -30,31 +28,34 @@
                     android:id="@+id/tv_mine"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
                     android:text="Моя нагорода"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                     android:textColor="?attr/colorOnSurface"
                     app:fontFamily="@font/e_ukraine_regular" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/tv_icon"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
-                    android:background="@drawable/circle_award"
-                    android:gravity="center"
-                    android:importantForAccessibility="no"
-                    android:includeFontPadding="false"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="52dp"
-                    app:fontFamily="@font/e_ukraine_bold"
-                    tools:ignore="SpUsage"
-                    tools:text="🔥" />
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <com.ribsky.account.award.RaysView
+                        android:id="@+id/rays"
+                        android:layout_width="232dp"
+                        android:layout_height="232dp"
+                        android:layout_gravity="center" />
+
+                    <com.ribsky.account.award.AwardView
+                        android:id="@+id/award"
+                        android:layout_width="152dp"
+                        android:layout_height="170dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no" />
+
+                </FrameLayout>
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/tv_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
                     android:accessibilityHeading="true"
                     android:gravity="center"
                     android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
@@ -113,6 +114,11 @@
                 android:layout_gravity="bottom|end"
                 android:importantForAccessibility="no"
                 android:src="@drawable/cat_like" />
+
+            <nl.dionsegijn.konfetti.xml.KonfettiView
+                android:id="@+id/konfettiView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
         </FrameLayout>
 

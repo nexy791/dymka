@@ -63,9 +63,8 @@ val uiDi = module {
             streakFreezeInteractor = get(),
             awardInteractor = get(),
             notificationInteractor = get(),
-            lessonInteractor = get(),
             nextLessonInteractor = get(),
-            paragraphInteractor = get()
+            newsTargetInteractor = get()
         )
     }
 
@@ -261,7 +260,6 @@ val uiDi = module {
         TestInfoViewModel(
             testInteractor = get(),
             testProgressInteractor = get(),
-            getTestContentUseCase = get(),
             subManager = get()
         )
     }
@@ -373,7 +371,6 @@ val uiDi = module {
 
     viewModel {
         ShareStreakViewModel(
-            subManager = get(),
             streakFreezeInteractor = get(),
             getTodayAnswersUseCase = get()
         )

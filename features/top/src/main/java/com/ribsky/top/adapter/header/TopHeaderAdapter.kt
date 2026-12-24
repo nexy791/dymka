@@ -22,7 +22,7 @@ class TopHeaderAdapter(
         tvDescription.text = when {
             item.position != -1 -> listOfNotNull(getMedal(item.position), "${item.position} місце").joinToString(" ")
             item.type == TopModel.ViewType.BLITZ && item.blitzRecord == 0 -> "Зіграй бліц, щоб потрапити в топ"
-            else -> "50+ місце"
+            else -> "100+ місце"
         }
         // Without a record the line above already tells what to do
         val goal = when {

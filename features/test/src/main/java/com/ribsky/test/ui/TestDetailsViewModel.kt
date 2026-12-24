@@ -50,7 +50,7 @@ class TestDetailsViewModel(
     private val moderationInteractor: ModerationInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
-    /** The words of the cat under the answers. */
+    /** The words of the cat about a mistake. */
     sealed class Explanation {
         object Offer : Explanation()
         object Loading : Explanation()
@@ -145,9 +145,13 @@ class TestDetailsViewModel(
         if (isTrialOver) Analytics.logEvent(Analytics.Event.END_TRIAL)
     }
 
+    val correctAnswer: String get() = lastMistake?.correct.orEmpty()
+
+    /** Asks the cat, but only once: the same answer can be read again. */
     fun explain() {
         val mistake = lastMistake ?: return
         if (explainJob?.isActive == true) return
+        if (_explanation.value is Explanation.Text || _explanation.value is Explanation.Refused) return
         Analytics.logEvent(Analytics.Event.BOT_EXPLAIN_FROM_TEST)
         explainJob = viewModelScope.launch {
             _explanation.value = Explanation.Loading
@@ -157,11 +161,16 @@ class TestDetailsViewModel(
                     Explanation.Text(it)
                 },
                 onFailure = {
-                    Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
                     when (it) {
                         is ExplainRepository.LimitException -> Explanation.Limit
-                        is ExplainRepository.RefusedException -> Explanation.Refused
-                        else -> Explanation.Error
+                        is ExplainRepository.RefusedException -> {
+                            Analytics.logEvent(Analytics.Event.BOT_REFUSED)
+                            Explanation.Refused
+                        }
+                        else -> {
+                            Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
+                            Explanation.Error
+                        }
                     }
                 }
             )

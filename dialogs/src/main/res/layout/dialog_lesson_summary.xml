@@ -72,16 +72,6 @@
                 app:fontFamily="@font/e_ukraine_regular"
                 tools:text="Розібрати помилки (3)" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_close"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Закрити"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-                android:textColor="@color/md_theme_light_primary"
-                app:fontFamily="@font/e_ukraine_regular" />
-
         </androidx.appcompat.widget.LinearLayoutCompat>
 
         <nl.dionsegijn.konfetti.xml.KonfettiView

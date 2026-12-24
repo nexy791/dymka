@@ -29,6 +29,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginEnd="10dp">
 
+                <!-- A logo: it does not grow with the font, so it stays on one line -->
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -36,7 +37,9 @@
                     android:layout_weight="1"
                     android:gravity="start|center_vertical"
                     android:text="dymka"
-                    android:textAppearance="@style/ActionTitle" />
+                    android:textAppearance="@style/ActionTitle"
+                    android:textSize="22dp"
+                    tools:ignore="SpUsage" />
 
                 <com.ribsky.common.ui.prem.PremiumButton
                     android:id="@+id/btn_premium"

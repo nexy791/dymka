@@ -6,6 +6,7 @@ import androidx.core.view.isVisible
 import com.ribsky.account.dialog.base.BaseProfileDialog
 import com.ribsky.account.utils.ext.AlertExt.Companion.showBlockAlert
 import com.ribsky.account.utils.ext.AlertExt.Companion.showReportAlert
+import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showReportResult
 import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
@@ -22,6 +23,7 @@ class ProfileDialog : BaseProfileDialog() {
 
     override fun initViews() = with(binding) {
         super.initViews()
+        Analytics.logEvent(Analytics.Event.PROFILE_OPEN)
         initUiSettings()
     }
 
@@ -52,10 +54,16 @@ class ProfileDialog : BaseProfileDialog() {
 
     private fun initUiSettings() = with(binding.container) {
         binding.fabFlag.onTap {
-            requireActivity().showReportAlert(onReport = viewModel::report)
+            requireActivity().showReportAlert(onReport = {
+                Analytics.logEvent(Analytics.Event.USER_REPORT)
+                viewModel.report()
+            })
         }
         binding.fabBlock.onTap {
-            requireActivity().showBlockAlert(viewModel.userModel?.name.orEmpty(), onBlock = viewModel::block)
+            requireActivity().showBlockAlert(viewModel.userModel?.name.orEmpty(), onBlock = {
+                Analytics.logEvent(Analytics.Event.USER_BLOCK)
+                viewModel.block()
+            })
         }
         binding.btnUnblock.onTap { viewModel.unblock() }
         btnSettings.isGone = true

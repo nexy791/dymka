@@ -6,11 +6,13 @@ import com.ribsky.domain.model.top.TopPlace
 
 interface TopRepository {
 
-    suspend fun loadUsers(): Result<List<BaseTopModel>>
+    /** The rankings. The neighbours of the user come later in the background. */
+    suspend fun loadUsers(): Result<Unit>
 
     suspend fun getUsersByScore(): List<BaseTopModel>
 
-    suspend fun getUser(id: Int): BaseTopModel
+    /** Null when the user has left the ranking in the meantime. */
+    suspend fun getUser(id: Int): BaseTopModel?
 
     suspend fun isNotEmpty(): Boolean
     suspend fun getUsersByStreak(): List<BaseTopModel>
@@ -18,7 +20,7 @@ interface TopRepository {
     suspend fun getUsersByStars(): List<BaseTopModel>
     suspend fun getUsersByBlitz(): List<BaseTopModel>
 
-    /** Only the ranking of the blitz, the other ones stay as they are. */
+    /** The fresh rankings without the neighbours. */
     suspend fun loadBlitz(): Result<Unit>
 
     /** Null before the first record. */
@@ -41,5 +43,6 @@ interface TopRepository {
      */
     suspend fun getPlaceByStars(newStars: Int): TopPlace?
 
-
+    /** Forgets the rankings and stops the requests that are still on the way. */
+    suspend fun clear()
 }

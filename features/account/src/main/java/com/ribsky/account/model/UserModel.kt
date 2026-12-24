@@ -15,8 +15,8 @@ data class UserModel(
     /** Null when the version of the user does not send it yet. */
     val blitzRecord: Int?,
     val stress: StressModel?,
-    /** Empty for other users: their steps are not known here. */
-    val awards: List<AwardModel> = emptyList(),
+    /** Empty when another user has none, or their version does not send them yet. */
+    val awards: List<AwardModel>,
 ) {
 
     data class StreakModel(val day: Int, val isStreak: Boolean)

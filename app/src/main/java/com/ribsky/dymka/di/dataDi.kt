@@ -119,6 +119,7 @@ val dataDi = module {
             bioRepository = get(),
             blitzRepository = get(),
             stressRepository = get(),
+            awardRepository = get(),
         )
     }
 
@@ -221,13 +222,15 @@ val dataDi = module {
             topMapper = get(),
             userService = get(),
             moderationRepository = get(),
+            authRepository = get(),
+            storage = get(),
         )
     }
 
     factory<TopService> {
         TopServiceImpl(
             db = get(),
-            userService = get()
+            functions = get()
         )
     }
 
@@ -270,7 +273,7 @@ val dataDi = module {
             activeLessonDao = get(),
             articlesDao = get(),
             starsLessonDao = get(),
-            topDao = get(),
+            topRepository = get(),
             streakWidgetManager = get(),
             wordWidgetManager = get(),
             streakReminderManager = get(),

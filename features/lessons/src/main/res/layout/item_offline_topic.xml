@@ -68,6 +68,14 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <ImageView
+            android:id="@+id/iv_prem"
+            style="@style/PremiumBadge"
+            android:importantForAccessibility="no"
+            app:layout_constraintBottom_toBottomOf="@+id/switch_state"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/switch_state" />
+
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress_bar"
             android:layout_width="0dp"

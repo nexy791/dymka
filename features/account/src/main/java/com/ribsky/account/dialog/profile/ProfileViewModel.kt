@@ -7,6 +7,9 @@ import com.ribsky.account.dialog.base.BaseProfileViewModel
 import com.ribsky.account.model.UserModel
 import com.ribsky.core.Event
 import com.ribsky.core.Resource
+import com.ribsky.domain.exceptions.Exceptions
+import com.ribsky.domain.model.award.Award
+import com.ribsky.domain.model.award.AwardModel
 import com.ribsky.domain.usecase.bio.GetGoalByIdUseCase
 import com.ribsky.domain.usecase.bio.GetLevelByIdUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
@@ -56,6 +59,9 @@ class ProfileViewModel(
 
     fun unblock() = moderationInteractor.unblockUser(uid)
 
+    private fun getAwards(earned: List<Award>): List<AwardModel> =
+        if (earned.isEmpty()) emptyList() else Award.entries.map { AwardModel(it, isEarned = it in earned, count = null) }
+
     fun getProfile(id: Int) {
         viewModelScope.launch {
             _userStatus.value = Resource.loading()
@@ -89,12 +95,13 @@ class ProfileViewModel(
                     },
                     blitzRecord = user.blitzRecord.takeIf { it > 0 },
                     stress = user.stressCount.takeIf { it > 0 }
-                        ?.let { UserModel.StressModel(it, stressInteractor.getTotalCount()) }
+                        ?.let { UserModel.StressModel(it, stressInteractor.getTotalCount()) },
+                    awards = getAwards(user.awards)
                 )
                 _userStatus.value = Resource.success(model)
                 updateBlocked()
             } else {
-                // todo
+                _userStatus.value = Resource.error(Exceptions.UnknownException())
             }
         }
     }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scrolls, because the free try with a big font does not fit on a small screen -->
+<!-- Scrolls, because with a big font it does not fit on a small screen -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -69,91 +69,6 @@
             app:layout_constraintStart_toEndOf="@+id/image"
             app:layout_constraintTop_toBottomOf="@+id/tv_title" />
 
-        <!-- Only a closed test has it: one of them can be tried for free -->
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/container_trial"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="vertical"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/header_bottom"
-            tools:visibility="visible">
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tv_trial"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-                android:textColor="?attr/colorOnSurface"
-                app:fontFamily="@font/e_ukraine_medium"
-                tools:text="300 запитань. Спробуй 15 безкоштовно, без підписки" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tv_trial_note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:alpha="0.8"
-                android:text="Так можна відкрити лише один тест на твій вибір. Він закріпиться після першої відповіді"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="?attr/colorOnSurface"
-                app:fontFamily="@font/e_ukraine_regular" />
-
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progress_trial"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:importantForAccessibility="no"
-                app:indicatorColor="@color/md_theme_light_primary"
-                app:trackColor="@color/field"
-                app:trackCornerRadius="3dp"
-                app:trackThickness="6dp"
-                tools:progress="5" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_trial"
-                style="@style/Widget.Material3.Button.TonalButton.Icon"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-                android:textColor="@color/md_theme_light_onPrimary"
-                app:fontFamily="@font/e_ukraine_regular"
-                app:icon="@drawable/ic_round_navigate_next_24"
-                app:iconGravity="textEnd"
-                app:iconTint="@color/md_theme_light_onPrimary"
-                tools:text="Спробувати 15 запитань" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_other"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Інший тест"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-                android:textColor="@color/md_theme_light_primary"
-                app:fontFamily="@font/e_ukraine_regular" />
-
-            <include
-                android:id="@+id/premium"
-                layout="@layout/view_open_test"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="8dp" />
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <androidx.constraintlayout.widget.Barrier
-            android:id="@+id/header_bottom"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:barrierDirection="bottom"
-            app:constraint_referenced_ids="image,tv_description" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_next"
             style="@style/Widget.Material3.Button.TonalButton.Icon"
@@ -192,6 +107,19 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/btn_next"
             android:contentDescription="Назад" />
+
+        <!-- Only a closed test has it: a part of the questions is free -->
+        <include
+            android:id="@+id/premium"
+            layout="@layout/view_premium_row"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btn_next"
+            tools:visibility="visible" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

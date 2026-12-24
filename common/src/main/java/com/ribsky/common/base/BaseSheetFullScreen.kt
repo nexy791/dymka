@@ -13,6 +13,8 @@ abstract class BaseSheetFullScreen<VB : ViewBinding>(
     private val inflate: Inflate<VB>,
 ) : BaseSheet<VB>(inflate) {
 
+    override val isFullScreen: Boolean get() = true
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = BottomSheetDialog(requireContext(), theme)
         dialog.setOnShowListener {

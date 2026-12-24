@@ -132,7 +132,7 @@ class StreakReminderReceiver : BroadcastReceiver(), KoinComponent {
     private fun getLessonIntent(context: Context): PendingIntent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             it.putExtra(Analytics.Event.REMINDER_OPEN.param, true)
-            it.putExtra(MainNavigation.Type.NEXT_LESSON.key, MainNavigation.Type.NEXT_LESSON.key)
+            it.putExtra(MainNavigation.KEY_TYPE, MainNavigation.Type.NEXT_LESSON.name)
             PendingIntent.getActivity(
                 context,
                 REQUEST_LESSON,

@@ -84,6 +84,17 @@
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
+    <!-- Marks what is open only with Преміум -->
+    <style name="PremiumBadge" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:background">@drawable/rounded_pill</item>
+        <item name="android:backgroundTint">@color/indigo_card</item>
+        <item name="android:padding">3dp</item>
+        <item name="android:src">@drawable/ic_round_hotel_class_24</item>
+        <item name="tint">#f0be45</item>
+    </style>
+
     <!-- The paywalls are dark blue in both themes, the shop is not -->
     <style name="ThemeOverlay.App.PayWall" parent="">
         <item name="android:colorBackground">@color/indigo</item>

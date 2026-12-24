@@ -18,18 +18,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Only the lessons that the user may open are downloaded. */
+/** Downloads the topics for the users with the subscription. */
 interface OfflineTopicInteractor {
 
-    /** Follows the download. */
+    /** Follows the download. Without the subscription a chosen topic is off, with a new one it is on again. */
     fun getTopic(topicId: String, isSub: () -> Boolean): Flow<OfflineTopic>
 
-    fun turnOn(topicId: String, isSub: Boolean)
+    fun turnOn(topicId: String)
 
     fun turnOff(topicId: String)
 
     /** Loads what a chosen topic still needs: new lessons, new versions and everything a lost connection has stopped. */
-    fun update(topicId: String, isSub: Boolean)
+    fun update(topicId: String)
 }
 
 class OfflineTopicInteractorImpl(
@@ -46,23 +46,24 @@ class OfflineTopicInteractorImpl(
 
     override fun getTopic(topicId: String, isSub: () -> Boolean): Flow<OfflineTopic> =
         combine(loading, changes) { loading, _ ->
-            val all = getLessons(topicId)
-            val lessons = all.filter { it.isOpenFor(isSub()) }
-            val kept = lessons.filter { offlineRepository.isKept(it.content) }.map { it.id }.toSet()
+            val lessons = getLessons(topicId)
+            val isClosed = !isSub()
+            val isOn = !isClosed && isOn(topicId)
+            val kept = lessons.filter { isOn && offlineRepository.isKept(it.content) }.map { it.id }.toSet()
             OfflineTopic(
-                isOn = isOn(topicId),
+                isOn = isOn,
                 // An update of the ready lessons goes unseen
-                isLoading = topicId in loading && isOn(topicId) && kept.size < lessons.size,
-                lessons = if (isOn(topicId)) kept else emptySet(),
+                isLoading = topicId in loading && isOn && kept.size < lessons.size,
+                lessons = kept,
                 count = lessons.size,
-                hasClosed = lessons.size < all.size
+                isClosed = isClosed
             )
         }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    override fun turnOn(topicId: String, isSub: Boolean) {
+    override fun turnOn(topicId: String) {
         offlineRepository.setTopic(topicId, true)
         changes.update { it + 1 }
-        update(topicId, isSub)
+        update(topicId)
     }
 
     override fun turnOff(topicId: String) {
@@ -73,12 +74,12 @@ class OfflineTopicInteractorImpl(
         }
     }
 
-    override fun update(topicId: String, isSub: Boolean) {
+    override fun update(topicId: String) {
         if (!isOn(topicId) || topicId in loading.value) return
         loading.update { it + topicId }
         scope.launch {
             try {
-                mutex.withLock { download(getLessons(topicId).filter { it.isOpenFor(isSub) }, topicId) }
+                mutex.withLock { download(getLessons(topicId), topicId) }
             } finally {
                 loading.update { it - topicId }
             }

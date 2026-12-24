@@ -1,5 +1,7 @@
 package com.ribsky.domain.model.top
 
+import com.ribsky.domain.model.award.Award
+
 interface BaseTopModel {
     val name: String
     val image: String
@@ -16,4 +18,7 @@ interface BaseTopModel {
 
     val blitzRecord: Int
     val stressCount: Int
+
+    /** Empty when the version of the user does not send them yet. */
+    val awards: List<Award>
 }

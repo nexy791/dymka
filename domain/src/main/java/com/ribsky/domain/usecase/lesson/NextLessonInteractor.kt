@@ -12,6 +12,9 @@ interface NextLessonInteractor {
     suspend fun getNextLesson(isSub: Boolean): NextLesson?
 
     suspend fun saveLastLesson(id: String)
+
+    /** All the lessons that can be opened right now, in the order of the course. */
+    suspend fun getOpenLessons(isSub: Boolean): List<BaseLessonModel>
 }
 
 class NextLessonInteractorImpl(
@@ -40,7 +43,7 @@ class NextLessonInteractorImpl(
 
     override suspend fun saveLastLesson(id: String) = activeRepository.setLastLesson(id)
 
-    private suspend fun getOpenLessons(isSub: Boolean): List<BaseLessonModel> {
+    override suspend fun getOpenLessons(isSub: Boolean): List<BaseLessonModel> {
         val lessons = lessonInteractor.getLessons().groupBy { it.paragraphId }
         return paragraphInteractor.getParagraphs()
             .filter { isSub || it.isEnoughStars }

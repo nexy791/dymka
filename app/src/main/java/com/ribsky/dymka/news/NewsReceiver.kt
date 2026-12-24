@@ -17,7 +17,7 @@ import kotlin.random.Random
 
 /**
  * The news go only to those who have not opened the app today. The console cannot choose them without
- * the statistics, which many people do not allow. So the phone leaves the topic of the news when the app
+ * the statistics, which many people do not allow. So the phone leaves the topics of the news when the app
  * is opened, and this receiver brings it back after midnight.
  */
 class NewsReceiver : BroadcastReceiver(), KoinComponent {

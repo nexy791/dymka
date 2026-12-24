@@ -18,7 +18,8 @@ class ArticleImageFragment :
     override fun initView() = with(binding) {
         initPage(title, guideline, guideline2)
         image.loadImage(getReference()) {
-            placeholder(commonDrawable.placeholder)
+            // A cheat sheet has words up to its edges
+            fitCenter()
             error(commonDrawable.placeholder)
         }
     }

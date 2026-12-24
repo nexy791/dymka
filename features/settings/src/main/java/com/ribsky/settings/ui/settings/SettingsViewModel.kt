@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ribsky.core.Event
+import com.ribsky.domain.model.news.NewsTopic
 import com.ribsky.domain.usecase.auth.IsGuestUseCase
 import com.ribsky.domain.usecase.auth.SignOutUseCase
 import com.ribsky.domain.usecase.config.OpenReviewAccessUseCase
@@ -42,7 +43,7 @@ class SettingsViewModel(
     private fun readNotifications() = NotificationsModel(
         isReminderOn = notificationInteractor.isReminderOn(),
         reminderTime = notificationInteractor.getReminderTime(),
-        isNewsOn = notificationInteractor.isNewsOn()
+        news = NewsTopic.entries.filter(notificationInteractor::isNewsOn).toSet()
     )
 
     fun setReminderOn(isOn: Boolean) {
@@ -55,8 +56,8 @@ class SettingsViewModel(
         updateNotifications()
     }
 
-    fun setNewsOn(isOn: Boolean) {
-        notificationInteractor.setNewsOn(isOn)
+    fun setNewsOn(topic: NewsTopic, isOn: Boolean) {
+        notificationInteractor.setNewsOn(topic, isOn)
         updateNotifications()
     }
 

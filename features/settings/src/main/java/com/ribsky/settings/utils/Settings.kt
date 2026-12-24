@@ -13,8 +13,7 @@ object Settings {
         textSize: TextSize,
         isSoundOn: Boolean,
         isVibrationOn: Boolean,
-        reminder: String,
-        isNewsOn: Boolean,
+        notifications: String,
         version: String,
     ) = listOf(
         Settings.LabelModel(0, "Застосунок"),
@@ -48,18 +47,10 @@ object Settings {
         ),
         Settings.SettingsModel(
             11,
-            "Нагадування",
+            "Сповіщення",
             commonDrawable.ic_outline_notification_add_24,
-            Settings.Type.REMINDER,
-            value = reminder
-        ),
-        Settings.SettingsModel(
-            20,
-            "Новини",
-            commonDrawable.ic_outline_campaign_24,
-            Settings.Type.NEWS,
-            isChecked = isNewsOn,
-            description = "Нові історії, уроки й тести раз на тиждень"
+            Settings.Type.NOTIFICATIONS,
+            value = notifications
         ),
         Settings.LabelModel(9, "Підтримка"),
         Settings.SettingsModel(

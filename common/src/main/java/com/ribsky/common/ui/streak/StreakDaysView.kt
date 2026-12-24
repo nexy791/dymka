@@ -1,5 +1,6 @@
 package com.ribsky.common.ui.streak
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.OvershootInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.color.MaterialColors
@@ -20,7 +22,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The days of the streak under the letters of the week: one week on the main screen, a month in the calendar. */
+/**
+ * The days of the streak under the letters of the week: one week on the main screen, a month in the calendar and
+ * the last seven days in the story of a freeze.
+ */
 class StreakDaysView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -33,6 +38,14 @@ class StreakDaysView @JvmOverloads constructor(
     /** Null is the empty place of a day from another month. */
     private var days: List<Day?> = emptyList()
     private var isMonth = false
+
+    /** The days have their numbers. */
+    private var isLarge = false
+    private var letters = WEEKDAYS
+
+    // The days that turn into ice on the screen, and how far they are
+    private var freshFrozen = emptySet<Int>()
+    private var freshShare = 1f
 
     private val doneColor = ContextCompat.getColor(context, R.color.streak)
     private val frozenColor = ContextCompat.getColor(context, R.color.frozen)
@@ -55,7 +68,7 @@ class StreakDaysView @JvmOverloads constructor(
 
     fun showWeek(history: StreakHistory) {
         val monday = getToday().apply { add(Calendar.DAY_OF_YEAR, -getWeekday(this)) }
-        show(history, isMonth = false, getDays(monday, DAYS_IN_WEEK))
+        show(history, getDays(monday, DAYS_IN_WEEK))
         contentDescription = getSummary("Цього тижня днів")
     }
 
@@ -63,17 +76,40 @@ class StreakDaysView @JvmOverloads constructor(
         val first = getMonth(monthsAgo)
         val empty = List<Day?>(getWeekday(first)) { null }
         val month = getDays(first, first.getActualMaximum(Calendar.DAY_OF_MONTH))
-        show(history, isMonth = true, empty + month)
+        show(history, empty + month, isMonth = true, isLarge = true)
         contentDescription = getSummary("Днів")
+    }
+
+    /** @param fresh the days that wait for [freeze] */
+    fun showLast(history: StreakHistory, fresh: Set<Int>) {
+        val first = getToday().apply { add(Calendar.DAY_OF_YEAR, 1 - DAYS_IN_WEEK) }
+        letters = List(DAYS_IN_WEEK) { WEEKDAYS[(getWeekday(first) + it) % DAYS_IN_WEEK] }
+        freshFrozen = fresh
+        freshShare = 0f
+        show(history, getDays(first, DAYS_IN_WEEK), isLarge = true)
+        contentDescription = getSummary("За тиждень днів")
+    }
+
+    fun freeze() {
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = FREEZE_TIME
+            interpolator = OvershootInterpolator()
+            addUpdateListener {
+                freshShare = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
     }
 
     fun getDoneCount(): Int = days.count { it != null && it.daysAgo in history.done }
 
     private fun getFrozenCount(): Int = days.count { it != null && it.daysAgo in history.frozen }
 
-    private fun show(history: StreakHistory, isMonth: Boolean, days: List<Day?>) {
+    private fun show(history: StreakHistory, days: List<Day?>, isMonth: Boolean = false, isLarge: Boolean = false) {
         this.history = history
         this.isMonth = isMonth
+        this.isLarge = isLarge
         this.days = days
         requestLayout()
         invalidate()
@@ -96,12 +132,12 @@ class StreakDaysView @JvmOverloads constructor(
     // Monday is the first
     private fun getWeekday(day: Calendar): Int = (day.get(Calendar.DAY_OF_WEEK) + 5) % DAYS_IN_WEEK
 
-    private val textSize get() = getSp(if (isMonth) 14f else 10f)
-    private val lettersHeight get() = textSize * if (isMonth) 2.2f else 1.6f
+    private val textSize get() = getSp(if (isLarge) 14f else 10f)
+    private val lettersHeight get() = textSize * if (isLarge) 2.2f else 1.6f
     private val columnWidth get() = (width - paddingLeft - paddingRight).toFloat() / DAYS_IN_WEEK
     private val dotSize
-        get() = min(columnWidth - 2.px, if (isMonth) max(36.px.toFloat(), textSize * 2.2f) else 18.px.toFloat())
-    private val rowHeight get() = if (isMonth) max(42.px.toFloat(), textSize * 2.5f) else 18.px.toFloat()
+        get() = min(columnWidth - 2.px, if (isLarge) max(36.px.toFloat(), textSize * 2.2f) else 18.px.toFloat())
+    private val rowHeight get() = if (isLarge) max(42.px.toFloat(), textSize * 2.5f) else 18.px.toFloat()
 
     // The calendar keeps its height, whatever the month is
     private val rows get() = if (isMonth) ROWS_IN_MONTH else 1
@@ -119,7 +155,7 @@ class StreakDaysView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         textPaint.textSize = textSize
-        WEEKDAYS.forEachIndexed { index, letter ->
+        letters.forEachIndexed { index, letter ->
             canvas.drawLabel(letter, getX(index), paddingTop + lettersHeight / 2, textColor, LETTER_ALPHA)
         }
         days.forEachIndexed { index, day ->
@@ -136,7 +172,7 @@ class StreakDaysView @JvmOverloads constructor(
         val radius = dotSize / 2
         circle.set(x - radius, y - radius, x + radius, y + radius)
         when {
-            day.daysAgo in history.done && isMonth -> {
+            day.daysAgo in history.done && isLarge -> {
                 drawDot(doneColor)
                 drawLabel(day.number.toString(), x, y, doneTextColor)
             }
@@ -144,11 +180,14 @@ class StreakDaysView @JvmOverloads constructor(
             day.daysAgo in history.done -> drawIcon(check, 1.15f)
 
             day.daysAgo in history.frozen -> {
+                val share = if (day.daysAgo in freshFrozen) freshShare else 1f
+                if (share < 1f) drawDot(emptyColor)
+                circle.inset(radius * (1 - share), radius * (1 - share))
                 drawDot(frozenColor)
                 drawIcon(snowflake, 0.66f)
             }
 
-            isMonth -> drawLabel(
+            isLarge -> drawLabel(
                 day.number.toString(), x, y, textColor, if (day.daysAgo < 0) FUTURE_ALPHA else FULL_ALPHA
             )
 
@@ -187,6 +226,7 @@ class StreakDaysView @JvmOverloads constructor(
         private const val FULL_ALPHA = 255
         private const val LETTER_ALPHA = 150
         private const val FUTURE_ALPHA = 90
+        private const val FREEZE_TIME = 500L
 
         private fun getToday(): Calendar =
             Calendar.getInstance().apply { timeInMillis = DateUtils.getCurrentDayInMillis() }

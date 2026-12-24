@@ -160,7 +160,7 @@ class BotViewModel(
                     showChat(onAnswer(chat) + ChatModel.Bot(it.markdownToHtml(), AI_LABEL))
                 },
                 errorCallback = { error, ignoreError ->
-                    Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
+                    Analytics.logEvent(if (ignoreError) Analytics.Event.BOT_REFUSED else Analytics.Event.BOT_ANSWER_ERROR)
                     if (ignoreError) {
                         addBotScore()
                     }
@@ -189,8 +189,8 @@ class BotViewModel(
                     showChat(chat + it.toMessages(review))
                 }
                 .onFailure {
-                    Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
                     if (it is BotHelper.LimitException) return@onFailure showReviewLimit()
+                    Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
                     showChat(chat)
                     _reviewErrorEvent.value = it.message.orEmpty()
                 }
@@ -199,6 +199,7 @@ class BotViewModel(
 
     private fun showReviewLimit() {
         isFirstQuestionTaken = true
+        Analytics.logEvent(if (isSub) Analytics.Event.BOT_LIMIT_PREM else Analytics.Event.BOT_LIMIT_DEFAULT)
         showChat(chat + ChatModel.Bot(limitMessage))
     }
 

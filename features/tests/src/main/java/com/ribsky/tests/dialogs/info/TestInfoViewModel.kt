@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.core.Resource
 import com.ribsky.domain.model.test.BaseTestModel
-import com.ribsky.domain.usecase.test.GetTestContentUseCase
 import com.ribsky.domain.usecase.test.TestInteractor
 import com.ribsky.domain.usecase.test.TestProgressInteractor
 import kotlinx.coroutines.launch
@@ -15,12 +14,11 @@ import kotlinx.coroutines.launch
 class TestInfoViewModel(
     private val testInteractor: TestInteractor,
     private val testProgressInteractor: TestProgressInteractor,
-    private val getTestContentUseCase: GetTestContentUseCase,
     private val subManager: SubManager,
 ) : ViewModel() {
 
-    /** The free questions of a closed test. [total] is known when the test is loaded. */
-    class Trial(val left: Int, val isStarted: Boolean, val total: Int? = null)
+    /** The free questions of a closed test. */
+    class Trial(val left: Int, val isStarted: Boolean)
 
     private val _testStatus: MutableLiveData<Resource<BaseTestModel>> = MutableLiveData()
     val testStatus: MutableLiveData<Resource<BaseTestModel>> get() = _testStatus
@@ -34,16 +32,12 @@ class TestInfoViewModel(
         viewModelScope.launch {
             val test = testInteractor.getTest(id)
             _testStatus.value = Resource.success(test)
-            if (test.hasPrem && !subManager.isSub()) loadTrial(test)
+            if (test.hasPrem && !subManager.isSub()) _trialStatus.value = getTrial(test)
         }
     }
 
-    // The questions are on the phone after it, so the test opens at once
-    private suspend fun loadTrial(test: BaseTestModel) {
+    private fun getTrial(test: BaseTestModel): Trial {
         val left = testProgressInteractor.getTrialLeft(test.id)
-        val isStarted = left < TestProgressInteractor.TRIAL_SIZE
-        _trialStatus.value = Trial(left, isStarted)
-        getTestContentUseCase.getContent(test.content)
-            .onSuccess { _trialStatus.value = Trial(left, isStarted, it.size) }
+        return Trial(left, isStarted = left < TestProgressInteractor.TRIAL_SIZE)
     }
 }

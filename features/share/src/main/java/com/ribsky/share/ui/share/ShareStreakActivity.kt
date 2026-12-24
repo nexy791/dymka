@@ -6,6 +6,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.ui.streak.show
 import com.ribsky.common.utils.ext.AnimExt.Companion.countUp
 import com.ribsky.common.utils.ext.AnimExt.Companion.finishCount
 import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
@@ -18,6 +19,7 @@ import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.share.databinding.ActivityShareStreakBinding
 import com.ribsky.share.ui.base.BaseShareActivity
+import com.ribsky.share.ui.calendar.StreakCalendarSheet
 import dev.chrisbanes.insetter.applyInsetter
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -77,11 +79,9 @@ class ShareStreakActivity :
         }
     }
 
-    private fun initFreezes() = with(viewModel) {
-        val rule = if (isFrozen) "День пропущено, але серія жива" else "Пропущений день не спалить серію"
-        val left = "$rule: залишилось заморозок $freezesLeft з $freezesLimit на тиждень"
-        val offer = if (isSub) "" else ", з Преміумом — ${StreakRepository.PREMIUM_FREEZES}"
-        binding.tvFreezes.text = "❄️ $left$offer"
+    private fun initFreezes() = with(binding.freezeCard) {
+        show(viewModel.freezesLeft, viewModel.freezesLimit, StreakRepository.PREMIUM_FREEZES)
+        root.onTap { StreakCalendarSheet().show(supportFragmentManager, StreakCalendarSheet.TAG) }
     }
 
     override fun onResume() {

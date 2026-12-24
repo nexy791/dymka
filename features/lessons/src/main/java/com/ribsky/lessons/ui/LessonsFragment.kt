@@ -326,10 +326,7 @@ class LessonsFragment :
             openLesson(model.id)
         }
     } else {
-        navigateSub(
-            viewModel.discount,
-            viewModel.freeLesson?.let { "Твій безкоштовний Преміум-урок — «${it.name}». Усі інші відкриває підписка" }
-        ) { shopNavigation.open(requireContext(), ShopSource.LESSON) }
+        navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.LESSON) }
     }
 
     private fun openLesson(id: String) {
@@ -338,6 +335,10 @@ class LessonsFragment :
     }
 
     private fun processOfflineClick(topic: OfflineTopic) {
+        if (topic.isClosed) {
+            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.DOWNLOAD) })
+            return
+        }
         if (!topic.isOn && !internetManager.isOnline()) {
             showConnectionError { processOfflineClick(topic) }
             return
@@ -347,7 +348,7 @@ class LessonsFragment :
     }
 
     private fun showOfflineTopic(topic: OfflineTopic) {
-        // Nothing to download in a topic that has no open lessons yet
+        // Nothing to download in a topic that has no lessons yet
         adapterOffline?.submitList(listOf(topic).filter { it.count > 0 })
         adapterItem?.downloaded = topic.lessons
     }

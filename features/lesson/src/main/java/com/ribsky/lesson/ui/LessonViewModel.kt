@@ -26,7 +26,6 @@ import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.lesson.mapper.factory.ChatMapperFactory
 import com.ribsky.lesson.model.BaseActiveItem
 import com.ribsky.lesson.model.ChatModel
-import com.ribsky.lesson.model.HelpAccess
 import com.ribsky.lesson.model.Hint
 import com.ribsky.lesson.utils.Mistakes
 import com.ribsky.lesson.utils.checker.base.AnswerCheckerImpl
@@ -86,9 +85,6 @@ class LessonViewModel(
 
     private val _successEvent: Event<Boolean> = Event()
     val successEvent: LiveData<Boolean> get() = _successEvent
-
-    private val _solutionEvent: Event<Boolean> = Event()
-    val solutionEvent: LiveData<Boolean> get() = _solutionEvent
 
     private val _errorEvent: Event<Boolean> = Event()
     val errorEvent: LiveData<Boolean> get() = _errorEvent
@@ -303,7 +299,7 @@ class LessonViewModel(
 
     private fun hideActions() {
         val chat = _chatStatus.value.orEmpty()
-        if (chat.none { it is ChatModel.Answer && (it.hasHint || it.hasSolution) }) return
+        if (chat.none { it is ChatModel.Answer && it.hasHint }) return
         _chatStatus.value = chat.map { if (it is ChatModel.Answer) ChatModel.Answer(it.text, it.id) else it }
     }
 
@@ -363,8 +359,7 @@ class LessonViewModel(
 
     private fun createWrongReaction() = chatMapperFactory.createAnswer(
         "\uD83D\uDE35\u200D\uD83D\uDCAB Спробуй інший варіант",
-        hasHint = true,
-        hasSolution = taskErrors >= SOLUTION_ERRORS
+        hasHint = true
     )
 
     private fun logEvent(event: Analytics.Event) =
@@ -376,49 +371,22 @@ class LessonViewModel(
 
     private val currentTask get() = "$lessonId/$currentContentIndex"
 
-    val hintAccess: HelpAccess
-        get() = when {
-            isSub -> HelpAccess.OPEN
-            freeHelpRepository.hintTask == null -> HelpAccess.ONLY_FREE
+    val isHintOpen: Boolean
+        get() {
+            val task = freeHelpRepository.hintTask
             // The same hint can be read once more
-            freeHelpRepository.hintTask == currentTask -> HelpAccess.OPEN
-            else -> HelpAccess.CLOSED
+            return isSub || task == null || task == currentTask
         }
 
-    val solutionAccess: HelpAccess
-        get() = when {
-            isSub -> HelpAccess.OPEN
-            freeHelpRepository.isSolutionUsed -> HelpAccess.CLOSED
-            else -> HelpAccess.ONLY_FREE
-        }
-
-    /** Null when the hint is closed. */
+    /** The right answer. Null when the hint is closed. */
     fun takeHint(): Hint? {
-        if (hintAccess == HelpAccess.CLOSED) return null
+        if (!isHintOpen) return null
         if (!isSub) freeHelpRepository.hintTask = currentTask
-        return Hint(getHint(), isFree = !isSub)
+        return Hint(content[currentContentIndex]?.correctAnswer.orEmpty(), isFree = !isSub)
     }
-
-    /** The cat writes the right answer and goes on. */
-    fun showSolution() {
-        if (isTyping || solutionAccess == HelpAccess.CLOSED) return
-        if (!isSub) freeHelpRepository.isSolutionUsed = true
-        val answer = content[currentContentIndex]?.correctAnswer
-        _solutionEvent.value = true
-        goNext(reaction = chatMapperFactory.createAnswer("Правильна відповідь: <b>$answer</b>"))
-    }
-
-    private fun getHint(): String = when (val item = content.getOrNull(currentContentIndex)) {
-        is BaseContentModel.BaseContentType.TestPick -> item.text.firstOrNull()?.translatedText?.filter { it.value }
-            ?.map { it.text }
-
-        else -> answers
-    }?.joinToString(" • ").orEmpty()
-
 
     private companion object {
         const val MAX_STARS = 3f
-        const val SOLUTION_ERRORS = 3
         const val MIN_TYPING_TIME = 200L
         const val MAX_TYPING_TIME = 500L
         const val LETTER_TIME = 2L

@@ -85,7 +85,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/stars_background"
+                app:cardBackgroundColor="@color/indigo"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -102,7 +102,7 @@
                         android:accessibilityHeading="true"
                         android:text="Або відкрий усе з Преміумом"
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textColor="@color/white"
                         app:fontFamily="@font/e_ukraine_bold"
                         tools:targetApi="p" />
 
@@ -127,8 +127,8 @@
                         android:minHeight="48dp"
                         android:text="Преміум"
                         android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-                        android:textColor="?attr/colorOnSurface"
-                        app:backgroundTint="?attr/colorSurface"
+                        android:textColor="@color/indigo"
+                        app:backgroundTint="@color/white"
                         app:fontFamily="@font/e_ukraine_medium"
                         app:icon="@drawable/ic_round_hotel_class_24"
                         app:iconGravity="textStart"

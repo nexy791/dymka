@@ -8,6 +8,7 @@ import com.ribsky.common.utils.reminder.StreakReminderManager
 import com.ribsky.core.storage.Storage
 import com.ribsky.core.utils.DateUtils.Companion.getCurrentDayInMillis
 import com.ribsky.data.service.news.NewsService
+import com.ribsky.domain.model.news.NewsTopic
 import com.ribsky.domain.repository.NotificationRepository
 
 class NotificationRepositoryImpl(
@@ -32,10 +33,10 @@ class NotificationRepositoryImpl(
         streakReminderManager.update()
     }
 
-    override fun isNewsOn(): Boolean = notificationStorage[PREF_NEWS_ON] ?: true
+    override fun isNewsOn(topic: NewsTopic): Boolean = notificationStorage[topic.preference] ?: true
 
-    override fun setNewsOn(isOn: Boolean) {
-        notificationStorage[PREF_NEWS_ON] = isOn
+    override fun setNewsOn(topic: NewsTopic, isOn: Boolean) {
+        notificationStorage[topic.preference] = isOn
         newsManager.update()
     }
 
@@ -47,14 +48,15 @@ class NotificationRepositoryImpl(
         newsManager.update()
     }
 
-    override fun setInNewsTopic(isIn: Boolean) = newsService.setInTopic(isIn)
+    override fun setInNewsTopic(topic: NewsTopic, isIn: Boolean) = newsService.setInTopic(topic.key, isIn)
+
+    private val NewsTopic.preference get() = booleanPreferencesKey("news_on_$key")
 
     private companion object {
         val PREF_REMINDER_ON = booleanPreferencesKey("reminder_on")
 
         // Minutes from midnight, nothing while the app picks the time itself
         val PREF_REMINDER_TIME = intPreferencesKey("reminder_time")
-        val PREF_NEWS_ON = booleanPreferencesKey("news_on")
         val PREF_OPENED_DAY = longPreferencesKey("opened_day")
     }
 }

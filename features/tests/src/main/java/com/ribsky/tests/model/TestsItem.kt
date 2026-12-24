@@ -3,9 +3,6 @@ package com.ribsky.tests.model
 /** A row of the list with the tests. */
 sealed interface TestsItem {
 
-    /** The one place that tells about the free try of a closed test. */
-    data object Trial : TestsItem
-
     data class Shelf(
         val shelf: TestShelf,
         val count: Int,

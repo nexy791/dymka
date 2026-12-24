@@ -4,6 +4,8 @@
     <dimen name="article_text">16sp</dimen>
     <!-- On a wide screen the buttons are in the middle, under the text -->
     <dimen name="article_buttons_end">16dp</dimen>
+    <!-- The card at the end of a story is two rows high -->
+    <dimen name="article_text_bottom">160dp</dimen>
     <!-- On its side a tablet has no place for a big picture and a text under it -->
     <dimen name="article_picture_max">640dp</dimen>
 </resources>

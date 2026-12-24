@@ -53,8 +53,7 @@
     <color name="streak">#EFBD46</color>
     <color name="frozen">#4A9BD9</color>
     <color name="frozen_background">#E3F2FD</color>
-    <color name="award">#FFE3A8</color>
-    <color name="award_card">#FFF6E0</color>
+    <color name="frozen_used">#C5E1F7</color>
     <color name="widget_offer_text">#B23C17</color>
     <color name="streak_progress">#FF7043</color>
     <color name="streak_track">#FFE3D6</color>

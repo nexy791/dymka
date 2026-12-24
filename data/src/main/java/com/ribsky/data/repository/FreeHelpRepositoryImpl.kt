@@ -1,6 +1,5 @@
 package com.ribsky.data.repository
 
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ribsky.core.storage.Storage
 import com.ribsky.domain.repository.FreeHelpRepository
@@ -19,14 +18,7 @@ class FreeHelpRepositoryImpl(
             phoneStorage[PREF_HINT] = value
         }
 
-    override var isSolutionUsed: Boolean
-        get() = phoneStorage[PREF_SOLUTION] ?: false
-        set(value) {
-            phoneStorage[PREF_SOLUTION] = value
-        }
-
     private companion object {
         val PREF_HINT = stringPreferencesKey("free_hint")
-        val PREF_SOLUTION = booleanPreferencesKey("free_solution")
     }
 }

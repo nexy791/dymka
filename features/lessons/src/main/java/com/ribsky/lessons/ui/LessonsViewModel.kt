@@ -56,10 +56,6 @@ class LessonsViewModel(
 
     val lessons get() = _lessonsStatus.value?.data
 
-    /** The Преміум lesson that the user has already opened for free. */
-    var freeLesson: BaseLessonModel? = null
-        private set
-
     val isFreeLessonAvailable get() = freeLessonInteractor.isAvailable()
 
     fun openFreeLesson(lesson: BaseLessonModel) {
@@ -70,9 +66,11 @@ class LessonsViewModel(
     fun getOfflineTopic(id: String): Flow<OfflineTopic> = offlineTopicInteractor.getTopic(id) { isSub }
 
     fun setOffline(id: String, isOn: Boolean) =
-        if (isOn) offlineTopicInteractor.turnOn(id, isSub) else offlineTopicInteractor.turnOff(id)
+        if (isOn) offlineTopicInteractor.turnOn(id) else offlineTopicInteractor.turnOff(id)
 
-    fun updateOfflineTopic(id: String) = offlineTopicInteractor.update(id, isSub)
+    fun updateOfflineTopic(id: String) {
+        if (isSub) offlineTopicInteractor.update(id)
+    }
 
     fun isFileExists(content: String) = isContentExistsUseCase.invoke(content)
 
@@ -84,7 +82,6 @@ class LessonsViewModel(
         viewModelScope.launch {
             _lessonsStatus.value = Resource.loading()
             val lessons = lessonInteractor.getLessons(id)
-            freeLesson = freeLessonInteractor.getLesson()
             _lessonsStatus.value = Resource.success(lessons.sortedBy { it.sort })
             getParagraph(id)
         }

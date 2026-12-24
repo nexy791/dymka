@@ -15,6 +15,8 @@ async function deleteUserData(uid) {
 
   const changes = {
     [`users/${uid}`]: null,
+    [`top/${uid}`]: null,
+    [`botUsage/${uid}`]: null,
     // The customer in RevenueCat (the uid, the name and the e-mail) is deleted there by hand,
     // the owner of the project removes the line afterwards
     [`deletedAccounts/${uid}`]: ServerValue.TIMESTAMP,

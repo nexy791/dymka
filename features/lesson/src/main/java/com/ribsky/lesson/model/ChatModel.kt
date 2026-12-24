@@ -69,11 +69,10 @@ sealed class ChatModel : BaseItem {
     class Answer(
         override val text: String,
         override val id: Int = Random.nextInt(),
-        /** The way out of the task. Only the last answer to it has them. */
+        /** The way out of the task. Only the last answer to it has the hint. */
         val hasHint: Boolean = false,
-        val hasSolution: Boolean = false,
     ) : ChatModel() {
-        override val state get() = hasHint to hasSolution
+        override val state get() = hasHint
         override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
     }
 

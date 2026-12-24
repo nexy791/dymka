@@ -182,25 +182,23 @@
                     android:layout_marginTop="16dp"
                     android:layout_weight="1"
                     app:fontFamily="@font/e_ukraine_regular"
-                    android:text="📆 Завершуй 1 урок щодня або дай 10 правильних відповідей у тестах, щоб зберегти серію днів"
+                    android:text="Щоб зберегти серію, проходь щодня урок або дай 10 правильних відповідей у тестах"
                     android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/tv_freezes"
+                <include
+                    android:id="@+id/freeze_card"
+                    layout="@layout/view_freeze_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-                    app:fontFamily="@font/e_ukraine_regular"
-                    tools:text="❄️ Пропущений день не спалить серію: залишилось заморозок 1 з 1 на тиждень, з Преміумом — 2" />
+                    android:layout_marginTop="16dp" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:id="@+id/container_widget"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/rounded_card"
                     android:backgroundTint="@color/widget_offer"
                     android:gravity="center_vertical"

@@ -97,21 +97,11 @@ class TestsViewModel(
         }
     }
 
-    private fun getItems(tests: List<TestModel>): List<TestsItem> {
-        val shelves = tests.groupBy(TestShelf::of).toSortedMap()
-        // The free try is named once, above the first shelf where it can be used
-        val trialShelf = if (testProgressInteractor.isTrialAvailable()) {
-            shelves.keys.find { shelves.getValue(it).any(::hasTrial) }
-        } else {
-            null
+    private fun getItems(tests: List<TestModel>): List<TestsItem> =
+        tests.groupBy(TestShelf::of).toSortedMap().flatMap { (shelf, shelfTests) ->
+            listOf(TestsItem.Shelf(shelf, shelfTests.size)) +
+                shelfTests.map { TestsItem.Test(it, testProgressInteractor.getAnswers(it.id).share) }
         }
-        return shelves.flatMap { (shelf, shelfTests) ->
-            listOfNotNull(
-                TestsItem.Trial.takeIf { shelf == trialShelf },
-                TestsItem.Shelf(shelf, shelfTests.size)
-            ) + shelfTests.map { TestsItem.Test(it, testProgressInteractor.getAnswers(it.id).share) }
-        }
-    }
 
     /** One closed test of the person's choice has free questions, the collection of all the tests has not. */
     fun hasTrial(test: TestModel): Boolean =

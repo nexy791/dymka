@@ -53,6 +53,9 @@ class ArticlesViewModel(
 
     fun isFileExists(content: String) = isContentExistsUseCase.invoke(content)
 
+    /** The saved stories are a part of Premium. */
+    fun isOpen(category: CategoryModel): Boolean = category.type != CategoryModel.Type.SAVED || isSub
+
     fun getArticlesByCategory(category: CategoryModel) {
         this.category = category
         _categories.value = Resource.success(

@@ -6,6 +6,9 @@ import androidx.core.view.isGone
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
+import com.ribsky.account.award.AwardAdapter
+import com.ribsky.account.award.AwardSheet
+import com.ribsky.account.award.AwardsSheet
 import com.ribsky.account.databinding.DialogProfileBinding
 import com.ribsky.account.model.UserModel
 import com.ribsky.common.base.BaseSheetFullScreen
@@ -17,6 +20,7 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndDismiss
+import com.ribsky.domain.model.award.AwardModel
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.SettingsNavigation
 import com.ribsky.navigation.features.ShopNavigation
@@ -34,6 +38,8 @@ abstract class BaseProfileDialog :
     private val betaNavigation: BetaNavigation by inject()
 
     private var state: LoadingStateDelegate? = null
+
+    private val awardAdapter = AwardAdapter { AwardSheet.newInstance(it).show(childFragmentManager, null) }
 
     // The numbers grow only when the profile opens, not after every update
     private var isShown = false
@@ -62,6 +68,8 @@ abstract class BaseProfileDialog :
         btnShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
         btnSettings.onTap { settingsNavigation.navigate(requireContext()) }
         binding.fabSettings.onTap { settingsNavigation.navigate(requireContext()) }
+        rvAwards.adapter = awardAdapter
+        btnAwards.onTap { AwardsSheet().show(childFragmentManager, null) }
         cardRate.onTap { betaNavigation.navigate(requireContext()) }
 
         (imageView3.drawable as AnimatedVectorDrawable).apply {
@@ -83,6 +91,7 @@ abstract class BaseProfileDialog :
         updateStars(data.stars)
         updateBlitz(data.blitzRecord)
         updateStress(data.stress)
+        updateAwards(data.awards)
         updateDaysInfo(data.streak.day, data.streak.isStreak)
         if (!isShown) ivAccount.popIn(MOTION_DELAY)
         isShown = true
@@ -141,6 +150,15 @@ abstract class BaseProfileDialog :
         tvStress.showNumber(stress.count) { "$it/${stress.words}" }
         progressStress.max = stress.words
         progressStress.setProgressCompat(stress.count, isShown)
+    }
+
+    private fun updateAwards(awards: List<AwardModel>) = with(binding.container) {
+        containerAwards.isGone = awards.isEmpty()
+        tvAwards.text = "${awards.count { it.isEarned }} з ${awards.size}"
+        // The earned ones first, then the closest closed ones. Nobody knows how close another user is
+        awardAdapter.submitList(
+            awards.filter { it.isEarned || it.count != null }.sortedByDescending { if (it.isEarned) 1f else it.share }
+        )
     }
 
     override fun clear() {

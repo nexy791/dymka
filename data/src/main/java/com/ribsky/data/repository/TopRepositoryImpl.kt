@@ -1,18 +1,28 @@
 package com.ribsky.data.repository
 
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.mapper.top.TopMapper
 import com.ribsky.data.model.TopApiModel
-import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.service.offline.top.TopDao
 import com.ribsky.data.service.online.top.TopService
 import com.ribsky.data.service.user.UserService
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.domain.model.top.TopPlace
+import com.ribsky.domain.repository.AuthRepository
 import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.TopRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class TopRepositoryImpl(
     private val topService: TopService,
@@ -20,45 +30,83 @@ class TopRepositoryImpl(
     private val topMapper: TopMapper,
     private val userService: UserService,
     private val moderationRepository: ModerationRepository,
+    private val authRepository: AuthRepository,
+    private val storage: Storage,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : TopRepository {
 
-    // Users who were below the user before the last load and are above now
-    private var overtakersByTests: Set<String> = emptySet()
-    private var overtakersByStars: Set<String> = emptySet()
+    private var neighbours: Job? = null
 
-    override suspend fun loadUsers(): Result<List<BaseTopModel>> {
-        val result = topService.loadUsers()
-        result.onSuccess {
-            val belowByTests = getUsersBelow(TopApiModel.Type.NEAR_TEST)
-            val belowByStars = getUsersBelow(TopApiModel.Type.NEAR_STARS)
-            topDao.insert(it)
-            overtakersByTests = belowByTests - getUsersBelow(TopApiModel.Type.NEAR_TEST)
-            overtakersByStars = belowByStars - getUsersBelow(TopApiModel.Type.NEAR_STARS)
+    private val saving = Mutex()
+
+    override suspend fun loadUsers(): Result<Unit> {
+        loadNeighbours()
+        return loadTop()
+    }
+
+    private suspend fun loadTop(): Result<Unit> {
+        val uid = authRepository.token
+        return topService.loadTop().mapCatching { users ->
+            val rows = TOP_TYPES.flatMap { type ->
+                users.map { it.toRow(type) }.filter { it.isInTop }.sortedByDescending { it.value }.take(MAX_USERS)
+            }
+            saveFor(uid) { topDao.insertOnly(TOP_TYPES, rows) }
         }
-        return result.mapCatching { list -> list.map { topMapper.map(it) } }
     }
 
-    override suspend fun getUsersByScore(): List<BaseTopModel> = getModels(TopApiModel.Type.TEST)
-
-    override suspend fun getUsersByStreak(): List<BaseTopModel> = getModels(TopApiModel.Type.STREAK)
-
-    override suspend fun getUsersByPremium(): List<BaseTopModel> = getModels(TopApiModel.Type.PREMIUM).shuffled()
-
-    override suspend fun getUsersByStars(): List<BaseTopModel> = getModels(TopApiModel.Type.STAR)
-
-    override suspend fun getUsersByBlitz(): List<BaseTopModel> {
-        updateOwnRecord()
-        return getModels(TopApiModel.Type.BLITZ).take(MAX_USERS)
+    /** The answer may come after a sign-out, nothing of the last user is saved then. */
+    private suspend fun saveFor(uid: String?, save: suspend () -> Unit) = saving.withLock {
+        if (uid == authRepository.token) save()
     }
 
-    override suspend fun loadBlitz(): Result<Unit> =
-        topService.loadBlitz().mapCatching { topDao.insertOnly(TopApiModel.Type.BLITZ, it) }
+    override suspend fun clear() {
+        neighbours?.cancel()
+        saving.withLock { topDao.delete() }
+    }
+
+    /** The function on the server may need a few seconds to wake up, so nobody waits for it. */
+    private fun loadNeighbours() {
+        if (neighbours?.isActive == true) return
+        neighbours = scope.launch {
+            val stars = getOwnRow(TopApiModel.Type.NEAR_STARS) ?: return@launch
+            val tests = getOwnRow(TopApiModel.Type.NEAR_TEST) ?: return@launch
+            topService.loadNeighbours(stars.starsCount, tests.score).onSuccess { users ->
+                saveFor(stars.uid) {
+                    val below = NEAR_TYPES.associateWith { getUsersBelow(it) }
+                    topDao.insertOnly(NEAR_TYPES, users + stars + tests)
+                    NEAR_TYPES.forEach { saveOvertakers(it, wereBelow = below.getValue(it)) }
+                }
+            }
+        }
+    }
+
+    /** They wait here until the sheet is shown: the answer may come too late for this start of the app. */
+    private suspend fun saveOvertakers(type: TopApiModel.Type, wereBelow: Set<String>) {
+        val key = getOvertakersKey(type)
+        val above = getUsersByType(type).takeWhile { !it.isOwn }.map { it.uid }
+        storage[key] = above.filter { it in wereBelow || it in storage[key].orEmpty() }.toSet()
+    }
+
+    private fun getOvertakersKey(type: TopApiModel.Type): Preferences.Key<Set<String>> =
+        if (type == TopApiModel.Type.NEAR_TEST) KEY_OVERTAKERS_BY_TESTS else KEY_OVERTAKERS_BY_STARS
+
+    override suspend fun getUsersByScore(): List<BaseTopModel> = getRanking(TopApiModel.Type.TEST)
+
+    override suspend fun getUsersByStreak(): List<BaseTopModel> = getRanking(TopApiModel.Type.STREAK)
+
+    override suspend fun getUsersByPremium(): List<BaseTopModel> =
+        getUsersByType(TopApiModel.Type.PREMIUM).map { topMapper.map(it) }.shuffled()
+
+    override suspend fun getUsersByStars(): List<BaseTopModel> = getRanking(TopApiModel.Type.STAR)
+
+    override suspend fun getUsersByBlitz(): List<BaseTopModel> = getRanking(TopApiModel.Type.BLITZ)
+
+    override suspend fun loadBlitz(): Result<Unit> = loadTop()
 
     override suspend fun getBlitzPlace(): BlitzPlace? {
-        updateOwnRecord()
-        val user = getCurrentUser() ?: return null
-        val users = getUsersByType(TopApiModel.Type.BLITZ)
-        val position = users.indexOfFirst { it.checkIsUser(user) }
+        updateOwnRow(TopApiModel.Type.BLITZ)
+        val users = getUsersByType(TopApiModel.Type.BLITZ).filter { it.isInTop }
+        val position = users.indexOfFirst { it.isOwn }
         if (position == -1) return null
         val own = users[position]
         // Below the shown ranking nobody knows who else is there, so the way leads to its last place
@@ -72,17 +120,15 @@ class TopRepositoryImpl(
         )
     }
 
-    private suspend fun getModels(type: TopApiModel.Type): List<BaseTopModel> =
-        getUsersByType(type).map { topMapper.map(it) }
+    private suspend fun getRanking(type: TopApiModel.Type): List<BaseTopModel> {
+        updateOwnRow(type)
+        return getUsersByType(type).filter { it.isInTop }.take(MAX_USERS).map { topMapper.map(it) }
+    }
 
-    /** The ranking is loaded once in a few hours, but the own new record is there at once. */
-    private suspend fun updateOwnRecord() {
-        val user = getCurrentUser()?.takeIf { it.blitzRecord > 0 } ?: return
-        val own = getUsersByType(TopApiModel.Type.BLITZ).firstOrNull { it.checkIsUser(user) }
-        if (own?.blitzRecord == user.blitzRecord) return
-        val model = own?.copy(blitzRecord = user.blitzRecord)
-            ?: TopApiModel.fromUserApi(user, TopApiModel.Type.BLITZ)
-        topDao._insert(listOf(model))
+    /** The ranking is loaded once in a few hours, but the own result is there at once. */
+    private suspend fun updateOwnRow(type: TopApiModel.Type) {
+        // Alone in an empty ranking everybody would be the first
+        if (isNotEmpty()) getOwnRow(type)?.let { topDao._insert(listOf(it)) }
     }
 
     override suspend fun getUsersForUpByTests(): List<BaseTopModel> = getUsersForUp(TopApiModel.Type.NEAR_TEST)
@@ -91,15 +137,21 @@ class TopRepositoryImpl(
 
     /** The user, the one who is overtaken now and the next one above them. */
     private suspend fun getUsersForUp(type: TopApiModel.Type): List<BaseTopModel> {
-        val user = getCurrentUser()?.let { TopApiModel.fromUserApi(it, type) } ?: return emptyList()
+        val user = getOwnRow(type) ?: return emptyList()
         val listOfUsers = getUsersByType(type)
-        val userPosition = listOfUsers.indexOfFirst { it.isSameUser(user) }
-        if (userPosition == -1) return emptyList()
-        topDao._insert(listOfUsers.map { if (it.isSameUser(user)) it.withValueOf(user) else it })
+        val userPosition = listOfUsers.indexOfFirst { it.isOwn }
+        if (userPosition == -1) {
+            // The server did not answer the last time
+            loadNeighbours()
+            return emptyList()
+        }
+        topDao._insert(listOf(user))
+        val listOfUsersNew = getUsersByType(type)
+        val userPositionNew = listOfUsersNew.indexOfFirst { it.isOwn }
+        // Only the closest people are known, the next results may overtake all of them
+        if (userPositionNew < FEW_USERS) loadNeighbours()
         val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
         if (user.value <= nextUser.value) return emptyList()
-        val listOfUsersNew = getUsersByType(type)
-        val userPositionNew = listOfUsersNew.indexOfFirst { it.isSameUser(user) }
         return createModels(user, nextUser, listOfUsersNew.getOrNull(userPositionNew - 1))
     }
 
@@ -109,9 +161,9 @@ class TopRepositoryImpl(
 
     /** The user, the next one above and the one below. */
     private suspend fun getUsersForMoreUp(type: TopApiModel.Type): List<BaseTopModel> {
-        val user = getCurrentUser()?.let { TopApiModel.fromUserApi(it, type) } ?: return emptyList()
+        val user = getOwnRow(type) ?: return emptyList()
         val listOfUsers = getUsersByType(type)
-        val userPosition = listOfUsers.indexOfFirst { it.isSameUser(user) }
+        val userPosition = listOfUsers.indexOfFirst { it.isOwn }
         if (userPosition == -1) return emptyList()
         val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
         if (user.value >= nextUser.value) return emptyList()
@@ -123,34 +175,38 @@ class TopRepositoryImpl(
     }
 
     override suspend fun getUsersForDownByTests(): List<BaseTopModel> =
-        getUsersForDown(TopApiModel.Type.NEAR_TEST, overtakersByTests)
+        getUsersForDown(TopApiModel.Type.NEAR_TEST)
 
     override suspend fun getUsersForDownByStars(): List<BaseTopModel> =
-        getUsersForDown(TopApiModel.Type.NEAR_STARS, overtakersByStars)
+        getUsersForDown(TopApiModel.Type.NEAR_STARS)
 
     /** The user, the one who has overtaken them and the next one above. */
-    private suspend fun getUsersForDown(type: TopApiModel.Type, overtakers: Set<String>): List<BaseTopModel> {
+    private suspend fun getUsersForDown(type: TopApiModel.Type): List<BaseTopModel> {
+        // It is asked for at the start, the neighbours may still be on the way
+        withTimeoutOrNull(NEIGHBOURS_TIMEOUT) { neighbours?.join() }
+        val overtakers = storage[getOvertakersKey(type)].orEmpty()
         if (overtakers.isEmpty()) return emptyList()
-        val user = getCurrentUser()?.let { TopApiModel.fromUserApi(it, type) } ?: return emptyList()
+        val user = getOwnRow(type) ?: return emptyList()
         val listOfUsers = getUsersByType(type)
-        val userPosition = listOfUsers.indexOfFirst { it.isSameUser(user) }
+        val userPosition = listOfUsers.indexOfFirst { it.isOwn }
         if (userPosition == -1) return emptyList()
         val nextUserPosition = listOfUsers.take(userPosition).indexOfLast { it.uid in overtakers }
         if (nextUserPosition == -1) return emptyList()
         val nextUser = listOfUsers[nextUserPosition]
         if (user.value >= nextUser.value) return emptyList()
-        overtakersByTests = emptySet()
-        overtakersByStars = emptySet()
+        storage.edit {
+            it.remove(KEY_OVERTAKERS_BY_TESTS)
+            it.remove(KEY_OVERTAKERS_BY_STARS)
+        }
         return createModels(user, nextUser, listOfUsers.getOrNull(nextUserPosition - 1))
     }
 
     override suspend fun getPlaceByStars(newStars: Int): TopPlace? {
-        val user = getCurrentUser() ?: return null
-        val users = getUsersByType(TopApiModel.Type.STAR)
-        val others = users.filterNot { it.checkIsUser(user) }
+        val user = getOwnRow(TopApiModel.Type.STAR) ?: return null
+        val others = getUsersByType(TopApiModel.Type.STAR).filterNot { it.isOwn }
         if (others.isEmpty()) return null
-        // A full list without the user says nothing about the places below it
-        val isWhole = others.size < users.size || topDao.get().count { it.type == TopApiModel.Type.STAR } < MAX_USERS
+        // A full list of other people says nothing about the places below it
+        val isWhole = topDao.get().count { it.type == TopApiModel.Type.STAR && !it.isOwn } < MAX_USERS
         fun getPlace(stars: Int): Int? {
             val above = others.count { it.starsCount > stars }
             return (above + 1).takeIf { isWhole || above < others.size }
@@ -161,14 +217,17 @@ class TopRepositoryImpl(
     private fun createModels(user: TopApiModel, nextUser: TopApiModel, otherUser: TopApiModel?): List<BaseTopModel> =
         listOfNotNull(user, nextUser, otherUser).map { topMapper.map(it) }
 
+    override suspend fun getUser(id: Int): BaseTopModel? = topDao.get(id)?.let { topMapper.map(it) }
 
-    override suspend fun getUser(id: Int): BaseTopModel = topMapper.map(topDao.get(id))
+    override suspend fun isNotEmpty(): Boolean = topDao.get().any { it.type in TOP_TYPES && !it.isOwn }
 
-    override suspend fun isNotEmpty(): Boolean = topDao.getFirst() != null
+    /** The user as the phone knows them: the server gets the progress only at the next start. */
+    private suspend fun getOwnRow(type: TopApiModel.Type): TopApiModel? = withContext(Dispatchers.IO) {
+        val uid = authRepository.token ?: return@withContext null
+        userService.getUserFromCache()?.let { TopApiModel.fromUserApi(it, type, uid) }
+    }
 
-
-    private suspend fun getCurrentUser(): UserApiModel? =
-        withContext(Dispatchers.IO) { userService.getUserFromCache() }
+    private val TopApiModel.isOwn: Boolean get() = uid == authRepository.token
 
     private suspend fun getVisibleUsers(): List<TopApiModel> {
         val blockedUsers = moderationRepository.blockedUsers.value.map { it.uid }.toSet()
@@ -188,23 +247,32 @@ class TopRepositoryImpl(
             TopApiModel.Type.PREMIUM, null -> 0
         }
 
-    private fun TopApiModel.withValueOf(user: TopApiModel): TopApiModel =
-        if (type == TopApiModel.Type.NEAR_TEST) copy(score = user.score) else copy(starsCount = user.starsCount)
-
-    private fun TopApiModel.isSameUser(user: TopApiModel): Boolean = name == user.name && image == user.image
+    private val TopApiModel.isInTop: Boolean
+        get() = if (type == TopApiModel.Type.PREMIUM) hasPrem else value > 0
 
     private suspend fun getUsersBelow(type: TopApiModel.Type): Set<String> {
-        val user = getCurrentUser() ?: return emptySet()
         val listOfUsers = getUsersByType(type)
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
+        val userPosition = listOfUsers.indexOfFirst { it.isOwn }
         if (userPosition == -1) return emptySet()
-        return listOfUsers.drop(userPosition + 1).map { it.uid }.filter { it.isNotEmpty() }.toSet()
+        return listOfUsers.drop(userPosition + 1).map { it.uid }.toSet()
     }
 
-    private fun TopApiModel.checkIsUser(user: UserApiModel): Boolean =
-        this.name == user.name && this.image == user.image
-
     private companion object {
-        const val MAX_USERS = 50
+        // functions/ranking.js finds as many
+        const val MAX_USERS = 100
+        const val FEW_USERS = 3
+        const val NEIGHBOURS_TIMEOUT = 2_000L
+
+        val TOP_TYPES = listOf(
+            TopApiModel.Type.TEST,
+            TopApiModel.Type.STREAK,
+            TopApiModel.Type.PREMIUM,
+            TopApiModel.Type.STAR,
+            TopApiModel.Type.BLITZ,
+        )
+        val NEAR_TYPES = listOf(TopApiModel.Type.NEAR_STARS, TopApiModel.Type.NEAR_TEST)
+
+        val KEY_OVERTAKERS_BY_TESTS = stringSetPreferencesKey("overtakers_by_tests")
+        val KEY_OVERTAKERS_BY_STARS = stringSetPreferencesKey("overtakers_by_stars")
     }
 }

@@ -22,7 +22,7 @@
         android:layout_height="0dp"
         android:layout_marginHorizontal="36dp"
         android:layout_marginTop="96dp"
-        android:layout_marginBottom="134dp"
+        android:layout_marginBottom="@dimen/article_text_bottom"
         android:scrollbars="vertical"
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
         android:textColor="@color/white"

@@ -5,7 +5,7 @@ sealed class Settings {
     abstract val id: Int
 
     enum class Type {
-        SHARE, SUPPORT, CONTACT, THEME, TEXT_SIZE, SOUND, VIBRATION, REMINDER, NEWS, RATE, LIBRARY,
+        SHARE, SUPPORT, CONTACT, THEME, TEXT_SIZE, SOUND, VIBRATION, NOTIFICATIONS, RATE, LIBRARY,
         RULES, PRIVACY, BLOCKED, EXIT, DELETE
     }
 
@@ -20,7 +20,6 @@ sealed class Settings {
         val type: Type,
         val isChecked: Boolean? = null,
         val value: String? = null,
-        val description: String? = null,
     ) : Settings()
 
     data class LabelModel(

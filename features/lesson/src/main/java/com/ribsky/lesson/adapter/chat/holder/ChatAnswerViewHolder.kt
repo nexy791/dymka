@@ -20,9 +20,5 @@ class ChatAnswerViewHolder(private val binding: ItemChatAnswerBinding) :
             callback.onHintClick()
         }
         btnNext.isGone = !item.hasHint
-        btnSolution.onTap {
-            callback.onSolutionClick()
-        }
-        btnSolution.isGone = !item.hasSolution
     }
 }

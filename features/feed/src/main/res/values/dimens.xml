@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="topic_padding">16dp</dimen>
+    <!-- The stars are above the name, in the corner -->
+    <dimen name="topic_padding_vertical">40dp</dimen>
 </resources>

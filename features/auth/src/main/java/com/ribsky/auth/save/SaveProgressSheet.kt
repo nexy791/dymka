@@ -3,6 +3,7 @@ package com.ribsky.auth.save
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import com.ribsky.analytics.Analytics
 import com.ribsky.auth.databinding.DialogSaveProgressBinding
 import com.ribsky.auth.utils.auth.helpers.AuthHelperCreditsImpl
 import com.ribsky.auth.utils.auth.helpers.base.AuthHelper
@@ -34,6 +35,7 @@ class SaveProgressSheet :
     override fun initObserves() {
         viewModel.status.observe(viewLifecycleOwner) {
             if (it.status == Resource.Status.SUCCESS) {
+                Analytics.logEvent(Analytics.Event.GUEST_SAVE_DONE)
                 Toast.makeText(requireContext(), "Прогрес збережено", Toast.LENGTH_LONG).show()
                 loaderNavigation.navigate(requireActivity())
             } else {

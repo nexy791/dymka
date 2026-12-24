@@ -36,8 +36,7 @@
     <color name="streak_background">#5A4418</color>
     <color name="widget_offer">#3D3420</color>
     <color name="frozen_background">#24384C</color>
-    <color name="award">#6B5520</color>
-    <color name="award_card">#3D3420</color>
+    <color name="frozen_used">#36536E</color>
     <color name="widget_offer_text">#FFB59B</color>
     <color name="streak_track">#4A2F26</color>
 </resources>

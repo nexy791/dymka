@@ -10,6 +10,7 @@ import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.utils.ext.accountEmail
 import com.ribsky.data.utils.moshi.Adapters
 import com.ribsky.domain.exceptions.Exceptions
+import com.ribsky.domain.model.award.Award
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.repository.*
 import java.util.*
@@ -30,6 +31,7 @@ class UserServiceImpl(
     private val bioRepository: BioRepository,
     private val blitzRepository: BlitzRepository,
     private val stressRepository: StressRepository,
+    private val awardRepository: AwardRepository,
 ) : UserService {
 
     override suspend fun getUserOnline(token: String?): Result<UserApiModel?> = runCatching {
@@ -91,6 +93,7 @@ class UserServiceImpl(
         blitzRecord = blitzRepository.getRecord()
         stressWords = getStressWords()
         stressCount = stressWords.size
+        awards = awardRepository.getEarned().map { it.name }
     }
 
     override suspend fun setUserToCache(user: BaseUserModel) {
@@ -113,9 +116,10 @@ class UserServiceImpl(
         activeRepository.setActiveLessons(user.lessons.transformToListString())
         activeRepository.setStars(user.stars)
 
-        // Older versions did not write these two, so the ones of the phone are kept
+        // Older versions did not write these three, so the ones of the phone are kept
         blitzRepository.setRecord(maxOf(user.blitzRecord, blitzRepository.getRecord()))
         stressRepository.setLearnedWords(stressRepository.getLearnedWords() + user.stressWords)
+        awardRepository.setEarned(awardRepository.getEarned() + Award.entries.filter { it.name in user.awards })
 
         saveRepository.setWordsList(user.saved.transformToListString())
     }

@@ -25,9 +25,13 @@ import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.progress.ProgressFactory
+import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.article.BaseArticleModel
 import com.ribsky.navigation.features.ArticleNavigation
 import com.ribsky.navigation.features.BetaNavigation
+import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -39,6 +43,7 @@ class ArticlesFragment :
 
     private val betaNavigation: BetaNavigation by inject()
     private val articleNavigation: ArticleNavigation by inject()
+    private val shopNavigation: ShopNavigation by inject()
 
     private var adapter: ArticlesAdapter? = null
     private var adapterCategories: CategoriesAdapter? = null
@@ -78,7 +83,8 @@ class ArticlesFragment :
             processArticleClick(article)
         }
         adapterCategories = CategoriesAdapter { category ->
-            viewModel.getArticlesByCategory(category)
+            if (viewModel.isOpen(category)) viewModel.getArticlesByCategory(category)
+            else showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.SAVED) })
         }
     }
 

@@ -30,7 +30,6 @@ class ChatAdapter(
         /** False when the answer was not taken. */
         fun onChipsClick(chips: List<String>): Boolean
         fun onHintClick()
-        fun onSolutionClick()
         fun onGetCatHelpClick(text: String)
         fun onRestartClick()
     }

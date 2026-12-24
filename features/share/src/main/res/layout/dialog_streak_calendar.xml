@@ -65,76 +65,31 @@
             android:layout_marginTop="16dp"
             android:importantForAccessibility="no" />
 
-        <LinearLayout
+        <include
+            android:id="@+id/freeze_card"
+            layout="@layout/view_freeze_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
+
+        <include
+            android:id="@+id/premium"
+            layout="@layout/view_premium_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_next"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/rounded_card"
-            android:backgroundTint="@color/frozen_background"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_round_ac_unit_24"
-                app:tint="@color/frozen" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Заморозка серії"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    app:fontFamily="@font/e_ukraine_medium" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/tv_freezes"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    app:fontFamily="@font/e_ukraine_regular"
-                    tools:text="Коли день пропущено, вона вмикається сама, і серія не згорає." />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="end"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_premium"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:text="Преміум"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-                app:fontFamily="@font/e_ukraine_regular" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_next"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Добре"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-                app:fontFamily="@font/e_ukraine_regular" />
-
-        </LinearLayout>
+            android:backgroundTint="#8FC9F8"
+            android:text="Добре"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/md_theme_light_onPrimary"
+            app:fontFamily="@font/e_ukraine_regular" />
 
     </LinearLayout>
 

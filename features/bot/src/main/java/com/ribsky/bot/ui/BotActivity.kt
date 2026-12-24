@@ -383,6 +383,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                 copy(text)
             },
             ListDialog.Item("\uD83D\uDC08 Поскаржитись") {
+                Analytics.logEvent(Analytics.Event.BOT_REPORT)
                 viewModel.reportAnswer(text)
             },
             ListDialog.Item("\uD83D\uDDD1 Видалити") {

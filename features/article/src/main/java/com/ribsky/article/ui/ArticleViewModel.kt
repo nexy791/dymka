@@ -88,11 +88,12 @@ class ArticleViewModel(
         article?.let { articleMarksInteractor.setRead(it.id) }
     }
 
+    /** Without Premium a story can only leave the saved ones. */
+    val canToggleSaved: Boolean get() = isSub || isSaved
+
     fun toggleSaved(): Boolean = article?.let { articleMarksInteractor.toggleSaved(it.id) } ?: false
 
     fun isFileExists(content: String) = isContentExistsUseCase.invoke(content)
-
-    val isTrialAvailable: Boolean get() = testProgressInteractor.isTrialAvailable()
 
     fun hasTrial(test: BaseTestModel): Boolean = testProgressInteractor.getTrialLeft(test.id) > 0
 

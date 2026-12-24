@@ -49,6 +49,6 @@ fun ViewBlitzPlaceBinding.show(place: BlitzPlace, record: Int) {
 }
 
 // The ranking shows so many people
-private const val LAST_PLACE = 50
+private const val LAST_PLACE = 100
 
 private const val PERCENT_SIZE = 14f

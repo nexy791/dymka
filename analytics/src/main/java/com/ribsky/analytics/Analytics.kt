@@ -71,6 +71,10 @@ object Analytics {
             val BOT_QUESTION = Event("bot_question")
             val BOT_ANSWER_ERROR = Event("bot_answer_error")
 
+            // The moderation did not let the question or the answer through
+            val BOT_REFUSED = Event("bot_refused")
+            val BOT_REPORT = Event("bot_report")
+
             val PREMIUM_OPEN_DIALOG = Event("premium_open_dialog")
 
             val PREMIUM_OPEN_DIALOG_WELCOME = Event("premium_open_dialog_welcome")
@@ -84,7 +88,8 @@ object Analytics {
             val PREMIUM_FROM_BOT = Event("premium_from_bot")
             val PREMIUM_FROM_USER = Event("premium_from_user")
             val PREMIUM_FROM_HINT = Event("premium_from_hint")
-            val PREMIUM_FROM_SOLUTION = Event("premium_from_solution")
+            val PREMIUM_FROM_DOWNLOAD = Event("premium_from_download")
+            val PREMIUM_FROM_SAVED = Event("premium_from_saved")
             val PREMIUM_FROM_MENU = Event("premium_from_menu")
             val PREMIUM_FROM_SETTINGS = Event("premium_from_settings")
             val PREMIUM_FROM_PAYWALL = Event("premium_from_paywall")
@@ -105,7 +110,8 @@ object Analytics {
             val PREMIUM_BUY_FROM_BOT = Event("premium_buy_from_bot")
             val PREMIUM_BUY_FROM_USER = Event("premium_buy_from_user")
             val PREMIUM_BUY_FROM_HINT = Event("premium_buy_from_hint")
-            val PREMIUM_BUY_FROM_SOLUTION = Event("premium_buy_from_solution")
+            val PREMIUM_BUY_FROM_DOWNLOAD = Event("premium_buy_from_download")
+            val PREMIUM_BUY_FROM_SAVED = Event("premium_buy_from_saved")
             val PREMIUM_BUY_FROM_MENU = Event("premium_buy_from_menu")
             val PREMIUM_BUY_FROM_SETTINGS = Event("premium_buy_from_settings")
             val PREMIUM_BUY_FROM_PAYWALL = Event("premium_buy_from_paywall")
@@ -129,7 +135,10 @@ object Analytics {
             val LESSON_ANSWER_INCORRECT = Event("lesson_answer_incorrect")
 
             val LESSON_HINT_CLICK = Event("lesson_hint_click")
-            val LESSON_SOLUTION_CLICK = Event("lesson_solution_click")
+            val LESSON_HINT_SHOW = Event("lesson_hint_show")
+
+            // The only hint without Premium
+            val LESSON_HINT_FREE = Event("lesson_hint_free")
             val LESSON_SUMMARY_DETAILS = Event("lesson_summary_details")
             val LESSON_CONTINUE = Event("lesson_continue")
             val LESSON_RESTART = Event("lesson_restart")
@@ -147,6 +156,12 @@ object Analytics {
 
             val INTRO_FROM_PICK = Event("intro_from_pick")
 
+            val ACCOUNT_OPEN = Event("account_open")
+            val PROFILE_OPEN = Event("profile_open")
+            val USER_REPORT = Event("user_report")
+            val USER_BLOCK = Event("user_block")
+
+            val AWARDS_OPEN = Event("awards_open")
             val AWARD_OPEN = Event("award_open")
 
             val STREAK_OPEN = Event("streak_open")
@@ -191,6 +206,9 @@ object Analytics {
             val PASS_AUTH = Event("pass_auth")
             val PASS_AUTH_GUEST = Event("pass_auth_guest")
             val GUEST_SAVE_CLICK = Event("guest_save_click")
+            val GUEST_SAVE_DONE = Event("guest_save_done")
+            val ACCOUNT_DELETE_OPEN = Event("account_delete_open")
+            val ACCOUNT_DELETE_DONE = Event("account_delete_done")
 
             val ERROR = Event("dialog_error")
             val ERROR_RETRY = Event("dialog_error_retry")
@@ -198,10 +216,15 @@ object Analytics {
             val REMINDER_SHOW = Event("reminder_show")
             val REMINDER_OPEN = Event("reminder_open")
             val REMINDER_LATER = Event("reminder_later")
-            val REMINDER_CHANGE = Event("reminder_change")
+            val REMINDER_ON = Event("reminder_on")
+            val REMINDER_OFF = Event("reminder_off")
             val REMINDER_TIME = Event("reminder_time")
-            val NEWS_CHANGE = Event("news_change")
-            val NEWS_OPEN = Event("news_open")
+            val NOTIFICATIONS_OPEN = Event("notifications_open")
+
+            // The name of the topic is a part of the event, the console shows no parameters
+            fun newsSwitched(topic: String, isOn: Boolean) = Event("news_${topic}_${if (isOn) "on" else "off"}")
+
+            fun newsOpened(topic: String?) = Event(listOfNotNull("news_open", topic).joinToString("_"))
             val COLLABORATION_OPEN = Event("collaboration_open")
             val COLLABORATION_WRITE = Event("collaboration_write")
 

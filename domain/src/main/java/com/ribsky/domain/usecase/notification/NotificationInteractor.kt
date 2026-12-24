@@ -1,5 +1,6 @@
 package com.ribsky.domain.usecase.notification
 
+import com.ribsky.domain.model.news.NewsTopic
 import com.ribsky.domain.repository.NotificationRepository
 
 interface NotificationInteractor {
@@ -13,14 +14,14 @@ interface NotificationInteractor {
 
     fun setReminderTime(time: Int?)
 
-    fun isNewsOn(): Boolean
+    fun isNewsOn(topic: NewsTopic): Boolean
 
-    fun setNewsOn(isOn: Boolean)
+    fun setNewsOn(topic: NewsTopic, isOn: Boolean)
 
     /** Who is in the app today does not need the news of today. */
     fun onAppOpen()
 
-    /** Joins the topic of the news or leaves it. True when the phone has to come back tomorrow. */
+    /** Joins the topics of the news or leaves them. True when the phone has to come back tomorrow. */
     fun updateNews(): Boolean
 }
 
@@ -36,18 +37,20 @@ class NotificationInteractorImpl(
 
     override fun setReminderTime(time: Int?) = notificationRepository.setReminderTime(time)
 
-    override fun isNewsOn(): Boolean = notificationRepository.isNewsOn()
+    override fun isNewsOn(topic: NewsTopic): Boolean = notificationRepository.isNewsOn(topic)
 
-    override fun setNewsOn(isOn: Boolean) = notificationRepository.setNewsOn(isOn)
+    override fun setNewsOn(topic: NewsTopic, isOn: Boolean) = notificationRepository.setNewsOn(topic, isOn)
 
     override fun onAppOpen() {
         if (!notificationRepository.isOpenedToday()) notificationRepository.setOpenedToday()
     }
 
     override fun updateNews(): Boolean {
-        val isOn = notificationRepository.isNewsOn()
         val isOpenedToday = notificationRepository.isOpenedToday()
-        notificationRepository.setInNewsTopic(isOn && !isOpenedToday)
-        return isOn && isOpenedToday
+        val topicsOn = NewsTopic.entries.filter(notificationRepository::isNewsOn)
+        NewsTopic.entries.forEach {
+            notificationRepository.setInNewsTopic(it, isIn = it in topicsOn && !isOpenedToday)
+        }
+        return topicsOn.isNotEmpty() && isOpenedToday
     }
 }

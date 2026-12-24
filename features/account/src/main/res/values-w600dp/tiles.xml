@@ -7,4 +7,5 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
     </style>
+    <integer name="award_columns">6</integer>
 </resources>

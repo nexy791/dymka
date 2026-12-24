@@ -484,6 +484,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    custom:shopColor="#F8BBD0"
+                    custom:shopDescription="Зберігай улюблені добірки, щоб швидко до них повертатися"
+                    custom:shopIcon="📌"
+                    custom:shopTitle="Збережені добірки 📌" />
+
+                <com.ribsky.shop.view.ItemShopView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     custom:shopColor="#C7E5C8"
                     custom:shopDescription="Доступ до всіх готових режимів гри"
                     custom:shopIcon="🎮"
@@ -494,7 +503,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     custom:shopColor="#E0BCFF"
-                    custom:shopDescription="Можливість зберігати слова для роботи над помилками"
+                    custom:shopDescription="Скільки завгодно слів для роботи над помилками, а без Преміуму 5"
                     custom:shopIcon="❤"
                     custom:shopTitle="Обране ❤" />
 
@@ -512,9 +521,18 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     custom:shopColor="#DCEDC8"
-                    custom:shopDescription="Підказки в уроках, які допоможуть проходити їх швидше"
+                    custom:shopDescription="Правильна відповідь, якщо завдання в уроці не вдається, а без Преміуму 1 підказка"
                     custom:shopIcon="💡"
                     custom:shopTitle="Підказки 💡" />
+
+                <com.ribsky.shop.view.ItemShopView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    custom:shopColor="#B2DFDB"
+                    custom:shopDescription="Завантажуй теми та проходь уроки без інтернету"
+                    custom:shopIcon="📥"
+                    custom:shopTitle="Завантаження 📥" />
 
                 <com.ribsky.shop.view.ItemShopView
                     android:layout_width="match_parent"

@@ -49,11 +49,9 @@ class LessonsAdapter(private val onClick: (BaseLessonModel) -> Unit) :
         tvTitle.text = item.name
         tvDescription.text = item.description
         bindInfo(item)
-        ivPrem.isVisible = item.hasPrem && !item.isGift && item.stars == 0 && !item.isInProgress()
-        ratingBar.apply {
-            stars = item.stars
-            isVisible = !ivPrem.isVisible && !item.isInProgress()
-        }
+        ivPrem.isVisible = item.hasPrem && !item.isGift && !item.isInProgress()
+        ratingBar.stars = item.stars
+        ratingBar.isVisible = !item.isInProgress()
     }
 
     private fun ItemLessonBinding.bindInfo(item: BaseLessonModel) {
@@ -61,7 +59,7 @@ class LessonsAdapter(private val onClick: (BaseLessonModel) -> Unit) :
         val length = item.formatLength()
         tvInfo.text = when {
             item.isInProgress() -> "У розробці"
-            item.isGift -> listOf("🎁 Твій безкоштовний урок", length).filter { it.isNotEmpty() }.joinToString(" · ")
+            item.isGift -> listOf("🎁 Твій безкоштовний урок", length).filter { it.isNotEmpty() }.joinToString("\n")
             isDownloaded && length.isEmpty() -> "Завантажено"
             else -> length
         }

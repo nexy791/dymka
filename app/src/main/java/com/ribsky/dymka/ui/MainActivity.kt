@@ -23,12 +23,11 @@ import com.ribsky.common.utils.party.ProfileWelcomeBalloonFactory
 import com.ribsky.common.utils.reminder.StreakReminderManager
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
-import com.ribsky.dialogs.factory.streak.StreakFreezeFactory
+import com.ribsky.dialogs.factory.streak.StreakFreezeSheet
 import com.ribsky.domain.exceptions.Exceptions
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.user.BaseUserModel
-import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.dymka.R
 import com.ribsky.dymka.databinding.ActivityMainBinding
 import com.ribsky.navigation.features.AccountNavigation
@@ -42,7 +41,6 @@ import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.StreakCalendarNavigation
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
@@ -63,7 +61,6 @@ class MainActivity :
     private val introNavigation: IntroNavigation by inject()
     private val botNavigation: BotNavigation by inject()
     private val topDialogsNavigation: TopDialogsNavigation by inject()
-    private val streakCalendarNavigation: StreakCalendarNavigation by inject()
 
     private val accountNavigation: AccountNavigation by inject()
     private val payWallNavigation: PayWallNavigation by inject()
@@ -97,13 +94,15 @@ class MainActivity :
 
     private fun openTarget(params: MainNavigation.Params) {
         when (params.type) {
-            MainNavigation.Type.STORY ->
-                navController.navigate(R.id.nav_articles, bundleOf(ArticleNavigation.KEY_ARTICLE_ID to params.id))
+            MainNavigation.Type.STORY -> viewModel.getNewsStory {
+                navController.navigate(R.id.nav_articles, bundleOf(ArticleNavigation.KEY_ARTICLE_ID to it?.id))
+            }
 
-            MainNavigation.Type.TEST ->
-                navController.navigate(R.id.nav_tests, bundleOf(TestNavigation.KEY_TEST_ID to params.id))
+            MainNavigation.Type.TEST -> viewModel.getNewsTest {
+                navController.navigate(R.id.nav_tests, bundleOf(TestNavigation.KEY_TEST_ID to it?.id))
+            }
 
-            MainNavigation.Type.LESSON -> viewModel.getLesson(params.id) { it?.let(::openLesson) }
+            MainNavigation.Type.LESSON -> viewModel.getNewsLesson { it?.let(::openLesson) }
 
             MainNavigation.Type.NEXT_LESSON -> {
                 streakReminderManager.hide()
@@ -186,16 +185,12 @@ class MainActivity :
         val freeze = viewModel.takeFreeze() ?: return false
         Analytics.logEvent(Analytics.Event.STREAK_FREEZE_SHOW)
         showBottomSheetDialog(
-            StreakFreezeFactory(
-                streak = freeze.streak,
-                missedDays = freeze.missedDays,
-                freezesLeft = freeze.freezesLeft,
-                premiumFreezes = StreakRepository.PREMIUM_FREEZES.takeUnless { viewModel.isSub },
-                onPremium = {
-                    shopNavigation.open(this@MainActivity, ShopSource.FREEZE)
-                },
-                onCalendar = { streakCalendarNavigation.navigate(supportFragmentManager) }
-            ).createDialog()
+            StreakFreezeSheet(
+                freeze = freeze,
+                history = viewModel.streakHistory,
+                freezesLimit = viewModel.freezesLimit,
+                onPremium = { shopNavigation.open(this, ShopSource.FREEZE) }.takeUnless { viewModel.isSub }
+            )
         )
         return true
     }

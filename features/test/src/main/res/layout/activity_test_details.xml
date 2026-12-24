@@ -242,13 +242,19 @@
                         tools:listitem="@layout/item_test_pick" />
 
                     <!-- After a mistake -->
-                    <include
-                        android:id="@+id/explanation"
-                        layout="@layout/view_explanation"
-                        android:layout_width="0dp"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_explain"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="8dp"
+                        android:text="🐱 Чому так?"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                        android:textColor="@color/md_theme_light_primary"
                         android:visibility="gone"
-                        app:layout_constraintEnd_toEndOf="parent"
+                        app:fontFamily="@font/e_ukraine_medium"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/recycler_view" />
 
@@ -261,7 +267,7 @@
                         app:dividerInsetStart="8dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/explanation" />
+                        app:layout_constraintTop_toBottomOf="@+id/btn_explain" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/fab_like"

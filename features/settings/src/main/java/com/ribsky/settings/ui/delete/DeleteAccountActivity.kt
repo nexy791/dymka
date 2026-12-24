@@ -4,6 +4,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import com.ribsky.analytics.Analytics
 import com.ribsky.auth.utils.auth.helpers.AuthHelperCreditsImpl
 import com.ribsky.auth.utils.auth.helpers.base.AuthHelper
 import com.ribsky.common.base.BaseActivity
@@ -36,6 +37,7 @@ class DeleteAccountActivity :
     private var backBlocker: OnBackPressedCallback? = null
 
     override fun initView() {
+        Analytics.logEvent(Analytics.Event.ACCOUNT_DELETE_OPEN)
         authHelper = AuthHelperCreditsImpl(this, this).also { lifecycle.addObserver(it) }
         backBlocker = onBackPressedDispatcher.addCallback(this, enabled = false) {}
         binding.toolBar.onBackTap { onBackPressedDispatcher.onBackPressed() }
@@ -87,7 +89,10 @@ class DeleteAccountActivity :
             setLoading(it.status != Resource.Status.ERROR)
             when (it.status) {
                 Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> loaderNavigation.navigate(this@DeleteAccountActivity)
+                Resource.Status.SUCCESS -> {
+                    Analytics.logEvent(Analytics.Event.ACCOUNT_DELETE_DONE)
+                    loaderNavigation.navigate(this@DeleteAccountActivity)
+                }
                 Resource.Status.ERROR -> showError()
             }
         }

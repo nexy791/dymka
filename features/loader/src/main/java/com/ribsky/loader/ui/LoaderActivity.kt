@@ -70,7 +70,10 @@ class LoaderActivity :
 
     private fun logNotification() {
         if (intent.hasExtra(Analytics.Event.REMINDER_OPEN.param)) Analytics.logEvent(Analytics.Event.REMINDER_OPEN)
-        if (intent.hasExtra(KEY_MESSAGE)) Analytics.logEvent(Analytics.Event.NEWS_OPEN)
+        if (intent.hasExtra(KEY_MESSAGE)) {
+            val topic = MainNavigation.getParams(intent.extras)?.type?.topic
+            Analytics.logEvent(Analytics.Event.newsOpened(topic?.key))
+        }
     }
 
     private fun initBilling() {

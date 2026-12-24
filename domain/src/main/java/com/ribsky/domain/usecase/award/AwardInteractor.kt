@@ -1,10 +1,12 @@
 package com.ribsky.domain.usecase.award
 
 import com.ribsky.domain.model.award.Award
+import com.ribsky.domain.model.award.AwardGroup
 import com.ribsky.domain.model.award.AwardModel
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.domain.model.streak.StreakHistory
 import com.ribsky.domain.repository.ActiveRepository
+import com.ribsky.domain.repository.ArticleMarksRepository
 import com.ribsky.domain.repository.AwardRepository
 import com.ribsky.domain.repository.BlitzRepository
 import com.ribsky.domain.repository.StreakRepository
@@ -24,6 +26,7 @@ class AwardInteractorImpl(
     private val blitzRepository: BlitzRepository,
     private val stressInteractor: StressInteractor,
     private val lessonInteractor: LessonInteractor,
+    private val articleMarksRepository: ArticleMarksRepository,
 ) : AwardInteractor {
 
     override suspend fun getAwards(): List<AwardModel> {
@@ -46,14 +49,18 @@ class AwardInteractorImpl(
         val topics = lessonInteractor.getLessons().filterNot { it.isInProgress() }.groupBy { it.paragraphId }.values
         return Award.entries.associateWith {
             when (it) {
-                Award.FIRST_LESSON, Award.LESSONS_25 -> lessons
-                Award.STREAK_7, Award.STREAK_30, Award.STREAK_100 -> streak
-                Award.ANSWERS_100, Award.ANSWERS_1000 -> answers
-                Award.BLITZ_10 -> blitzRepository.getRecord()
-                Award.STRESS_50 -> stressInteractor.getLearnedCount()
                 Award.THREE_STARS -> stars.count { count -> count >= STARS_PER_LESSON }
+                Award.STARS_100 -> stars.sum()
                 Award.TOPIC_DONE -> topics.count { topic -> topic.all(BaseLessonModel::isDone) }
                 Award.TOPIC_STARS -> topics.count { topic -> topic.all { lesson -> lesson.stars >= STARS_PER_LESSON } }
+                Award.BLITZ_10, Award.BLITZ_20 -> blitzRepository.getRecord()
+                Award.STRESS_50, Award.STRESS_100 -> stressInteractor.getLearnedCount()
+                else -> when (it.group) {
+                    AwardGroup.STREAK -> streak
+                    AwardGroup.TESTS -> answers
+                    AwardGroup.STORIES -> articleMarksRepository.getRead().size
+                    else -> lessons
+                }
             }
         }
     }

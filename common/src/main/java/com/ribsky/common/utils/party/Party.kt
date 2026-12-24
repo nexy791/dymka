@@ -5,8 +5,9 @@ import nl.dionsegijn.konfetti.core.Angle
 import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.Spread
 import nl.dionsegijn.konfetti.core.emitter.Emitter
-import java.util.concurrent.TimeUnit
+import nl.dionsegijn.konfetti.core.models.Shape
 import nl.dionsegijn.konfetti.xml.KonfettiView
+import java.util.concurrent.TimeUnit
 
 object Party {
 
@@ -34,6 +35,11 @@ object Party {
             emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(60),
             position = Position.Relative(0.5, 0.25)
         )
+    }
+
+    // The same burst made of ice
+    val snow by lazy {
+        burst.copy(colors = listOf(0x4A9BD9, 0x90CAF9, 0xBBDEFB, 0xE3F2FD), shapes = listOf(Shape.Circle))
     }
 }
 

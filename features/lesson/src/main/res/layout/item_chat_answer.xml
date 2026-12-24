@@ -40,20 +40,6 @@
 
     </FrameLayout>
 
-    <!-- With a big font the second button goes to the next line -->
-    <androidx.constraintlayout.helper.widget.Flow
-        android:id="@+id/flow_actions"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:constraint_referenced_ids="btn_next,btn_solution"
-        app:flow_horizontalBias="0"
-        app:flow_horizontalGap="8dp"
-        app:flow_horizontalStyle="packed"
-        app:flow_wrapMode="chain"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/container"
-        app:layout_constraintTop_toBottomOf="@+id/container" />
-
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_next"
         style="@style/Widget.Material3.Button.TonalButton.Icon"
@@ -72,28 +58,8 @@
         android:textSize="11sp"
         android:visibility="gone"
         app:backgroundTint="?attr/colorSurface"
-        app:strokeColor="@color/md_theme_light_primary"
-        app:strokeWidth="1dp"
-        tools:visibility="visible" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_solution"
-        style="@style/Widget.Material3.Button.TonalButton.Icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:fontFamily="@font/e_ukraine_regular"
-        android:insetLeft="0dp"
-        android:insetTop="8dp"
-        android:insetRight="0dp"
-        android:insetBottom="8dp"
-        android:minWidth="48dp"
-        android:minHeight="48dp"
-        android:text="Показати відповідь"
-        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-        android:textColor="@color/md_theme_light_primary"
-        android:textSize="11sp"
-        android:visibility="gone"
-        app:backgroundTint="?attr/colorSurface"
+        app:layout_constraintStart_toStartOf="@+id/container"
+        app:layout_constraintTop_toBottomOf="@+id/container"
         app:strokeColor="@color/md_theme_light_primary"
         app:strokeWidth="1dp"
         tools:visibility="visible" />

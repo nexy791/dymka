@@ -33,9 +33,8 @@ class SettingsViewHolder(private val binding: ItemSettingsBinding) :
         tvTitle.text = item.title
         // With a big font there is no room for the value next to the title
         val isValueBelow = item.value != null && root.resources.configuration.fontScale >= BIG_FONT
-        val description = if (isValueBelow) item.value else item.description
-        tvDescription.text = description
-        tvDescription.isVisible = description != null
+        tvDescription.text = item.value
+        tvDescription.isVisible = isValueBelow
         tvIcon.setImageResource(item.drawable)
         tvValue.text = item.value
         tvValue.isVisible = item.value != null && !isValueBelow

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ColorRes
 import androidx.core.content.IntentCompat
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
@@ -11,9 +12,10 @@ import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
+import com.ribsky.article.R
 import com.ribsky.article.adapter.ArticleViewPager
 import com.ribsky.article.databinding.ActivityArticleBinding
-import com.ribsky.article.dialogs.TrialTestFactory
+import com.ribsky.article.databinding.ItemEndingBinding
 import com.ribsky.article.factory.ArticleFactory
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.base.BaseActivity
@@ -23,6 +25,8 @@ import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
+import com.ribsky.common.utils.ext.ResourceExt.Companion.color
+import com.ribsky.common.utils.ext.ResourceExt.Companion.toStateList
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatSlides
@@ -173,15 +177,20 @@ class ArticleActivity :
             }
         }
         btnSave.onTap {
-            val isSaved = viewModel.toggleSaved()
-            if (isSaved) Analytics.logEvent(Analytics.Event.ARTICLE_SAVE)
-            updateSaved(isSaved)
-            it.pulse(1.2f)
+            if (viewModel.canToggleSaved) toggleSaved()
+            else showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@ArticleActivity, ShopSource.SAVED) })
         }
-        btnTest.onEndTap { viewModel.endingStatus.value?.test?.let(::openTest) }
-        btnNextArticle.onEndTap { viewModel.endingStatus.value?.next?.let(::openArticle) }
+        endingTest.root.onEndTap { viewModel.endingStatus.value?.test?.let(::openTest) }
+        endingArticle.root.onEndTap { viewModel.endingStatus.value?.next?.let(::openArticle) }
         btnPremium.onEndTap { shopNavigation.open(this@ArticleActivity, ShopSource.ARTICLE) }
         btnOther.onEndTap { finish() }
+    }
+
+    private fun toggleSaved() {
+        val isSaved = viewModel.toggleSaved()
+        if (isSaved) Analytics.logEvent(Analytics.Event.ARTICLE_SAVE)
+        updateSaved(isSaved)
+        binding.btnSave.pulse(1.2f)
     }
 
     // The buttons of the end come in the place of "Далі": its second tap must not open the next screen
@@ -201,11 +210,8 @@ class ArticleActivity :
     private fun openTest(test: BaseTestModel) {
         when {
             !internetManager.isOnline() && !viewModel.isFileExists(test.content) -> showConnectionError()
-            !test.hasPrem || viewModel.isSub -> startTest(test)
-            !viewModel.hasTrial(test) ->
-                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.WORDS) })
-            viewModel.isTrialAvailable -> showBottomSheetDialog(TrialTestFactory { startTest(test) }.createDialog())
-            else -> startTest(test)
+            !test.hasPrem || viewModel.isSub || viewModel.hasTrial(test) -> startTest(test)
+            else -> showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.WORDS) })
         }
     }
 
@@ -327,16 +333,25 @@ class ArticleActivity :
     private fun updateButtons() = with(binding) {
         val isClosed = isLastPage && closedCount != null
         val ending = viewModel.endingStatus.value.takeIf { isLastPage && !isClosed }
-        btnTest.isVisible = ending?.test != null
-        btnTest.text = "Тест: ${ending?.test?.title}"
-        btnNextArticle.isVisible = ending?.next != null
-        btnNextArticle.text = "Наступна: ${ending?.next?.name}"
+        val isEnding = ending?.test != null || ending?.next != null
+        cardEnding.isVisible = isEnding
+        endingTest.show("📚", R.color.ending_test, "Тест до добірки", ending?.test?.title)
+        endingArticle.show("📬", R.color.ending_article, "Наступна добірка", ending?.next?.name)
+        endingDivider.isVisible = ending?.test != null && ending.next != null
         btnPremium.isVisible = isClosed
         btnPremium.text = "Ще ${closedCount?.formatSlides()} — у Преміумі ⭐"
         btnOther.isVisible = isClosed
         // The arrow on the top closes the article too
-        btnNext.isVisible = !isClosed && ending?.test == null
+        btnNext.isVisible = !isClosed && !isEnding
         btnNext.text = if (isLastPage) "Завершити" else "Далі"
+    }
+
+    private fun ItemEndingBinding.show(emoji: String, @ColorRes color: Int, caption: String, title: String?) {
+        root.isVisible = title != null
+        tvIcon.text = emoji
+        tvIcon.backgroundTintList = root.context.color(color).toStateList()
+        tvCaption.text = caption
+        tvTitle.text = title
     }
 
     private fun updateStories(data: BaseSliderModel) {

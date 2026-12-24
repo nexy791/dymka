@@ -6,10 +6,10 @@ data class OfflineTopic(
     val isLoading: Boolean,
     /** The ids of the lessons that are already on the phone. */
     val lessons: Set<String>,
-    /** All the lessons of the topic that the user may open. */
+    /** All the lessons of the topic. */
     val count: Int,
-    /** The topic has lessons that need the subscription. They are not downloaded. */
-    val hasClosed: Boolean = false,
+    /** Only with the subscription. */
+    val isClosed: Boolean = false,
 ) {
     val isReady get() = isOn && lessons.size >= count
 }

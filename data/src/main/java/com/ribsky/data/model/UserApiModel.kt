@@ -30,6 +30,7 @@ data class UserApiModel(
     override var blitzRecord: Int = 0,
     override var stressWords: List<String> = emptyList(),
     override var stressCount: Int = 0,
+    override var awards: List<String> = emptyList(),
 ) : BaseUserModel {
 
     @JsonClass(generateAdapter = true)
@@ -54,6 +55,7 @@ data class UserApiModel(
         var blitzRecord: Int = 0,
         var stressWords: List<String> = emptyList(),
         var stressCount: Int = 0,
+        var awards: List<String> = emptyList(),
     ) {
         constructor(user: BaseUserModel) : this(
             name = user.name,
@@ -74,6 +76,7 @@ data class UserApiModel(
             blitzRecord = user.blitzRecord,
             stressWords = user.stressWords,
             stressCount = user.stressCount,
+            awards = user.awards,
         )
 
         fun toMap(): Map<String, Any?> {
@@ -98,6 +101,7 @@ data class UserApiModel(
                 "blitzRecord" to blitzRecord,
                 "stressWords" to stressWords,
                 "stressCount" to stressCount,
+                "awards" to awards,
             )
         }
     }
@@ -123,5 +127,6 @@ data class UserApiModel(
         blitzRecord = user.blitzRecord,
         stressWords = user.stressWords,
         stressCount = user.stressCount,
+        awards = user.awards,
     )
 }

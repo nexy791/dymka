@@ -1,86 +1,54 @@
 package com.ribsky.data.service.online.top
 
-import com.google.android.gms.tasks.Task
-import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.GenericTypeIndicator
-import com.google.firebase.database.Query
+import com.google.firebase.functions.FirebaseFunctions
 import com.ribsky.data.model.TopApiModel
-import com.ribsky.data.model.UserApiModel
-import com.ribsky.data.service.user.UserService
 import com.ribsky.domain.exceptions.Exceptions
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** The server prepares both answers, the profiles of other people are not read here: functions/ranking.js */
 class TopServiceImpl(
     private val db: FirebaseDatabase,
-    private val userService: UserService,
+    private val functions: FirebaseFunctions,
 ) : TopService {
 
-    override suspend fun loadUsers(): Result<List<TopApiModel>> {
-        val user = userService.getUserFromCache()
-        // In a network without internet the requests never end
-        return runCatching {
-            withTimeoutOrNull(REQUEST_TIMEOUT) { loadUsers(user) } ?: throw Exceptions.NoInternetException()
-        }
-    }
-
-    override suspend fun loadBlitz(): Result<List<TopApiModel>> = runCatching {
-        withTimeoutOrNull(REQUEST_TIMEOUT) { getBlitzQuery().get().awaitUsers(TopApiModel.Type.BLITZ) }
+    override suspend fun loadTop(): Result<List<TopApiModel>> = runCatching {
+        // In a network without internet the request never ends
+        val top = withTimeoutOrNull(REQUEST_TIMEOUT) { db.reference.root.child("top").get().await() }
             ?: throw Exceptions.NoInternetException()
+        val users = top.getValue(object : GenericTypeIndicator<Map<String, TopApiModel>>() {})
+            ?: throw Exceptions.UnknownException()
+        users.map { (uid, user) -> user.copy(uid = uid) }
     }
 
-    // Most profiles have no record yet, they are left out on the server
-    private fun getBlitzQuery(): Query = orderBy("blitzRecord").startAt(1.0).limitToLast(MAX_USERS)
-
-    private suspend fun loadUsers(user: UserApiModel?): List<TopApiModel> {
-        // All of them go at the same time
-        val usersScore = orderBy("score").limitToLast(MAX_USERS).get()
-        val usersStreak = orderBy("streak").limitToLast(MAX_USERS).get()
-        val usersHasPrem = orderBy("hasPrem").limitToLast(MAX_USERS).get()
-        val usersStars = orderBy("starsCount").limitToLast(MAX_USERS).get()
-        val usersBlitz = getBlitzQuery().get()
-        val usersNearStars = loadNeighbours("starsCount", user?.starsCount)
-        val usersNearScore = loadNeighbours("score", user?.score)
-
-        return usersScore.awaitUsers(TopApiModel.Type.TEST) +
-            usersStreak.awaitUsers(TopApiModel.Type.STREAK) +
-            usersHasPrem.awaitUsers(TopApiModel.Type.PREMIUM) +
-            usersStars.awaitUsers(TopApiModel.Type.STAR) +
-            // The rules of the database need an index for this one, the other rankings must load without it too
-            runCatching { usersBlitz.awaitUsers(TopApiModel.Type.BLITZ) }.getOrDefault(emptyList()) +
-            usersNearStars.flatMap { request ->
-                request.awaitUsers(TopApiModel.Type.NEAR_STARS).without(user).distinctBy { it.starsCount }
-            } +
-            usersNearScore.flatMap { request ->
-                request.awaitUsers(TopApiModel.Type.NEAR_TEST).without(user).distinctBy { it.score }
-            } +
-            listOf(TopApiModel.Type.NEAR_STARS, TopApiModel.Type.NEAR_TEST)
-                .mapNotNull { type -> user?.let { TopApiModel.fromUserApi(it, type) } }
+    override suspend fun loadNeighbours(stars: Int, score: Int): Result<List<TopApiModel>> = runCatching {
+        val result = functions.getHttpsCallable("getNeighbours")
+            .withTimeout(NEIGHBOURS_TIMEOUT, TimeUnit.SECONDS)
+            .call(mapOf("stars" to stars, "score" to score))
+            .await()
+            .data as Map<*, *>
+        result.getUsers("stars", TopApiModel.Type.NEAR_STARS) + result.getUsers("tests", TopApiModel.Type.NEAR_TEST)
     }
 
-    private fun orderBy(key: String): Query = db.reference.root.child("users").orderByChild(key)
-
-    /** The users just below and above the value. */
-    private fun loadNeighbours(key: String, value: Int?): List<Task<DataSnapshot>> {
-        val own = (value ?: 0).toDouble()
-        return listOf(
-            orderBy(key).endBefore(own).limitToLast(NEIGHBOURS).get(),
-            orderBy(key).startAfter(own).limitToFirst(MAX_USERS).get()
-        )
-    }
-
-    private suspend fun Task<DataSnapshot>.awaitUsers(type: TopApiModel.Type): List<TopApiModel> =
-        await().getValue(object : GenericTypeIndicator<Map<String, TopApiModel>>() {})
-            .orEmpty()
-            .map { (uid, user) -> user.copy(type = type, uid = uid) }
-
-    private fun List<TopApiModel>.without(user: UserApiModel?) =
-        filter { it.name != user?.name && it.image != user?.image }
+    private fun Map<*, *>.getUsers(key: String, type: TopApiModel.Type): List<TopApiModel> =
+        (this[key] as List<*>).filterIsInstance<Map<*, *>>().map { user ->
+            fun getNumber(field: String) = (user[field] as? Number)?.toInt() ?: 0
+            TopApiModel(
+                uid = user["uid"] as String,
+                name = user["name"] as? String ?: "",
+                image = user["image"] as? String ?: "",
+                hasPrem = user["hasPrem"] == true,
+                starsCount = getNumber("starsCount"),
+                score = getNumber("score"),
+            ).toRow(type)
+        }
 
     private companion object {
-        const val MAX_USERS = 50
-        const val NEIGHBOURS = 5
         const val REQUEST_TIMEOUT = 10_000L
+        // Seconds, nobody waits for this answer
+        const val NEIGHBOURS_TIMEOUT = 30L
     }
 }

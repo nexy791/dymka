@@ -14,8 +14,8 @@ import com.ribsky.data.service.offline.lesson.LessonsDao
 import com.ribsky.data.service.offline.paragraph.ParagraphDao
 import com.ribsky.data.service.offline.stars.StarsLessonDao
 import com.ribsky.data.service.offline.tests.TestsDao
-import com.ribsky.data.service.offline.top.TopDao
 import com.ribsky.domain.repository.ClearRepository
+import com.ribsky.domain.repository.TopRepository
 
 class ClearRepositoryImpl(
     private val firebaseAuth: FirebaseAuth,
@@ -28,7 +28,7 @@ class ClearRepositoryImpl(
     private val activeLessonDao: ActiveLessonDao,
     private val articlesDao: ArticlesDao,
     private val starsLessonDao: StarsLessonDao,
-    private val topDao: TopDao,
+    private val topRepository: TopRepository,
     private val streakWidgetManager: StreakWidgetManager,
     private val wordWidgetManager: WordWidgetManager,
     private val streakReminderManager: StreakReminderManager,
@@ -44,7 +44,7 @@ class ClearRepositoryImpl(
         activeLessonDao.delete()
         articlesDao.delete()
         starsLessonDao.delete()
-        topDao.delete()
+        topRepository.clear()
         // The discount is given once, a new sign-in must not bring it back
         val welcomeDiscountTime = subManager.welcomeDiscountTime
         storage.edit { it.clear() }

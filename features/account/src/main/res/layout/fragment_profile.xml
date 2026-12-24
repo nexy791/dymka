@@ -341,11 +341,14 @@
                 tools:visibility="visible">
 
                 <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/btn_awards"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
+                    android:background="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="0dp"
@@ -363,7 +366,13 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         app:fontFamily="@font/e_ukraine_regular"
-                        tools:text="3 з 12" />
+                        tools:text="3 з 25" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_round_navigate_next_24" />
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -371,7 +380,6 @@
                     android:id="@+id/rv_awards"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:paddingHorizontal="8dp"

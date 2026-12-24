@@ -1,2 +1,38 @@
-/.gradle/
-/.idea/
+# Build output
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+build/
+/app/release/
+/app/debug/
+*.apk
+*.aab
+*.hprof
+
+# Only for this computer
+local.properties
+.idea/
+*.iml
+captures/
+.DS_Store
+*.log
+
+# Keys and passwords
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+.secret.local
+.runtimeconfig.json
+*adminsdk*.json
+*service-account*.json
+
+# Firebase
+node_modules/
+.firebase/
+
+# Lessons and work in progress: only on this computer
+/content/
+/.claude/

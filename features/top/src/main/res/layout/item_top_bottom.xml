@@ -3,7 +3,8 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_margin="8dp"
     app:fontFamily="@font/e_ukraine_regular"
-    android:text="Відображено тільки перші 100 користувачів"
+    tools:text="Відображено тільки перші 150 користувачів"
     android:textAppearance="@style/TextAppearance.Material3.BodySmall" />

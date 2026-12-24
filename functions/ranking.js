@@ -1,7 +1,7 @@
 const { getDatabase } = require("firebase-admin/database");
 
-// The app shows as many places: TopRepositoryImpl.kt
-const PLACES = 100;
+// The app shows as many places: TopPlace.kt
+const PLACES = 150;
 // The shop and the paywall show 15 of them at random
 const PREMIUM_USERS = 50;
 

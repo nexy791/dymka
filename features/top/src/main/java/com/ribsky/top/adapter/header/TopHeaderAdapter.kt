@@ -5,6 +5,7 @@ import com.ribsky.common.ui.recycler.BindingAdapter
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadAvatar
+import com.ribsky.domain.model.top.TOP_PLACES
 import com.ribsky.top.adapter.top.topCallback
 import com.ribsky.top.databinding.ItemProfileBinding
 import com.ribsky.top.model.TopModel
@@ -22,7 +23,7 @@ class TopHeaderAdapter(
         tvDescription.text = when {
             item.position != -1 -> listOfNotNull(getMedal(item.position), "${item.position} місце").joinToString(" ")
             item.type == TopModel.ViewType.BLITZ && item.blitzRecord == 0 -> "Зіграй бліц, щоб потрапити в топ"
-            else -> "100+ місце"
+            else -> "$TOP_PLACES+ місце"
         }
         // Without a record the line above already tells what to do
         val goal = when {

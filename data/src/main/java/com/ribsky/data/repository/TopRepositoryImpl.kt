@@ -10,6 +10,7 @@ import com.ribsky.data.service.online.top.TopService
 import com.ribsky.data.service.user.UserService
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.top.BlitzPlace
+import com.ribsky.domain.model.top.TOP_PLACES
 import com.ribsky.domain.model.top.TopPlace
 import com.ribsky.domain.repository.AuthRepository
 import com.ribsky.domain.repository.ModerationRepository
@@ -48,7 +49,7 @@ class TopRepositoryImpl(
         val uid = authRepository.token
         return topService.loadTop().mapCatching { users ->
             val rows = TOP_TYPES.flatMap { type ->
-                users.map { it.toRow(type) }.filter { it.isInTop }.sortedByDescending { it.value }.take(MAX_USERS)
+                users.map { it.toRow(type) }.filter { it.isInTop }.sortedByDescending { it.value }.take(TOP_PLACES)
             }
             saveFor(uid) { topDao.insertOnly(TOP_TYPES, rows) }
         }
@@ -110,9 +111,9 @@ class TopRepositoryImpl(
         if (position == -1) return null
         val own = users[position]
         // Below the shown ranking nobody knows who else is there, so the way leads to its last place
-        val next = users.getOrNull(minOf(position, MAX_USERS) - 1)
+        val next = users.getOrNull(minOf(position, TOP_PLACES) - 1)
         return BlitzPlace(
-            place = (position + 1).takeIf { it <= MAX_USERS },
+            place = (position + 1).takeIf { it <= TOP_PLACES },
             // The same record is not enough, and with one more all the people with this record stay behind
             nextPlace = next?.let { users.count { user -> user.value > it.value } + 1 },
             missing = next?.let { it.value - own.value + 1 } ?: 0,
@@ -122,7 +123,7 @@ class TopRepositoryImpl(
 
     private suspend fun getRanking(type: TopApiModel.Type): List<BaseTopModel> {
         updateOwnRow(type)
-        return getUsersByType(type).filter { it.isInTop }.take(MAX_USERS).map { topMapper.map(it) }
+        return getUsersByType(type).filter { it.isInTop }.take(TOP_PLACES).map { topMapper.map(it) }
     }
 
     /** The ranking is loaded once in a few hours, but the own result is there at once. */
@@ -216,7 +217,7 @@ class TopRepositoryImpl(
         val others = getUsersByType(TopApiModel.Type.STAR).filterNot { it.isOwn }
         if (others.isEmpty()) return null
         // A full list of other people says nothing about the places below it
-        val isWhole = topDao.get().count { it.type == TopApiModel.Type.STAR && !it.isOwn } < MAX_USERS
+        val isWhole = topDao.get().count { it.type == TopApiModel.Type.STAR && !it.isOwn } < TOP_PLACES
         fun getPlace(stars: Int): Int? {
             val above = others.count { it.starsCount > stars }
             return (above + 1).takeIf { isWhole || above < others.size }
@@ -268,8 +269,6 @@ class TopRepositoryImpl(
     }
 
     private companion object {
-        // functions/ranking.js finds as many
-        const val MAX_USERS = 100
         const val FEW_USERS = 3
         const val NEIGHBOURS_TIMEOUT = 2_000L
 

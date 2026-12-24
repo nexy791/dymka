@@ -71,43 +71,38 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_title" />
 
-        <!-- With a very big font the buttons go one under the other -->
-        <androidx.constraintlayout.helper.widget.Flow
+        <com.ribsky.common.ui.view.ButtonRow
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="48dp"
-            app:constraint_referenced_ids="btn_cancel,btn_next"
-            app:flow_horizontalBias="1"
-            app:flow_horizontalGap="16dp"
-            app:flow_horizontalStyle="packed"
-            app:flow_wrapMode="chain"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_description" />
+            app:layout_constraintTop_toBottomOf="@+id/tv_description">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_next"
-            style="@style/Widget.Material3.Button.TonalButton.Icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#8FC9F8"
-            app:fontFamily="@font/e_ukraine_regular"
-            android:text="Продовжити"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-            android:textColor="@color/md_theme_light_onPrimary"
-            app:icon="@drawable/ic_round_navigate_next_24"
-            app:iconGravity="end"
-            app:iconTint="@color/md_theme_light_onPrimary" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cancel"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:fontFamily="@font/e_ukraine_regular"
+                android:text="Закрити"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                android:textColor="#8FC9F8" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_cancel"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:fontFamily="@font/e_ukraine_regular"
-            android:text="Закрити"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-            android:textColor="#8FC9F8" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_next"
+                style="@style/Widget.Material3.Button.TonalButton.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:backgroundTint="#8FC9F8"
+                app:fontFamily="@font/e_ukraine_regular"
+                android:text="Продовжити"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                android:textColor="@color/md_theme_light_onPrimary"
+                app:icon="@drawable/ic_round_navigate_next_24"
+                app:iconGravity="end"
+                app:iconTint="@color/md_theme_light_onPrimary" />
+        </com.ribsky.common.ui.view.ButtonRow>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.core.widget.NestedScrollView>

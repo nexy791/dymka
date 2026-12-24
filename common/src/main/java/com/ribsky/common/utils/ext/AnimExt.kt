@@ -25,6 +25,7 @@ class AnimExt {
 
         private const val CASCADE_STEP = 45L
         private const val CASCADE_LIMIT = 8
+        private const val CASCADE_TIME = 300L
 
         fun View.popIn(delay: Long = 0) {
             alpha = 0f
@@ -47,7 +48,7 @@ class AnimExt {
                 .alpha(1f)
                 .translationY(0f)
                 .setStartDelay(delay + index.coerceAtMost(CASCADE_LIMIT) * CASCADE_STEP)
-                .setDuration(300)
+                .setDuration(CASCADE_TIME)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
         }
@@ -63,7 +64,8 @@ class AnimExt {
             itemAnimator = null
             doOnPreDraw {
                 cascadeIn()
-                itemAnimator = changes
+                // A row that moves earlier would stop the cascade halfway, and the cards would stay transparent
+                postDelayed({ itemAnimator = changes }, CASCADE_LIMIT * CASCADE_STEP + CASCADE_TIME)
             }
         }
 

@@ -12,6 +12,14 @@ class WordApiModel(
     @Json(name = "translated_word") override val translatedWords: List<PickApiModel>,
 ) : BaseWordModel {
 
+    /** An answer without a text would be an empty row that can be tapped. */
+    fun withoutEmptyAnswers() = WordApiModel(
+        id = id,
+        originalWord = originalWord,
+        question = question,
+        translatedWords = translatedWords.filter { it.name.isNotBlank() }
+    )
+
     @JsonClass(generateAdapter = true)
     class PickApiModel(
         override val name: String,

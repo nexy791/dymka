@@ -29,7 +29,7 @@ class TestRepositoryImpl(
         testsDao.get().map { mapper.map(it) } + AdditionTests.additionTests
 
     override suspend fun getContent(content: String): Result<List<BaseWordModel>> =
-        fileService.readContent(content, Adapters.words)
+        fileService.readContent(content, Adapters.words).map { words -> words.map { it.withoutEmptyAnswers() } }
 
     override suspend fun isNotEmpty(): Boolean = testsDao.getOneBook().isNotEmpty()
     override suspend fun getTestById(id: String): BaseTestModel {

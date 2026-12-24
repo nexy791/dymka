@@ -2,4 +2,5 @@
 <resources>
     <!-- Longer lines are hard to read, so on a tablet the content stays in the middle -->
     <dimen name="content_max_width">640dp</dimen>
+    <dimen name="button_row_gap">8dp</dimen>
 </resources>

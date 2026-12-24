@@ -112,47 +112,41 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_title" />
 
-
-    <!-- The buttons go one under another when a narrow screen or a large font leaves no room -->
-    <androidx.constraintlayout.helper.widget.Flow
+    <com.ribsky.common.ui.view.ButtonRow
         android:id="@+id/flow_buttons"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="48dp"
-        app:constraint_referenced_ids="btn_share,btn_next"
-        app:flow_horizontalBias="1"
-        app:flow_horizontalGap="8dp"
-        app:flow_horizontalStyle="packed"
-        app:flow_wrapMode="chain"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tv_description" />
+        app:layout_constraintTop_toBottomOf="@+id/tv_description">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_share"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:text="Поділитись"
-        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-        android:textColor="#FE7043"
-        app:fontFamily="@font/e_ukraine_regular"
-        app:strokeColor="#FE7043" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_share"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:text="Поділитись"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="#FE7043"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:strokeColor="#FE7043" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_next"
-        style="@style/Widget.Material3.Button.TonalButton.Icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:backgroundTint="#FE7043"
-        android:text="Продовжити"
-        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-        android:textColor="@color/md_theme_light_onPrimary"
-        app:fontFamily="@font/e_ukraine_regular"
-        app:icon="@drawable/ic_round_navigate_next_24"
-        app:iconGravity="end"
-        app:iconTint="@color/md_theme_light_onPrimary" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_next"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#FE7043"
+            android:text="Продовжити"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/md_theme_light_onPrimary"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:icon="@drawable/ic_round_navigate_next_24"
+            app:iconGravity="end"
+            app:iconTint="@color/md_theme_light_onPrimary" />
+    </com.ribsky.common.ui.view.ButtonRow>
 
     <nl.dionsegijn.konfetti.xml.KonfettiView
         android:id="@+id/konfettiView"
@@ -162,5 +156,4 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

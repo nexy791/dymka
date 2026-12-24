@@ -33,6 +33,7 @@ import com.ribsky.common.ui.recycler.ChatLayoutManager
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showAnswerReportAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showReportResult
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
 import com.ribsky.common.utils.ext.KeyboardExt.Companion.followKeyboard
@@ -61,10 +62,9 @@ import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.offer
+import java.util.*
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-
-import java.util.*
 
 @SuppressLint("ClickableViewAccessibility")
 class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBinding::inflate) {
@@ -322,6 +322,11 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         val shownCount = adapter?.currentList.orEmpty().count { it !is ChatModel.Loading }
         val newCount = item.size - shownCount
         adapter?.submitList(item) {
+            // A message has been deleted, the one before it is not new
+            if (newCount < 0) {
+                spokenId = item.lastOrNull()?.id
+                return@submitList
+            }
             playSound(commonRaw.sound_message)
             // The notice is above the messages
             if (shownCount > 0 && newCount > 1 && !isTalk) {
@@ -399,12 +404,11 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                 copy(text)
             },
             ListDialog.Item("\uD83D\uDC08 Поскаржитись") {
-                Analytics.logEvent(Analytics.Event.BOT_REPORT)
-                viewModel.reportAnswer(text)
-            },
-            ListDialog.Item("\uD83D\uDDD1 Видалити") {
-                viewModel.deleteMessage(id)
-            }.takeIf { id !in 0..3 }
+                showAnswerReportAlert {
+                    Analytics.logEvent(Analytics.Event.BOT_REPORT)
+                    viewModel.reportAnswer(text, id)
+                }
+            }.takeIf { viewModel.isAnswer(id) }
         )
         showBottomSheetDialog(MessageActionFactory(actions).createDialog())
     }

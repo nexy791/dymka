@@ -241,6 +241,13 @@ class BotViewModel(
         _scoreStatus.value = getBotScoreForTodayUseCase.invoke()
     }
 
+    /** The answer leaves the chat at once, the [text] stays for another try. */
+    fun reportAnswer(text: String, id: Int) {
+        // The cat may still be writing another answer
+        showChat(chat.filter { it.id != id }, isTyping = _chatStatus.value?.isLoading == true)
+        reportAnswer(text)
+    }
+
     fun reportAnswer(text: String) {
         viewModelScope.launch {
             val isSent = moderationInteractor.reportBotAnswer(text).isSuccess
@@ -248,28 +255,13 @@ class BotViewModel(
         }
     }
 
-    /** Only an answer of the model is worth a note, not a greeting or an error. */
+    /** Only an answer of the model is worth a note or a report, not a greeting or an error. */
     fun isAnswer(id: Int): Boolean = chat.any { it is ChatModel.Bot && it.id == id && it.label == AI_LABEL }
 
     fun addNote(note: String, callback: (Boolean) -> Unit) {
         viewModelScope.launch {
             callback(addNoteUseCase.invoke(note, NoteGroup.BOT))
         }
-    }
-
-    fun deleteMessage(id: Int) {
-        val newChat = chat.map {
-            if (it.id == id && id !in 0..3) {
-                ChatModel.Bot(
-                    "\uD83D\uDDD1 Це повідомлення було видалено",
-                    null,
-                )
-            } else {
-                it
-            }
-        }
-        // The cat may still be writing the answer
-        showChat(newChat, isTyping = _chatStatus.value?.isLoading == true)
     }
 
     private val limitMessage

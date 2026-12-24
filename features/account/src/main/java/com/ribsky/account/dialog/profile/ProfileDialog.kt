@@ -36,7 +36,7 @@ class ProfileDialog : BaseProfileDialog() {
                 isSent = isSent,
                 emailSubject = "dymka скарга на користувача",
                 emailText = "Користувач: ${userModel?.name}\n\n",
-                retry = { report() }
+                retry = { sendReport() }
             )
         }
     }

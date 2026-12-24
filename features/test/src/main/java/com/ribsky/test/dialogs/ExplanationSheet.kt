@@ -7,7 +7,7 @@ import androidx.core.view.isVisible
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
-import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showAnswerReportAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.sound.SoundHelper.playSound
@@ -34,7 +34,7 @@ class ExplanationSheet : BaseSheet<DialogExplanationBinding>(DialogExplanationBi
 
     override fun initObserves() = viewModel.explanation.observe(viewLifecycleOwner) {
         when (it) {
-            // The question has changed, or the screen tells about the limit
+            // The question has changed, the user has reported the answer or the screen tells about the limit
             is Explanation.Offer, is Explanation.Limit, null -> dismiss()
             else -> update(it)
         }
@@ -63,19 +63,9 @@ class ExplanationSheet : BaseSheet<DialogExplanationBinding>(DialogExplanationBi
         dismiss()
     }
 
-    private fun report() {
-        val text = (viewModel.explanation.value as? Explanation.Text)?.text ?: return
-        requireContext().showAlert(
-            title = "Поскаржитись на відповідь?",
-            message = "Її створив AI, тому в ній може бути помилка. Надіслати відповідь нам на перевірку?",
-            positiveButton = "Поскаржитись",
-            positiveAction = {
-                Analytics.logEvent(Analytics.Event.BOT_REPORT)
-                viewModel.reportExplanation(text)
-            },
-            negativeButton = "Скасувати",
-            negativeAction = {}
-        )
+    private fun report() = requireContext().showAnswerReportAlert {
+        Analytics.logEvent(Analytics.Event.BOT_REPORT)
+        viewModel.reportExplanation()
     }
 
     /** The model marks the main word with stars. */

@@ -9,7 +9,7 @@ class AlertExt {
 
         fun Context.showReportAlert(onReport: () -> Unit) = showAlert(
             title = "Поскаржитися?",
-            message = "Ми перевіримо ім'я та фото цього користувача. Він не дізнається, що це твоя скарга",
+            message = "Ми перевіримо ім'я та фото цього користувача, а в тебе його буде заблоковано. Він не дізнається, що це твоя скарга",
             positiveButton = "Надіслати скаргу",
             positiveAction = onReport,
             negativeButton = "Скасувати",

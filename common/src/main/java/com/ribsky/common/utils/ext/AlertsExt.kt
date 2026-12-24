@@ -53,6 +53,16 @@ class AlertsExt {
                 .listView.isSoundEffectsEnabled = false
         }
 
+        /** An answer of the model, it goes away from the screen after the report. */
+        fun Context.showAnswerReportAlert(onReport: () -> Unit) = showAlert(
+            title = "Поскаржитись на відповідь?",
+            message = "Повідом нам, якщо вона порушує правила, ображає або містить помилку. Ми її перевіримо, а з екрана вона зникне",
+            positiveButton = "Надіслати скаргу",
+            positiveAction = onReport,
+            negativeButton = "Скасувати",
+            negativeAction = {}
+        )
+
         fun Context.showReportResult(
             isSent: Boolean,
             emailSubject: String,

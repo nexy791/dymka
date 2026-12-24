@@ -194,6 +194,13 @@ class TestDetailsViewModel(
         if (_explanation.value is Explanation.Limit) _explanation.value = Explanation.Offer
     }
 
+    /** The explanation leaves the screen at once, its text stays for another try. */
+    fun reportExplanation() {
+        val text = (_explanation.value as? Explanation.Text)?.text ?: return
+        _explanation.value = null
+        reportExplanation(text)
+    }
+
     fun reportExplanation(text: String) {
         viewModelScope.launch {
             _reportStatus.value = Report(text, moderationInteractor.reportBotAnswer(text).isSuccess)

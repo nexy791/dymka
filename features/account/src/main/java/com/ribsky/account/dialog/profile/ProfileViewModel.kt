@@ -52,7 +52,13 @@ class ProfileViewModel(
         _isBlocked.value = moderationInteractor.blockedUsers.value.any { it.uid == uid }
     }
 
+    /** The reported user is blocked at once, even when the report has to be sent again. */
     fun report() {
+        block()
+        sendReport()
+    }
+
+    fun sendReport() {
         viewModelScope.launch {
             _reportStatus.value =
                 moderationInteractor.reportUser(uid, userModel?.name.orEmpty()).isSuccess

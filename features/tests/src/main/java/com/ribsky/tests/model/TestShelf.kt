@@ -10,7 +10,7 @@ enum class TestShelf(
     /** The files with the questions of the tests that stand here when their card does not name the shelf. */
     private vararg val files: String,
 ) {
-    FREE("free", "Безкоштовно"),
+    FREE("free", "Для початку"),
     EXAM("exam", "До іспиту", "zno", "nmt"),
     PARTS("parts", "Частини мови", "noun", "adjective", "verb", "time", "names", "parts", "prepositions"),
     SPELLING("spelling", "Правопис і звуки", "spelling", "hyphen", "sounds", "voicing"),

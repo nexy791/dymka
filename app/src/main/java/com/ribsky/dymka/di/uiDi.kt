@@ -386,7 +386,8 @@ val uiDi = module {
     viewModel {
         ShareStreakViewModel(
             streakFreezeInteractor = get(),
-            getTodayAnswersUseCase = get()
+            getTodayAnswersUseCase = get(),
+            notificationInteractor = get()
         )
     }
 

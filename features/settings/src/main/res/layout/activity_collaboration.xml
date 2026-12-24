@@ -58,7 +58,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <com.ribsky.common.ui.motion.FloatingImageView
+                <ImageView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_letter"

@@ -31,9 +31,6 @@ class ArticleInfoDialog(
     }
 
     private fun initBtns() = with(binding) {
-        btnCancel.onTap {
-            dismiss()
-        }
         btnNext.onTap(commonRaw.sound_celebration) {
             callback?.invoke(articleId!!, imageView)
             dismiss()

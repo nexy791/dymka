@@ -15,7 +15,8 @@
         android:gravity="center_vertical"
         android:minHeight="48dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
         android:paddingVertical="8dp">
 
         <com.google.android.material.textview.MaterialTextView
@@ -35,6 +36,13 @@
             app:starColor="#FFB300"
             app:starMotion="grow"
             app:starSize="20dp" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_round_navigate_next_24" />
 
     </LinearLayout>
 

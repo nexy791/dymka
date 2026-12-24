@@ -194,6 +194,38 @@
                     android:layout_marginTop="16dp" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/container_reminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/rounded_card"
+                    android:backgroundTint="@color/widget_offer"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        app:fontFamily="@font/e_ukraine_regular"
+                        android:text="Увімкни нагадування, щоб не втратити серію"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_reminder"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:fontFamily="@font/e_ukraine_medium"
+                        android:text="Увімкнути"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                        android:textColor="@color/widget_offer_text" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <androidx.appcompat.widget.LinearLayoutCompat
                     android:id="@+id/container_widget"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

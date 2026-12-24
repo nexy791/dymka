@@ -187,17 +187,4 @@
 
     </LinearLayout>
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/tv_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="16dp"
-        android:accessibilityHeading="true"
-        android:paddingBottom="8dp"
-        android:text="Завдання"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        app:fontFamily="@font/e_ukraine_medium"
-        tools:targetApi="p" />
-
 </androidx.appcompat.widget.LinearLayoutCompat>

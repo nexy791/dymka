@@ -39,6 +39,7 @@ import com.ribsky.feed.adapter.notes.MyNotesAdapter
 import com.ribsky.feed.adapter.paragraph.ParagraphAdapter
 import com.ribsky.feed.adapter.promo.PromoAdapter
 import com.ribsky.feed.adapter.streak.StreakAdapter
+import com.ribsky.feed.adapter.title.TasksTitleAdapter
 import com.ribsky.feed.adapter.word.BestWordAdapter
 import com.ribsky.feed.databinding.FragmentFeedBinding
 import com.ribsky.feed.dialogs.limit.TopicLimitSheet
@@ -51,7 +52,6 @@ import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StreakCalendarNavigation
 import com.ribsky.navigation.features.offer
-import com.ribsky.navigation.features.open
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -76,6 +76,7 @@ class FeedFragment :
     private var adapterMyNotes: MyNotesAdapter? = null
     private var adapterBestWord: BestWordAdapter? = null
     private var adapterPromo: PromoAdapter? = null
+    private var adapterTasksTitle: TasksTitleAdapter? = null
     private var adapterStarGoal: StarGoalAdapter? = null
     private var adapterParagraph: ParagraphAdapter? = null
     private var adapterStreak: StreakAdapter? = null
@@ -162,6 +163,8 @@ class FeedFragment :
                 streakCalendarNavigation.navigate(requireActivity().supportFragmentManager)
         })
 
+        adapterTasksTitle = TasksTitleAdapter()
+
         adapterStarGoal = StarGoalAdapter {
             Analytics.logEvent(Analytics.Event.STARS_GOAL_CLICK)
             showLimit(it.nextTopicId)
@@ -171,10 +174,11 @@ class FeedFragment :
             ConcatAdapter(
                 adapterSaveProgress,
                 adapterNextLesson,
-                adapterMyNotes,
                 adapterBestWord,
                 adapterPromo,
                 adapterStreak,
+                adapterMyNotes,
+                adapterTasksTitle,
                 adapterStarGoal,
                 adapterParagraph
             )
@@ -241,6 +245,7 @@ class FeedFragment :
         adapterBestWord,
         adapterPromo,
         adapterStreak,
+        adapterTasksTitle,
         adapterStarGoal
     ).sumOf { it?.itemCount ?: 0 }
 

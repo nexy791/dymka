@@ -130,17 +130,35 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/rounded_card"
-                    android:backgroundTint="#FFF59D"
-                    android:gravity="center"
-                    android:padding="0dp"
-                    android:text="⚡"
-                    android:textColor="@color/white"
-                    android:textSize="20dp"
-                    tools:ignore="SpUsage" />
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/rounded_card"
+                        android:backgroundTint="#FFF59D"
+                        android:gravity="center"
+                        android:padding="0dp"
+                        android:text="⚡"
+                        android:textColor="@color/white"
+                        android:textSize="20dp"
+                        tools:ignore="SpUsage" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_round_navigate_next_24" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"
@@ -181,17 +199,35 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/rounded_card"
-                    android:backgroundTint="#FF7043"
-                    android:gravity="center"
-                    android:padding="0dp"
-                    android:text="Á"
-                    android:textColor="@color/white"
-                    android:textSize="20dp"
-                    tools:ignore="SpUsage" />
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/rounded_card"
+                        android:backgroundTint="#FF7043"
+                        android:gravity="center"
+                        android:padding="0dp"
+                        android:text="Á"
+                        android:textColor="@color/white"
+                        android:textSize="20dp"
+                        tools:ignore="SpUsage" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_round_navigate_next_24" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"

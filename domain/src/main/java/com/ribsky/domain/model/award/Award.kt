@@ -16,7 +16,6 @@ enum class Award(val group: AwardGroup, val goal: Int) {
     STREAK_14(AwardGroup.STREAK, 14),
     STREAK_30(AwardGroup.STREAK, 30),
     STREAK_100(AwardGroup.STREAK, 100),
-    STREAK_365(AwardGroup.STREAK, 365),
     THREE_STARS(AwardGroup.STARS, 1),
     STARS_100(AwardGroup.STARS, 100),
     TOPIC_DONE(AwardGroup.STARS, 1),

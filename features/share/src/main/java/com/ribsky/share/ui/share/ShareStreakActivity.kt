@@ -1,5 +1,6 @@
 package com.ribsky.share.ui.share
 
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.IntentCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
@@ -14,6 +15,7 @@ import com.ribsky.common.utils.ext.AnimExt.Companion.resetMotion
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.widget.StreakWidgetManager
+import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.allowNotifications
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
@@ -86,18 +88,28 @@ class ShareStreakActivity :
 
     override fun onResume() {
         super.onResume()
-        updateWidgetOffer()
+        updateOffers()
     }
 
-    // On a short screen the offer takes the place of the hint, otherwise the streak picture gets too small
-    private fun updateWidgetOffer() = with(binding) {
-        val isAddAllowed = streakWidgetManager.isAddAllowed()
-        containerWidget.isVisible = isAddAllowed
-        materialTextView.isGone =
-            isAddAllowed && resources.configuration.screenHeightDp < SHORT_SCREEN_HEIGHT
+    // On a short screen one offer takes the place of the hint, otherwise the streak picture gets too small.
+    // The reminders come first: they keep the streak, the widget only shows it
+    private fun updateOffers() = with(binding) {
+        val isShortScreen = resources.configuration.screenHeightDp < SHORT_SCREEN_HEIGHT
+        val isAllowed = NotificationManagerCompat.from(this@ShareStreakActivity).areNotificationsEnabled()
+        containerReminder.isVisible = !viewModel.isReminderOn || !isAllowed
+        containerWidget.isVisible =
+            streakWidgetManager.isAddAllowed() && !(isShortScreen && containerReminder.isVisible)
+        materialTextView.isGone = isShortScreen && (containerReminder.isVisible || containerWidget.isVisible)
+    }
+
+    private fun turnReminderOn() {
+        Analytics.logEvent(Analytics.Event.STREAK_REMINDER_ON)
+        viewModel.turnReminderOn()
+        allowNotifications(::updateOffers)
     }
 
     private fun initBtns() = with(binding) {
+        btnReminder.onTap { turnReminderOn() }
         btnWidget.onTap {
             Analytics.logEvent(Analytics.Event.STREAK_WIDGET_ADD)
             streakWidgetManager.add(streak.count, streak.isDone)

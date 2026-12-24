@@ -185,6 +185,7 @@ object Analytics {
             val STREAK_LESSON_START = Event("streak_lesson_start")
             val WORD_WIDGET_ADD = Event("word_widget_add")
             val STREAK_WIDGET_ADD = Event("streak_widget_add")
+            val STREAK_REMINDER_ON = Event("streak_reminder_on")
             val STREAK_CALENDAR_OPEN = Event("streak_calendar_open")
             val STREAK_FREEZE_SHOW = Event("streak_freeze_show")
 

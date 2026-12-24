@@ -1,24 +1,23 @@
 package com.ribsky.data.repository.stress
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.domain.model.stress.StressWordModel
 import com.ribsky.domain.repository.StressRepository
 
 class StressRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
 ) : StressRepository {
 
     override fun getWords(): List<StressWordModel> = StressWords.words
 
-    override fun getLearnedWords(): Set<String> =
-        sharedPreferences.getStringSet(PREF_LEARNED, null).orEmpty().toSet()
+    override fun getLearnedWords(): Set<String> = storage[PREF_LEARNED].orEmpty()
 
     override fun setLearnedWords(words: Set<String>) {
-        sharedPreferences.edit { putStringSet(PREF_LEARNED, words) }
+        storage[PREF_LEARNED] = words
     }
 
     private companion object {
-        const val PREF_LEARNED = "stress_learned"
+        val PREF_LEARNED = stringSetPreferencesKey("stress_learned")
     }
 }

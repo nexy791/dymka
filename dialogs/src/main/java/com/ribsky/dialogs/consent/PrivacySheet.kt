@@ -35,8 +35,4 @@ class PrivacySheet : BaseSheet<DialogConsentBinding>(DialogConsentBinding::infla
         isChecked = consent.isAllowed(context)
         onTap { consent.set(context, isChecked) }
     }
-
-    override fun initObserves() {}
-
-    override fun clear() {}
 }

@@ -92,9 +92,6 @@ class ConsentSheet(
         onChoice?.invoke()
     }
 
-    override fun initObserves() {}
-
-    override fun clear() {}
 
     companion object {
 

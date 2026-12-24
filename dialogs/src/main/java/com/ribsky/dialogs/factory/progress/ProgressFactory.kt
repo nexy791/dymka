@@ -3,8 +3,8 @@ package com.ribsky.dialogs.factory.progress
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.LargeImageDialog
-import com.ribsky.dialogs.base.LargeImageDialog.Companion.negativeButton
-import com.ribsky.dialogs.base.LargeImageDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.negativeButton
+import com.ribsky.dialogs.base.positiveButton
 
 class ProgressFactory(
     private val positiveButtonCallback: () -> Unit = {},

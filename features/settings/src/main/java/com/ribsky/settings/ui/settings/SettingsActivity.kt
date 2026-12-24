@@ -28,6 +28,9 @@ import com.ribsky.dialogs.consent.PrivacySheet
 import com.ribsky.navigation.features.LibraryNavigation
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.show
 import com.ribsky.settings.adapter.settings.SettingsAdapter
 import com.ribsky.settings.databinding.ActivitySettingsBinding
 import com.ribsky.settings.model.Settings
@@ -128,11 +131,7 @@ class SettingsActivity :
         when (type) {
             Settings.Type.SHARE -> shareApp()
             Settings.Type.SUPPORT -> {
-                Analytics.logEvent(Analytics.Event.PREMIUM_FROM_SETTINGS)
-                shopNavigation.navigate(
-                    this@SettingsActivity,
-                    ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_SETTINGS)
-                )
+                shopNavigation.open(this@SettingsActivity, ShopSource.SETTINGS)
             }
 
             Settings.Type.CONTACT -> contact()

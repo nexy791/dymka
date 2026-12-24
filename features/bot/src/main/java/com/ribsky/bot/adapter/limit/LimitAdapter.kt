@@ -1,17 +1,18 @@
 package com.ribsky.bot.adapter.limit
 
 import android.graphics.Color
-import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.ribsky.bot.databinding.ItemReplyBinding
 import com.ribsky.common.alias.commonColor
+import com.ribsky.common.ui.recycler.BindingHolder
+import com.ribsky.common.ui.recycler.inflateItem
 import com.ribsky.common.utils.ext.ResourceExt.Companion.color
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatAnswers
 
 /** The first chip above the field: how many answers are left for today. */
-class LimitAdapter(private val onClick: () -> Unit) : RecyclerView.Adapter<LimitAdapter.LimitViewHolder>() {
+class LimitAdapter(private val onClick: () -> Unit) : RecyclerView.Adapter<BindingHolder<ItemReplyBinding>>() {
 
     /** Null until it is known. */
     var answersLeft: Int? = null
@@ -22,10 +23,8 @@ class LimitAdapter(private val onClick: () -> Unit) : RecyclerView.Adapter<Limit
             if (isNew) notifyItemInserted(0) else notifyItemChanged(0)
         }
 
-    class LimitViewHolder(val binding: ItemReplyBinding) : RecyclerView.ViewHolder(binding.root)
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = LimitViewHolder(
-        ItemReplyBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = BindingHolder(
+        parent.inflateItem(ItemReplyBinding::inflate).apply {
             root.setCardBackgroundColor(parent.context.color(commonColor.md_theme_light_primary))
             root.strokeWidth = 0
             tvReply.setTextColor(Color.WHITE)
@@ -33,7 +32,7 @@ class LimitAdapter(private val onClick: () -> Unit) : RecyclerView.Adapter<Limit
         }
     )
 
-    override fun onBindViewHolder(holder: LimitViewHolder, position: Int) = with(holder.binding) {
+    override fun onBindViewHolder(holder: BindingHolder<ItemReplyBinding>, position: Int) = with(holder.binding) {
         val left = answersLeft?.formatAnswers().orEmpty()
         tvReply.text = "\uD83D\uDCAC $left"
         root.contentDescription = "Залишилось на сьогодні: $left"

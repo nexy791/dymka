@@ -41,7 +41,4 @@ class ShareMessageActivity :
             share(imageContainer, Analytics.Event.SHARE_SMS)
         }
     }
-
-    override fun initObs() {
-    }
 }

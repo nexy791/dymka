@@ -1,7 +1,6 @@
 package com.ribsky.dymka
 
 import android.app.Application
-import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import com.google.firebase.appcheck.FirebaseAppCheck
@@ -13,7 +12,6 @@ import com.revenuecat.purchases.PurchasesConfiguration
 import com.ribsky.bot.di.botDi
 import com.ribsky.common.utils.sound.SoundHelper
 import com.ribsky.common.utils.theme.AppTheme
-import com.ribsky.data.utils.crypto.CryptoManager
 import com.ribsky.dymka.di.billingDi
 import com.ribsky.dymka.di.commonDi
 import com.ribsky.dymka.di.dataDi
@@ -24,11 +22,7 @@ import com.ribsky.dymka.di.mapperDi
 import com.ribsky.dymka.di.navDi
 import com.ribsky.dymka.di.prefsDi
 import com.ribsky.dymka.di.uiDi
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
-import org.koin.core.Koin
 import org.koin.core.context.GlobalContext.startKoin
 
 class App : Application() {
@@ -53,7 +47,7 @@ class App : Application() {
     }
 
     private fun initKoin() {
-        val koin = startKoin {
+        startKoin {
             androidContext(this@App)
             modules(
                 listOf(
@@ -70,18 +64,6 @@ class App : Application() {
                     botDi
                 )
             )
-        }.koin
-        openStorage(koin)
-    }
-
-    // The first screen needs the encrypted storage at once, and the key of the phone is slow to get.
-    // This thread gets it while the system prepares the screen
-    private fun openStorage(koin: Koin) {
-        CoroutineScope(Dispatchers.IO).launch {
-            runCatching {
-                koin.get<SharedPreferences>()
-                koin.get<CryptoManager>()
-            }
         }
     }
 

@@ -66,13 +66,6 @@ class IntroActivity :
         }
     }
 
-    override fun initObs() {
-
-    }
-
-    override fun clear() {
-
-    }
 
     private fun initBackPressed() {
         onBackPressedDispatcher.addCallback(this) {
@@ -87,6 +80,4 @@ class IntroActivity :
         if (binding.viewPager.currentItem == viewPagerAdapter!!.itemCount - 1) finish()
         else binding.viewPager.setCurrentItem(binding.viewPager.currentItem + 1, true)
     }
-
-
 }

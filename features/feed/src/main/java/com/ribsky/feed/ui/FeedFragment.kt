@@ -19,10 +19,11 @@ import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
-import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
-import com.ribsky.core.Resource.Status
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.ext.startLoading
+import com.ribsky.common.utils.ext.stopLoading
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.limit.LimitFactory
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
@@ -42,10 +43,12 @@ import com.ribsky.navigation.features.LessonsNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShareWordNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StreakCalendarNavigation
+import com.ribsky.navigation.features.open
+import java.util.concurrent.TimeUnit
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import java.util.concurrent.TimeUnit
 
 class FeedFragment :
     BaseFragment<FeedViewModel, FragmentFeedBinding>(FragmentFeedBinding::inflate) {
@@ -188,13 +191,7 @@ class FeedFragment :
         LimitFactory(
             onConfirm = {},
             onDismiss = {
-                showBottomSheetDialog(navigateSub(viewModel.discount) {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_STARS)
-                    shopNavigation.navigate(
-                        requireActivity(),
-                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_STARS)
-                    )
-                })
+                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireActivity(), ShopSource.STARS) })
             },
             stars = stars,
             needStars = needStars
@@ -219,29 +216,19 @@ class FeedFragment :
 
     // The words are asked for in onResume
     override fun initObs() = with(viewModel) {
-        bestWordStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Status.LOADING -> loadContent()
-                Status.SUCCESS -> {
-                    updateBestWordContent(listOf(result.data!!))
-                    getParagraphs()
-                }
-
-                Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
-            }
+        bestWordStatus.observeResource(
+            viewLifecycleOwner,
+            onLoading = ::loadContent,
+            onError = { showErrorAndGoBack(it) }
+        ) {
+            updateBestWordContent(listOf(it))
+            getParagraphs()
         }
-        paragraphsStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Status.SUCCESS -> {
-                    updateLessonsContent(result.data!!)
-                    // The promo comes from the internet, the lessons do not wait for it
-                    showContent()
-                    getPromo()
-                }
-
-                Status.LOADING -> {}
-                Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
-            }
+        paragraphsStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+            updateLessonsContent(it)
+            // The promo comes from the internet, the lessons do not wait for it
+            showContent()
+            getPromo()
         }
         nextLesson.observe(viewLifecycleOwner) {
             adapterNextLesson?.submitList(listOfNotNull(it))
@@ -249,15 +236,13 @@ class FeedFragment :
         starGoal.observe(viewLifecycleOwner) {
             adapterStarGoal?.submitList(listOfNotNull(it))
         }
-        promoStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Status.SUCCESS -> updatePromoContent(listOf(result.data!!))
-                Status.LOADING -> {}
-                Status.ERROR -> Analytics.logEvent(Analytics.Event.PROMO_FEED_ERROR)
-            }
+        promoStatus.observeResource(
+            viewLifecycleOwner,
+            onError = { Analytics.logEvent(Analytics.Event.PROMO_FEED_ERROR) }
+        ) {
+            updatePromoContent(listOf(it))
         }
     }
-
 
     private fun updateBestWordContent(list: List<BaseBestWordModel>) {
         adapterBestWord?.submitList(list) {}
@@ -295,26 +280,17 @@ class FeedFragment :
     private fun loadContent(): Unit = with(binding) {
         if (isLoaded) return
         recyclerView.hide()
-        placeholder.root.apply {
-            startShimmer()
-            show()
-        }
+        placeholder.root.startLoading()
     }
 
     private fun showContent() = with(binding) {
-        placeholder.root.apply {
-            stopShimmer()
-            hide()
-        }
+        placeholder.root.stopLoading()
         recyclerView.showInTurn()
     }
-
 
     override fun onDestroyView() {
         // The adapter would keep the old list alive
         binding.recyclerView.adapter = null
         super.onDestroyView()
     }
-
-    override fun clear() {}
 }

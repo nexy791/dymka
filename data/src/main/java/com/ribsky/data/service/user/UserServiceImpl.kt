@@ -1,24 +1,26 @@
 package com.ribsky.data.service.user
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.utils.internet.InternetManager
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.utils.ext.accountEmail
 import com.ribsky.data.utils.moshi.Adapters
+import com.ribsky.domain.exceptions.Exceptions
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.repository.*
-import kotlinx.coroutines.tasks.await
 import java.util.*
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 
 // todo refactor
 class UserServiceImpl(
     private val database: FirebaseDatabase,
     private val auth: FirebaseAuth,
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
     private val activeRepository: ActiveRepository,
     private val saveRepository: SaveRepository,
     private val subManager: SubManager,
@@ -32,8 +34,12 @@ class UserServiceImpl(
 
     override suspend fun getUserOnline(token: String?): Result<UserApiModel?> = runCatching {
         if (internetManager.isOnline()) {
-            database.reference.root.child("users").child(token!!).get().await()
-                .getValue(UserApiModel::class.java)
+            // In a network without internet the request never ends. Only the answer has the limit:
+            // null instead of a user means a new one
+            val snapshot = withTimeoutOrNull(REQUEST_TIMEOUT) {
+                database.reference.root.child("users").child(token!!).get().await()
+            } ?: throw Exceptions.NoInternetException()
+            snapshot.getValue(UserApiModel::class.java)
                 ?.copy(email = auth.currentUser?.accountEmail.orEmpty())
         } else {
             throw Throwable("Offline get")
@@ -41,8 +47,7 @@ class UserServiceImpl(
     }
 
     override suspend fun getUserFromCache(): UserApiModel? = runCatching {
-        val json = sharedPreferences.getString(KEY_USER, null)
-        val result = json?.let { Adapters.user.fromJson(it) }
+        val result = storage[KEY_USER]?.let { Adapters.user.fromJson(it) }
         result?.apply {
             val mLessons = activeRepository.getActiveLessons()
             score = activeRepository.getTestScore()
@@ -50,16 +55,7 @@ class UserServiceImpl(
             saved = saveRepository.getWordsList().transformToHashMapString()
             lessonsCount = mLessons.size
             botTotalCount = botRepository.getTotalAnswers().toLong()
-            streak = streakRepository.getCurrentStreak()
-            streakLastDay = streakRepository.getStreakLastDay()
-            bioLevel = bioRepository.getLevel() ?: -1
-            bioGoal = bioRepository.getGoal() ?: -1
-            bioFrom = bioRepository.getFrom() ?: -1
-            stars = activeRepository.getStars()
-            starsCount = stars.values.sum()
-            blitzRecord = blitzRepository.getRecord()
-            stressWords = getStressWords()
-            stressCount = stressWords.size
+            addProgress()
         }
     }.getOrNull()
 
@@ -73,32 +69,36 @@ class UserServiceImpl(
         if (!internetManager.isOnline()) throw Throwable("Offline set")
         database.reference.root.child("users").child(token!!)
             .updateChildren(
-                UserApiModel.UserApiModelRequest(user).apply {
-                    hasPrem = subManager.isSub()
-                    version += 1
-                    streak = streakRepository.getCurrentStreak()
-                    streakLastDay = streakRepository.getStreakLastDay()
-                    bioLevel = bioRepository.getLevel() ?: -1
-                    bioGoal = bioRepository.getGoal() ?: -1
-                    bioFrom = bioRepository.getFrom() ?: -1
-                    stars = activeRepository.getStars()
-                    starsCount = stars.values.sum()
-                    blitzRecord = blitzRepository.getRecord()
-                    stressWords = getStressWords()
-                    stressCount = stressWords.size
-                }.toMap()
+                UserApiModel.UserApiModelRequest(
+                    UserApiModel(user).apply {
+                        hasPrem = subManager.isSub()
+                        version += 1
+                        addProgress()
+                    }
+                ).toMap()
             ).await()
     }
 
+    /** The progress is kept apart from the profile, in the repositories. */
+    private suspend fun UserApiModel.addProgress() {
+        streak = streakRepository.getCurrentStreak()
+        streakLastDay = streakRepository.getStreakLastDay()
+        bioLevel = bioRepository.getLevel() ?: -1
+        bioGoal = bioRepository.getGoal() ?: -1
+        bioFrom = bioRepository.getFrom() ?: -1
+        stars = activeRepository.getStars()
+        starsCount = stars.values.sum()
+        blitzRecord = blitzRepository.getRecord()
+        stressWords = getStressWords()
+        stressCount = stressWords.size
+    }
+
     override suspend fun setUserToCache(user: BaseUserModel) {
-        sharedPreferences.edit {
-            val json = Adapters.user.toJson(
-                UserApiModel(user).apply {
-                    hasPrem = subManager.isSub()
-                }
-            )
-            putString(KEY_USER, json)
-        }
+        storage[KEY_USER] = Adapters.user.toJson(
+            UserApiModel(user).apply {
+                hasPrem = subManager.isSub()
+            }
+        )
 
         botRepository.setDefaultTotalAnswers(user.botTotalCount.toInt())
 
@@ -155,6 +155,7 @@ class UserServiceImpl(
     private fun Map<String, String>.transformToListString(): List<String> = values.toList()
 
     private companion object {
-        private const val KEY_USER = "KEY_USER"
+        private val KEY_USER = stringPreferencesKey("KEY_USER")
+        private const val REQUEST_TIMEOUT = 10_000L
     }
 }

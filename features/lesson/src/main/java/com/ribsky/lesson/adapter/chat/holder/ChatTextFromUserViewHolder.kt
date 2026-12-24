@@ -1,7 +1,5 @@
 package com.ribsky.lesson.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
@@ -20,16 +18,5 @@ class ChatTextFromUserViewHolder(private val binding: ItemChatTextSpendingBindin
         text.text = item.text.parseAsHtml()
         text.contentDescription = "Ти: ${text.text.withSpokenStress()}"
         shapeableImageView.loadImage(photoUrl)
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): ChatTextFromUserViewHolder {
-            val binding = ItemChatTextSpendingBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatTextFromUserViewHolder(binding)
-        }
     }
 }

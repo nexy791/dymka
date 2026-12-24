@@ -1,22 +1,31 @@
 package com.ribsky.lessons.adapter.lessons.header
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
+import com.google.firebase.storage.FirebaseStorage
+import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
-import com.ribsky.lessons.adapter.diff.DiffCallbackFeed
-import com.ribsky.lessons.adapter.lessons.header.holder.HeaderViewHolder
+import com.ribsky.lessons.databinding.ItemLessonHeaderBinding
+import org.koin.java.KoinJavaComponent.inject
 
-class LessonsHeaderAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<BaseParagraphModel, HeaderViewHolder>(DiffCallbackFeed) {
+class LessonsHeaderAdapter(private val onClick: () -> Unit) :
+    BindingAdapter<BaseParagraphModel, ItemLessonHeaderBinding>(
+        ItemLessonHeaderBinding::inflate,
+        itemCallback({ it.id })
+    ) {
 
-    fun interface OnClickListener {
-        fun onClick()
-    }
+    private val storage: FirebaseStorage by inject(FirebaseStorage::class.java)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderViewHolder =
-        HeaderViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: HeaderViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemLessonHeaderBinding.bind(item: BaseParagraphModel) {
+        root.onTap { onClick() }
+        circularProgressBar.setProgressWithAnimation(item.percent)
+        circularProgressBar.contentDescription = "Пройдено ${item.percent.toInt()}%"
+        tvTitle.text = item.name
+        tvDescription.text = item.description
+        imageView.loadImage(storage.getReferenceFromUrl(item.image)) {
+            placeholder(commonDrawable.placeholder_content)
+        }
     }
 }

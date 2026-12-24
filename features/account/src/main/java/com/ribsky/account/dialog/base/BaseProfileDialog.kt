@@ -8,21 +8,21 @@ import androidx.transition.TransitionManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.account.databinding.DialogProfileBinding
 import com.ribsky.account.model.UserModel
-import com.ribsky.analytics.Analytics
 import com.ribsky.common.base.BaseSheetFullScreen
 import com.ribsky.common.utils.chip.ChipBuilder.Companion.createChip
 import com.ribsky.common.utils.ext.AnimExt.Companion.countUp
 import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndDismiss
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.SettingsNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
 import org.koin.android.ext.android.inject
-
 
 abstract class BaseProfileDialog :
     BaseSheetFullScreen<DialogProfileBinding>(DialogProfileBinding::inflate) {
@@ -44,13 +44,7 @@ abstract class BaseProfileDialog :
     }
 
     override fun initObserves() = with(viewModel) {
-        userStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> updateUi(result.data!!)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { dismiss() }
-            }
-        }
+        userStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
     }
 
     private fun initState() = with(binding.container) {
@@ -62,20 +56,8 @@ abstract class BaseProfileDialog :
     private fun initBtns() = with(binding.container) {
         binding.fabBack.onTap { dismiss() }
 
-        cardShop.onTap {
-            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_USER)
-            shopNavigation.navigate(
-                requireContext(),
-                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_USER)
-            )
-        }
-        btnShop.onTap {
-            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_USER)
-            shopNavigation.navigate(
-                requireContext(),
-                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_USER)
-            )
-        }
+        cardShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
+        btnShop.onTap { shopNavigation.open(requireContext(), ShopSource.USER) }
         btnSettings.onTap { settingsNavigation.navigate(requireContext()) }
         cardRate.onTap { betaNavigation.navigate(requireContext()) }
 

@@ -6,8 +6,8 @@ import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.LargeImageDialog
-import com.ribsky.dialogs.base.LargeImageDialog.Companion.negativeButton
-import com.ribsky.dialogs.base.LargeImageDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.negativeButton
+import com.ribsky.dialogs.base.positiveButton
 
 /**
  * @param onNextLesson null after the last lesson

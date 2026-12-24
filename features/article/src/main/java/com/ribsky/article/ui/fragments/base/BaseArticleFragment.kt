@@ -1,10 +1,20 @@
 package com.ribsky.article.ui.fragments.base
 
+import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.text.parseAsHtml
+import androidx.core.view.isGone
+import androidx.transition.TransitionManager
 import androidx.viewbinding.ViewBinding
+import com.google.android.material.transition.MaterialSharedAxis
 import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.common.alias.Inflate
 import com.ribsky.common.base.BaseFragment
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
+import dev.chrisbanes.insetter.applyInsetter
 import org.koin.java.KoinJavaComponent
 
 abstract class BaseArticleFragment<VB : ViewBinding>(inflate: Inflate<VB>) :
@@ -21,24 +31,50 @@ abstract class BaseArticleFragment<VB : ViewBinding>(inflate: Inflate<VB>) :
 
     override fun onResume() {
         super.onResume()
-        loadWithAnim()
+        showContent(true)
     }
 
     override fun onPause() {
         super.onPause()
-        clearWithAnim()
+        showContent(false)
     }
 
-    abstract fun loadWithAnim()
+    /** They come and go together with the page. */
+    protected abstract val content: List<View>
 
-    abstract fun clearWithAnim()
+    protected fun initPage(textView: TextView, top: View, bottom: View) {
+        binding.root.setBackgroundColor(background)
+        textView.text = text?.parseAsHtml()
+        textView.movementMethod = ScrollingMovementMethod()
+        top.applyInsetter { type(statusBars = true) { padding() } }
+        bottom.applyInsetter { type(navigationBars = true) { padding() } }
+    }
 
+    private fun showContent(isShown: Boolean) {
+        if (isDetached || !isAdded) return
+        TransitionManager.beginDelayedTransition(
+            binding.root as ViewGroup,
+            MaterialSharedAxis(MaterialSharedAxis.Y, isShown)
+        )
+        content.forEach { it.isGone = !isShown }
+    }
 
     companion object {
-        const val TEXT = "text"
-        const val IMAGE = "image"
-        const val BACKGROUND = "bg"
+        private const val TEXT = "text"
+        private const val IMAGE = "image"
+        private const val BACKGROUND = "bg"
+
+        fun <T : BaseArticleFragment<*>> T.withPage(
+            text: String?,
+            background: String?,
+            image: String? = null,
+        ): T = apply {
+            arguments = Bundle().apply {
+                putString(TEXT, text)
+                putString(BACKGROUND, background)
+                putString(IMAGE, image)
+            }
+        }
     }
 
 }
-

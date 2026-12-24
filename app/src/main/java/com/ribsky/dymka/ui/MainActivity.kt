@@ -3,17 +3,19 @@ package com.ribsky.dymka.ui
 import android.view.View
 import androidx.activity.addCallback
 import androidx.core.view.forEach
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.navOptions
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
-import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
-import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.glide.ImageLoader.Companion.loadAvatar
 import com.ribsky.common.utils.party.ProfileBalloonFactory
 import com.ribsky.common.utils.party.ProfileWelcomeBalloonFactory
 import com.ribsky.common.utils.reminder.StreakReminderManager
@@ -21,6 +23,7 @@ import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.streak.StreakFreezeFactory
 import com.ribsky.domain.exceptions.Exceptions
+import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.dymka.R
@@ -32,8 +35,12 @@ import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.IntroNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StreakCalendarNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
+import com.ribsky.navigation.features.createPayWallCallback
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.show
 import com.skydoves.balloon.balloon
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -77,7 +84,6 @@ class MainActivity :
         checkTopDownDialog()
     }
 
-
     private fun initToolbar() = with(binding) {
         toolBar.onBackTap {
             onBackPressedDispatcher.onBackPressed()
@@ -91,7 +97,11 @@ class MainActivity :
         bottomBar.setOnItemSelectedListener {
             bottomBar.tapFeedback()
             if (it.itemId != R.id.nav_bot) {
-                navController.navigate(it.itemId)
+                // Only the first tab stays below, else every tap keeps one more screen in the memory
+                navController.navigate(it.itemId, null, navOptions {
+                    launchSingleTop = true
+                    popUpTo(navController.graph.findStartDestination().id)
+                })
             } else {
                 botNavigation.navigate(this@MainActivity, BotNavigation.Params())
             }
@@ -123,8 +133,7 @@ class MainActivity :
         }
 
         btnPremium.onTap {
-            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_MENU)
-            openShop(Analytics.Event.PREMIUM_BUY_FROM_MENU)
+            shopNavigation.open(this@MainActivity, ShopSource.MENU)
         }
     }
 
@@ -139,8 +148,7 @@ class MainActivity :
                 freezesLeft = freeze.freezesLeft,
                 premiumFreezes = StreakRepository.PREMIUM_FREEZES.takeUnless { viewModel.isSub },
                 onPremium = {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_FREEZE)
-                    openShop(Analytics.Event.PREMIUM_BUY_FROM_FREEZE)
+                    shopNavigation.open(this@MainActivity, ShopSource.FREEZE)
                 },
                 onCalendar = { streakCalendarNavigation.navigate(supportFragmentManager) }
             ).createDialog()
@@ -158,22 +166,10 @@ class MainActivity :
         payWallNavigation.navigate(
             supportFragmentManager,
             PayWallNavigation.Params(date, viewModel.discount is BillingState.WelcomeDiscount),
-            object : PayWallNavigation.Callback {
-                override fun onDiscount() {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_PAYWALL)
-                    openShop(Analytics.Event.PREMIUM_BUY_FROM_PAYWALL)
-                }
-
-                override fun onWelcome() {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_PAYWALL_WELCOME)
-                    openShop(Analytics.Event.PREMIUM_BUY_FROM_PAYWALL_WELCOME)
-                }
-            }
+            shopNavigation.createPayWallCallback(this)
         )
     }
 
-    private fun openShop(source: Analytics.Event) =
-        shopNavigation.navigate(this, ShopNavigation.Params(source))
 
     private fun checkRateDialog() {
         if (viewModel.isShouldShowRateDialog) {
@@ -200,71 +196,27 @@ class MainActivity :
         }
     }
 
-    private fun checkTopDownTestsDialog(callback: (Boolean) -> Unit) {
-        viewModel.isNeedToShowDownTests { rTests ->
-            if (rTests.isSuccess) {
-                val users = rTests.getOrNull()!!.map {
-                    TopDialogsNavigation.UserModel(
-                        name = it.name,
-                        score = it.score,
-                        avatar = it.image,
-                        hasPrem = it.hasPrem
-                    )
-                }
-                topDialogsNavigation.navigate(
-                    supportFragmentManager,
-                    TopDialogsNavigation.Params(
-                        TopDialogsNavigation.Status.DOWN,
-                        TopDialogsNavigation.Type.TESTS,
-                        users
-                    ) {}
-                )
-            }
-            callback(rTests.isSuccess)
-        }
-    }
+    private fun checkTopDownTestsDialog(callback: (Boolean) -> Unit) =
+        viewModel.getUsersForDownByTests { callback(showTopDownDialog(TopDialogsNavigation.Type.TESTS, it)) }
 
-    private fun checkTopDownStarsDialog(callback: (Boolean) -> Unit) {
-        viewModel.isNeedToShowDownStars { rStars ->
-            if (rStars.isSuccess) {
+    private fun checkTopDownStarsDialog(callback: (Boolean) -> Unit) =
+        viewModel.getUsersForDownByStars { callback(showTopDownDialog(TopDialogsNavigation.Type.STARS, it)) }
 
-                val users = rStars.getOrNull()!!.map {
-                    TopDialogsNavigation.UserModel(
-                        name = it.name,
-                        score = it.starsCount,
-                        avatar = it.image,
-                        hasPrem = it.hasPrem
-                    )
-                }
-
-                topDialogsNavigation.navigate(
-                    supportFragmentManager,
-                    TopDialogsNavigation.Params(
-                        TopDialogsNavigation.Status.DOWN,
-                        TopDialogsNavigation.Type.STARS,
-                        users
-                    ) {}
-                )
-            }
-            callback(rStars.isSuccess)
-        }
-    }
-
+    private fun showTopDownDialog(type: TopDialogsNavigation.Type, users: List<BaseTopModel>): Boolean =
+        topDialogsNavigation.show(supportFragmentManager, TopDialogsNavigation.Status.DOWN, type, users)
 
     override fun initObs() = with(viewModel) {
         getProfile()
-        userStatus.observe(this@MainActivity) { result ->
-            when (result.status) {
-                Resource.Status.SUCCESS -> updateUi(result.data!!)
-                Resource.Status.ERROR -> {
-                    when (result.exception) {
-                        is Exceptions.AuthException -> authNavigation.navigate(this@MainActivity)
-                        else -> showErrorDialog(result.exception?.localizedMessage) { finish() }
-                    }
+        userStatus.observeResource(
+            this@MainActivity,
+            onError = {
+                when (it) {
+                    is Exceptions.AuthException -> authNavigation.navigate(this@MainActivity)
+                    else -> showErrorDialog(it?.localizedMessage) { finish() }
                 }
-
-                Resource.Status.LOADING -> {}
             }
+        ) {
+            updateUi(it)
         }
         discountStatus.observe(this@MainActivity) { result ->
             when (result.status) {
@@ -303,15 +255,9 @@ class MainActivity :
 
     private fun updateUi(user: BaseUserModel) = with(binding) {
         btnPremium.setPremium(viewModel.isSub)
-        ivAvatar.loadImage(user.image) {
-            placeholder(commonDrawable.cat)
-            error(commonDrawable.cat)
-        }
+        ivAvatar.loadAvatar(user.image)
     }
 
     override fun onSupportNavigateUp(): Boolean =
         navController.navigateUp() || super.onSupportNavigateUp()
-
-    override fun clear() {
-    }
 }

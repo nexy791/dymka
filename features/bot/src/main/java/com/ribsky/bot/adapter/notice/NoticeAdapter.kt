@@ -1,11 +1,11 @@
 package com.ribsky.bot.adapter.notice
 
 import android.text.method.LinkMovementMethod
-import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.recyclerview.widget.RecyclerView
 import com.ribsky.bot.databinding.ItemChatNoticeBinding
+import com.ribsky.common.ui.recycler.inflateItem
 
 /** The first thing in the chat. It moves away with the old messages and leaves the place to the field. */
 class NoticeAdapter : RecyclerView.Adapter<NoticeAdapter.NoticeViewHolder>() {
@@ -20,7 +20,7 @@ class NoticeAdapter : RecyclerView.Adapter<NoticeAdapter.NoticeViewHolder>() {
     override fun getItemCount(): Int = 1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = NoticeViewHolder(
-        ItemChatNoticeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        parent.inflateItem(ItemChatNoticeBinding::inflate)
     )
 
     override fun onBindViewHolder(holder: NoticeViewHolder, position: Int) {}

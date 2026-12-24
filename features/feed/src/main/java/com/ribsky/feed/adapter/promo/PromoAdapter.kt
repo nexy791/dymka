@@ -1,23 +1,29 @@
 package com.ribsky.feed.adapter.promo
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.domain.model.promo.BasePromoModel
-import com.ribsky.feed.adapter.diff.DiffCallbackPromo
-import com.ribsky.feed.adapter.promo.holder.PromoViewHolder
+import com.ribsky.feed.databinding.ItemPromoBinding
 
-class PromoAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<BasePromoModel, PromoViewHolder>(DiffCallbackPromo) {
+class PromoAdapter(private val onClick: (link: String) -> Unit) :
+    BindingAdapter<BasePromoModel, ItemPromoBinding>(
+        ItemPromoBinding::inflate,
+        itemCallback({ it }, { it.title })
+    ) {
 
-     fun interface OnClickListener {
-        fun onClick(value: String)
-
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PromoViewHolder =
-        PromoViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: PromoViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemPromoBinding.bind(item: BasePromoModel) {
+        root.onTap { onClick(item.link) }
+        materialCardView.setCardBackgroundColor(item.background.toColor())
+        tvTitle.apply {
+            text = item.title
+            setTextColor(item.color.toColor())
+        }
+        tvDescription.apply {
+            text = item.description
+            setTextColor(item.color.toColor())
+            alpha = 0.7f
+        }
     }
 }

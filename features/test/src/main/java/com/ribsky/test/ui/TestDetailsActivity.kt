@@ -1,7 +1,6 @@
 package com.ribsky.test.ui
 
 import android.annotation.SuppressLint
-import android.graphics.PorterDuff
 import android.view.MotionEvent
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
@@ -20,19 +19,22 @@ import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
-import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
-import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.core.Resource
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.ext.showIcon
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.show
 import com.ribsky.test.R
 import com.ribsky.test.adapter.test.TestAdapter
 import com.ribsky.test.databinding.ActivityTestDetailsBinding
@@ -47,7 +49,6 @@ import com.ribsky.test.utils.speakResult
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.java.KoinJavaComponent
-
 
 class TestDetailsActivity :
     BaseActivity<TestDetailsViewModel, ActivityTestDetailsBinding>(
@@ -145,13 +146,7 @@ class TestDetailsActivity :
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
 
         btnPremium.apply {
-            onTap {
-                Analytics.logEvent(Analytics.Event.PREMIUM_FROM_MENU)
-                shopNavigation.navigate(
-                    this@TestDetailsActivity,
-                    ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_MENU)
-                )
-            }
+            onTap { shopNavigation.open(this@TestDetailsActivity, ShopSource.MENU) }
             setPremium(viewModel.isSub)
         }
         fabLike.onTap(commonRaw.sound_pick) { likeTest() }
@@ -179,44 +174,33 @@ class TestDetailsActivity :
     @SuppressLint("Recycle")
     override fun initObs() = with(viewModel) {
         getProfile()
-        userStatus.observe(this@TestDetailsActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {
-                    binding.root.animateChanges()
-                    state?.showLoading()
-                }
-
-                Resource.Status.SUCCESS -> getTestInfo(testId)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
-            }
+        userStatus.observeResource(
+            this@TestDetailsActivity,
+            onLoading = ::showLoading,
+            onError = { showErrorAndFinish(it) }
+        ) {
+            getTestInfo(testId)
         }
-        testStatus.observe(this@TestDetailsActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {
-                    binding.root.animateChanges()
-                    state?.showLoading()
-                }
-
-                Resource.Status.SUCCESS -> {
-                    val test = result.data!!
-                    getContent(test)
-                    updateUi(test)
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
-            }
+        testStatus.observeResource(
+            this@TestDetailsActivity,
+            onLoading = ::showLoading,
+            onError = { showErrorAndFinish(it) }
+        ) { test ->
+            getContent(test)
+            updateUi(test)
         }
-        wordStatus.observe(this@TestDetailsActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {
-                    binding.root.animateChanges()
-                    state?.showLoading()
-                }
-
-                Resource.Status.SUCCESS -> updateList(result.data!!)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finishWithResult() }
-            }
+        wordStatus.observeResource(
+            this@TestDetailsActivity,
+            onLoading = ::showLoading,
+            onError = { showErrorDialog(it?.localizedMessage) { finishWithResult() } }
+        ) {
+            updateList(it)
         }
+    }
+
+    private fun showLoading() {
+        binding.root.animateChanges()
+        state?.showLoading()
     }
 
     private fun updateList(data: WordModel) = with(binding) {
@@ -246,15 +230,7 @@ class TestDetailsActivity :
         cardTest.isGone = false
         tvTitleCard.text = data.title
         tvDescriptionCard.text = data.description
-        tvIcon.loadImage(storage.getReferenceFromUrl(data.image)) {
-            placeholder(null)
-            error(null)
-        }
-        tvIcon.setColorFilter(
-            data.getPrimaryColor().toColor(),
-            PorterDuff.Mode.SRC_IN
-        )
-        image.setBackgroundColor(data.getBackgroundColor().toColor())
+        data.showIcon(storage, tvIcon, image)
     }
 
     private fun initBackPressed() {

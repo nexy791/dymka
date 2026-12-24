@@ -1,7 +1,8 @@
 package com.ribsky.data.repository
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.model.ActiveApiModel
 import com.ribsky.data.model.StarsApiModel
 import com.ribsky.data.service.offline.active.ActiveLessonDao
@@ -9,19 +10,19 @@ import com.ribsky.data.service.offline.stars.StarsLessonDao
 import com.ribsky.domain.repository.ActiveRepository
 
 class ActiveRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
     private val activeLessonDao: ActiveLessonDao,
     private val starsLessonDao: StarsLessonDao,
 ) : ActiveRepository {
 
-    override suspend fun getTestScore(): Int = sharedPreferences.getInt(ACTIVE_BOOKS, 0)
+    override suspend fun getTestScore(): Int = storage[ACTIVE_BOOKS] ?: 0
 
     override suspend fun addTestScore(count: Int) {
-        sharedPreferences.edit { putInt(ACTIVE_BOOKS, getTestScore() + count) }
+        storage.edit { it[ACTIVE_BOOKS] = (it[ACTIVE_BOOKS] ?: 0) + count }
     }
 
     override suspend fun setTestScore(count: Int) {
-        sharedPreferences.edit { putInt(ACTIVE_BOOKS, count) }
+        storage[ACTIVE_BOOKS] = count
     }
 
     override suspend fun addActiveLesson(id: String) {
@@ -45,14 +46,14 @@ class ActiveRepositoryImpl(
     override suspend fun getStars(): Map<String, Int> =
         starsLessonDao.get().associate { it.id to it.stars }
 
-    override suspend fun getLastLesson(): String? = sharedPreferences.getString(LAST_LESSON, null)
+    override suspend fun getLastLesson(): String? = storage[LAST_LESSON]
 
     override suspend fun setLastLesson(id: String) {
-        sharedPreferences.edit { putString(LAST_LESSON, id) }
+        storage[LAST_LESSON] = id
     }
 
     companion object {
-        private const val ACTIVE_BOOKS = "active_books"
-        private const val LAST_LESSON = "last_lesson"
+        private val ACTIVE_BOOKS = intPreferencesKey("active_books")
+        private val LAST_LESSON = stringPreferencesKey("last_lesson")
     }
 }

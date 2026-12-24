@@ -16,7 +16,7 @@ val billingDi = module {
 
     factory<SubManager> {
         SubMangerImpl(
-            sharedPreferences = get()
+            storage = get()
         )
     }
 

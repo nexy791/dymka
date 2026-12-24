@@ -1,14 +1,15 @@
 package com.ribsky.data.repository
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import com.ribsky.billing.manager.SubManager
+import com.ribsky.core.storage.Storage
 import com.ribsky.core.utils.DateUtils.Companion.getCurrentDayInMillis
 import com.ribsky.domain.repository.BotRepository
 import java.util.TimeZone
 
 class BotRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
     private val subManager: SubManager,
 ) : BotRepository {
 
@@ -17,13 +18,13 @@ class BotRepositoryImpl(
 
     // Read every time: after a sign-out the next user must not get the answers of the last one
     private val dailyAnswers: Int
-        get() = if (sharedPreferences.getLong(KEY_LAST_UPDATE_DAY, 0) == today) {
-            sharedPreferences.getInt(KEY_DAILY_ANSWERS, 0)
+        get() = if (storage[KEY_LAST_UPDATE_DAY] == today) {
+            storage[KEY_DAILY_ANSWERS] ?: 0
         } else {
             0
         }
 
-    override fun getTotalAnswers(): Int = sharedPreferences.getInt(KEY_TOTAL_ANSWERS, 0)
+    override fun getTotalAnswers(): Int = storage[KEY_TOTAL_ANSWERS] ?: 0
 
     override fun getAvailableAnswers(): Int {
         val dailyAnswers = dailyAnswers
@@ -40,15 +41,15 @@ class BotRepositoryImpl(
     override fun incrementAnswers() {
         val totalAnswers = getTotalAnswers() + 1
         val dailyAnswers = dailyAnswers + 1
-        sharedPreferences.edit {
-            putInt(KEY_TOTAL_ANSWERS, totalAnswers)
-            putInt(KEY_DAILY_ANSWERS, dailyAnswers)
-            putLong(KEY_LAST_UPDATE_DAY, today)
+        storage.edit {
+            it[KEY_TOTAL_ANSWERS] = totalAnswers
+            it[KEY_DAILY_ANSWERS] = dailyAnswers
+            it[KEY_LAST_UPDATE_DAY] = today
         }
     }
 
     override fun setDefaultTotalAnswers(defaultTotalAnswers: Int) {
-        sharedPreferences.edit { putInt(KEY_TOTAL_ANSWERS, defaultTotalAnswers) }
+        storage[KEY_TOTAL_ANSWERS] = defaultTotalAnswers
     }
 
     override fun canBotAnswer(): Boolean {
@@ -62,8 +63,8 @@ class BotRepositoryImpl(
         const val MAX_REGULAR_ANSWERS = 5
         const val MAX_PREMIUM_ANSWERS = 500
 
-        const val KEY_TOTAL_ANSWERS = "total_answers"
-        const val KEY_DAILY_ANSWERS = "daily_answers"
-        const val KEY_LAST_UPDATE_DAY = "last_update_day"
+        val KEY_TOTAL_ANSWERS = intPreferencesKey("total_answers")
+        val KEY_DAILY_ANSWERS = intPreferencesKey("daily_answers")
+        val KEY_LAST_UPDATE_DAY = longPreferencesKey("last_update_day")
     }
 }

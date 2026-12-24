@@ -5,8 +5,8 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.formatDays
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.SimpleDialog
 import com.ribsky.dialogs.base.SimpleDialog.Companion.icon
-import com.ribsky.dialogs.base.SimpleDialog.Companion.negativeButton
-import com.ribsky.dialogs.base.SimpleDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.negativeButton
+import com.ribsky.dialogs.base.positiveButton
 
 /** Explains why the streak is alive after a missed day. */
 class StreakFreezeFactory(

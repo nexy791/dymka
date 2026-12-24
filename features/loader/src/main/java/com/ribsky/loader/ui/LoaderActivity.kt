@@ -4,8 +4,8 @@ import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.auth.auth
 import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.logInWith
 import com.ribsky.analytics.Analytics
@@ -13,7 +13,7 @@ import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showGuestExitAlert
-import com.ribsky.core.Resource
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.dialogs.consent.ConsentSheet.Companion.askConsent
 import com.ribsky.domain.exceptions.Exceptions
 import com.ribsky.domain.model.user.BaseUserModel
@@ -118,30 +118,28 @@ class LoaderActivity :
 
     override fun initObs() = with(viewModel) {
         loadUser()
-        statusUser.observe(this@LoaderActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> getSubInfo(it.data!!)
-                Resource.Status.ERROR -> {
-                    when (val ex = it.exception) {
-                        is Exceptions.AuthException -> authNavigation.navigate(this@LoaderActivity)
-                        else -> showError(ex?.localizedMessage.orEmpty()) {
-                            viewModel.loadUser()
-                        }
-                    }
-                }
-            }
-        }
-        statusData.observe(this@LoaderActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> askConsent { navigateToMain() }
-                Resource.Status.ERROR -> {
-                    showError(it.exception?.localizedMessage.orEmpty()) {
+        statusUser.observeResource(
+            this@LoaderActivity,
+            onError = {
+                when (val ex = it) {
+                    is Exceptions.AuthException -> authNavigation.navigate(this@LoaderActivity)
+                    else -> showError(ex?.localizedMessage.orEmpty()) {
                         viewModel.loadUser()
                     }
                 }
             }
+        ) {
+            getSubInfo(it)
+        }
+        statusData.observeResource(
+            this@LoaderActivity,
+            onError = {
+                showError(it?.localizedMessage.orEmpty()) {
+                    viewModel.loadUser()
+                }
+            }
+        ) {
+            askConsent { navigateToMain() }
         }
     }
 

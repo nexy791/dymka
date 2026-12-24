@@ -97,20 +97,12 @@ class TestsViewModel(
         return isSub
     }
 
-    fun isNeedToShowWillUp(callback: (Result<List<BaseTopModel>>) -> Unit) {
-        viewModelScope.launch {
-            val result = topInteractor.getUsersForUpByTests()
-            if (result.size >= 2) callback.invoke(Result.success(result))
-            else callback.invoke(Result.failure(Throwable("Bad result")))
-        }
+    fun getUsersForUp(callback: (List<BaseTopModel>) -> Unit) {
+        viewModelScope.launch { callback(topInteractor.getUsersForUpByTests()) }
     }
 
-    fun isNeedToShowMore(callback: (Result<List<BaseTopModel>>) -> Unit) {
-        viewModelScope.launch {
-            val result = topInteractor.getUsersForMoreUpByTests()
-            if (result.size >= 2) callback.invoke(Result.success(result))
-            else callback.invoke(Result.failure(Throwable("Bad result")))
-        }
+    fun getUsersForMoreUp(callback: (List<BaseTopModel>) -> Unit) {
+        viewModelScope.launch { callback(topInteractor.getUsersForMoreUpByTests()) }
     }
 
 }

@@ -30,7 +30,5 @@ class BetaActivity :
     private fun sayThanks() {
         toast("Дякуємо! \uD83D\uDC99\uD83D\uDC9B")
     }
-
-    override fun initObs() {}
     override fun clear() {}
 }

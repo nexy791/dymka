@@ -11,8 +11,8 @@ import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.sound.SoundHelper
-import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
@@ -23,6 +23,8 @@ import com.ribsky.domain.model.note.BaseNoteModel
 import com.ribsky.navigation.features.NotesNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
 import com.ribsky.notes.adapter.ChatAdapter
 import com.ribsky.notes.databinding.ActivityNotesBinding
 import org.koin.android.ext.android.inject
@@ -65,13 +67,7 @@ class NotesActivity :
                     onConfirm = {},
                     onDismiss = {
                         if (!viewModel.isSub) {
-                            showBottomSheetDialog(navigateSub(viewModel.discount) {
-                                Analytics.logEvent(Analytics.Event.PREMIUM_FROM_NOTES)
-                                shopNavigation.navigate(
-                                    this@NotesActivity,
-                                    ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_NOTES)
-                                )
-                            })
+                            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@NotesActivity, ShopSource.NOTES) })
                         }
                     }
                 ).createDialog()
@@ -80,14 +76,9 @@ class NotesActivity :
     }
 
     private fun initAdapter() {
-        adapter = ChatAdapter(object : ChatAdapter.OnChatClickListener {
-            override fun onTextClick(text: String, id: Int) {
-                if (id != -1) {
-                    showSmsDialog(text, id)
-                }
-            }
+        adapter = ChatAdapter { text, id ->
+            if (id != -1) showSmsDialog(text, id)
         }
-        )
     }
 
     private fun initRecycler() = with(binding) {
@@ -122,19 +113,16 @@ class NotesActivity :
 
     override fun initObs() = with(viewModel) {
         getNotesForParagraph(paragraphId)
-        status.observe(this@NotesActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> state?.showLoading()
-                Resource.Status.SUCCESS -> {
-                    state?.showContent()
-                    updateChat(result.data!!)
-                }
-
-                Resource.Status.ERROR -> {
-                    state?.showContent()
-                    showErrorDialog(result.exception?.localizedMessage)
-                }
+        status.observeResource(
+            this@NotesActivity,
+            onLoading = { state?.showLoading() },
+            onError = {
+                state?.showContent()
+                showErrorDialog(it?.localizedMessage)
             }
+        ) {
+            state?.showContent()
+            updateChat(it)
         }
 
     }
@@ -156,13 +144,7 @@ class NotesActivity :
             showBottomSheetDialog(NoteLimitFactory(
                 onConfirm = {},
                 onDismiss = {
-                    showBottomSheetDialog(navigateSub(viewModel.discount) {
-                        Analytics.logEvent(Analytics.Event.PREMIUM_FROM_NOTES)
-                        shopNavigation.navigate(
-                            this@NotesActivity,
-                            ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_NOTES)
-                        )
-                    })
+                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@NotesActivity, ShopSource.NOTES) })
                 }
             ).createDialog())
         }

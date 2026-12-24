@@ -9,4 +9,10 @@
             <enum name="cheer" value="2" />
         </attr>
     </declare-styleable>
+    <declare-styleable name="ItemShop">
+        <attr name="shopTitle" format="string" />
+        <attr name="shopDescription" format="string" />
+        <attr name="shopIcon" format="string" />
+        <attr name="shopColor" format="color" />
+    </declare-styleable>
 </resources>

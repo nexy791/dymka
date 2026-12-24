@@ -1,3 +1,5 @@
+import com.android.build.api.dsl.LibraryExtension
+
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
     // Android Studio 2026.1.4 opens projects with AGP up to 9.4
@@ -14,4 +16,18 @@ plugins {
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
+}
+
+// The same for every Android library, the file of a module only says what is its own
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<LibraryExtension> {
+            compileSdk = AppConfig.compileSdk
+            defaultConfig.minSdk = AppConfig.minSdk
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+        }
+    }
 }

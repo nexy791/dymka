@@ -88,6 +88,8 @@ dependencies {
     implementation(project(":features:articles"))
     implementation(project(":features:article"))
 
+    implementation(Deps.crypto)
+
     releaseImplementation(Deps.firebaseAppCheckPlayIntegrity)
     debugImplementation(Deps.firebaseAppCheckDebug)
 }

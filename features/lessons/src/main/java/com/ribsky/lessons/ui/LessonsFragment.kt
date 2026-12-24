@@ -14,16 +14,16 @@ import com.google.android.material.transition.MaterialSharedAxis
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.base.BaseFragment
-import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
-import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.ext.startLoading
+import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ConnectionErrorFactory
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.offerReminders
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.stars.StarsFactory
@@ -49,7 +49,11 @@ import com.ribsky.navigation.features.NotesNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TopDialogsNavigation
+import com.ribsky.navigation.features.createPayWallCallback
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.showProgress
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -205,13 +209,7 @@ class LessonsFragment :
     private fun processStarClick(star: StarModel) {
         showBottomSheetDialog(StarsFactory(star.stars, star.allStars, negativeButtonCallback = {
             if (!viewModel.isSub) {
-                showBottomSheetDialog(navigateSub(viewModel.discount) {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_STARS)
-                    shopNavigation.navigate(
-                        requireActivity(),
-                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_STARS)
-                    )
-                })
+                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireActivity(), ShopSource.STARS) })
             }
         }
         ).createDialog())
@@ -224,31 +222,21 @@ class LessonsFragment :
 
     override fun initObs() = with(viewModel) {
         viewModel.getLessons(paragraphId)
-        lessonsStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> loadContent()
-                Resource.Status.SUCCESS -> {
-                    adapterItem?.submitList(result.data)
-                    adapterNotes?.submitList(listOf(Unit))
-                    updateStarView(result.data!!)
-                    openPickedLesson(result.data!!)
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
-            }
+        lessonsStatus.observeResource(
+            viewLifecycleOwner,
+            onLoading = ::loadContent,
+            onError = { showErrorAndGoBack(it) }
+        ) { data ->
+            adapterItem?.submitList(data)
+            adapterNotes?.submitList(listOf(Unit))
+            updateStarView(data)
+            openPickedLesson(data)
         }
-        paragraphStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                // The lessons have already shown the placeholder
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    adapterHeader?.submitList(listOf(result.data)) {
-                        // The list is compared in the background, the screen may be closed by then
-                        if (view != null) showContent()
-                    }
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
+        // The lessons have already shown the placeholder
+        paragraphStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+            adapterHeader?.submitList(listOf(it)) {
+                // The list is compared in the background, the screen may be closed by then
+                if (view != null) showContent()
             }
         }
     }
@@ -271,19 +259,12 @@ class LessonsFragment :
         )
     }
 
-
     private fun processLessonClick(model: BaseLessonModel) {
         if (internetManager.isOnline() || viewModel.isFileExists(model.content)) {
             val dialog = if (model.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
             } else if (model.hasPrem && !viewModel.isSub) {
-                navigateSub(viewModel.discount) {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_LESSON)
-                    shopNavigation.navigate(
-                        requireContext(),
-                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_LESSON)
-                    )
-                }
+                navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.LESSON) }
             } else {
                 LessonInfoDialog.newInstance(model.id) {
                     viewModel.saveLastLesson(it)
@@ -296,101 +277,27 @@ class LessonsFragment :
             }
             showBottomSheetDialog(dialog)
         } else {
-            showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
+            showConnectionError()
         }
     }
 
-    private fun showPayWall(onLater: () -> Unit) {
-        viewModel.isNeedToShowPayWall {
-            if (!isAdded) return@isNeedToShowPayWall
-            if (it.isSuccess) {
-                val param = PayWallNavigation.Params(
-                    it.getOrNull()!!,
-                    viewModel.discount is BillingState.WelcomeDiscount
-                )
-                payWallNavigation.navigate(
-                    childFragmentManager,
-                    param,
-                    object : PayWallNavigation.Callback {
-                        override fun onDiscount() {
-                            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_PAYWALL)
-                            shopNavigation.navigate(
-                                requireContext(),
-                                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_PAYWALL)
-                            )
-                        }
-
-                        override fun onWelcome() {
-                            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_PAYWALL_WELCOME)
-                            shopNavigation.navigate(
-                                requireContext(),
-                                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_PAYWALL_WELCOME)
-                            )
-                        }
-
-                        override fun onLater() = onLater()
-                    })
-            } else {
-                onLater()
-            }
-        }
+    private fun showPayWall(onLater: () -> Unit) = viewModel.isNeedToShowPayWall {
+        if (!isAdded) return@isNeedToShowPayWall
+        val date = it.getOrNull() ?: return@isNeedToShowPayWall onLater()
+        payWallNavigation.navigate(
+            childFragmentManager,
+            PayWallNavigation.Params(date, viewModel.discount is BillingState.WelcomeDiscount),
+            shopNavigation.createPayWallCallback(requireContext(), onLater)
+        )
     }
 
-    private fun showWillUp(callback: () -> Unit) {
-        viewModel.isNeedToShowWillUp {
-            // The screen was recreated while the dialog was open
-            if (!isAdded) return@isNeedToShowWillUp
-            if (it.isSuccess) {
-                val users = it.getOrNull()!!.map {
-                    TopDialogsNavigation.UserModel(
-                        name = it.name,
-                        score = it.starsCount,
-                        avatar = it.image,
-                        hasPrem = it.hasPrem
-                    )
-                }
-                topDialogsNavigation.navigate(
-                    childFragmentManager,
-                    TopDialogsNavigation.Params(
-                        TopDialogsNavigation.Status.UP,
-                        TopDialogsNavigation.Type.STARS,
-                        users,
-                        callback
-                    )
-                )
-            } else {
-                showWillMore(callback)
-            }
-        }
-    }
-
-    private fun showWillMore(callback: () -> Unit) {
-        viewModel.isNeedToShowMore {
-            if (!isAdded) return@isNeedToShowMore
-            if (it.isSuccess) {
-                val users = it.getOrNull()!!.map {
-                    TopDialogsNavigation.UserModel(
-                        name = it.name,
-                        score = it.starsCount,
-                        avatar = it.image,
-                        hasPrem = it.hasPrem
-                    )
-                }
-                topDialogsNavigation.navigate(
-                    childFragmentManager,
-                    TopDialogsNavigation.Params(
-                        TopDialogsNavigation.Status.MORE,
-                        TopDialogsNavigation.Type.STARS,
-                        users,
-                        callback
-                    )
-                )
-            } else {
-                callback()
-            }
-        }
-    }
-
+    private fun showWillUp(callback: () -> Unit) = topDialogsNavigation.showProgress(
+        this,
+        TopDialogsNavigation.Type.STARS,
+        viewModel::getUsersForUp,
+        viewModel::getUsersForMoreUp,
+        callback
+    )
 
     private fun showStarsDialog(stars: Float, starsLesson: Float, callback: () -> Unit) {
         if (starsLesson < stars) {
@@ -406,17 +313,11 @@ class LessonsFragment :
     private fun loadContent() {
         if (isLoaded) return
         binding.recyclerView.hide()
-        binding.placeholder.root.apply {
-            startShimmer()
-            show()
-        }
+        binding.placeholder.root.startLoading()
     }
 
     private fun showContent() {
-        binding.placeholder.root.apply {
-            stopShimmer()
-            hide()
-        }
+        binding.placeholder.root.stopLoading()
         binding.recyclerView.showInTurn()
     }
 

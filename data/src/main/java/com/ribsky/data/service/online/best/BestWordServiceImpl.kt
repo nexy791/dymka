@@ -1,11 +1,13 @@
 package com.ribsky.data.service.online.best
 
-import android.content.SharedPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import com.google.firebase.firestore.FirebaseFirestore
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.model.BestWordApiModel
 import com.ribsky.data.service.file.FileService
+import com.ribsky.data.service.file.readContent
 import com.ribsky.data.service.offline.best.BestWordDao
-import com.ribsky.data.utils.crypto.CryptoManager
 import com.ribsky.data.utils.moshi.Adapters
 import kotlinx.coroutines.tasks.await
 import java.util.*
@@ -13,8 +15,7 @@ import java.util.*
 class BestWordServiceImpl(
     private val db: FirebaseFirestore,
     private val fileService: FileService,
-    private val cryptoManager: CryptoManager,
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
     private val bestWordDao: BestWordDao,
 ) : BestWordService {
 
@@ -26,54 +27,36 @@ class BestWordServiceImpl(
                 .await()
 
             val link = request.data!!["link"]!!.toString()
-            val words = fileService.downloadAndGetFile(link).getOrNull()
-                ?.let { file ->
-                    val json = cryptoManager.decryptFile(file)
-                    Adapters.bestWords.fromJson(json)
-                }!!
-            words
+            fileService.readContent(link, Adapters.bestWords).getOrThrow()
         }
         return wordsResult
     }
 
     override suspend fun getCurrentBestWord(): BestWordApiModel {
-        val id = getWordIdFromSharedPref()
-        if (!isCurrentWordNeedUpdate() && id != null) {
-            val word = bestWordDao.get(id)
-            if (word != null) {
-                return word
-            } else {
-                val newId = bestWordDao.get().shuffled().first().id
-                saveWordIdToSharedPref(newId)
-            }
-        } else {
-            val newId = bestWordDao.get().shuffled().first().id
-            saveWordIdToSharedPref(newId)
-        }
+        val id = getSavedWordId()
+        if (!isCurrentWordNeedUpdate() && id != null) bestWordDao.get(id)?.let { return it }
+        saveWordId(bestWordDao.get().shuffled().first().id)
         return getCurrentBestWord()
     }
 
-    private fun saveWordIdToSharedPref(id: Int) {
-        sharedPreferences.edit().putInt(WORD, id).apply()
+    private fun saveWordId(id: Int) {
+        storage[WORD] = id
     }
 
-    private fun getWordIdFromSharedPref(): Int? = runCatching {
-        val id = sharedPreferences.getInt(WORD, -1)
-        return@runCatching if (id == -1) null else id
-    }.getOrNull()
+    private fun getSavedWordId(): Int? = storage[WORD]
 
     private fun isCurrentWordNeedUpdate(): Boolean {
-        val lastUpdate = sharedPreferences.getLong(WORD_LAST_UPDATE, 0)
+        val lastUpdate = storage[WORD_LAST_UPDATE] ?: 0
         val currentTime = Date().time
         val isNeedUpdate = currentTime - lastUpdate > 3600000
         if (isNeedUpdate) {
-            sharedPreferences.edit().putLong(WORD_LAST_UPDATE, currentTime).apply()
+            storage[WORD_LAST_UPDATE] = currentTime
         }
         return isNeedUpdate
     }
 
     companion object {
-        private const val WORD_LAST_UPDATE = "word_last_update"
-        private const val WORD = "word"
+        private val WORD_LAST_UPDATE = longPreferencesKey("word_last_update")
+        private val WORD = intPreferencesKey("word")
     }
 }

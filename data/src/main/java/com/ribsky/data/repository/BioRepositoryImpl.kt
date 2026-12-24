@@ -1,7 +1,9 @@
 package com.ribsky.data.repository
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.mapper.from.FromMapper
 import com.ribsky.data.mapper.goal.GoalMapper
 import com.ribsky.data.mapper.level.LevelMapper
@@ -14,7 +16,7 @@ import com.ribsky.domain.model.bio.BaseLevelModel
 import com.ribsky.domain.repository.BioRepository
 
 class BioRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
     private val levelMapper: LevelMapper,
     private val goalMapper: GoalMapper,
     private val fromMapper: FromMapper,
@@ -31,37 +33,30 @@ class BioRepositoryImpl(
         fromsList.map { fromMapper.map(it) }
 
     override fun saveGoal(id: Int) {
-        sharedPreferences.edit { putInt(PREF_GOAL, id) }
+        storage[PREF_GOAL] = id
     }
 
     override fun saveLevel(id: Int) {
-        sharedPreferences.edit { putInt(PREF_LEVEL, id) }
+        storage[PREF_LEVEL] = id
     }
 
     override fun saveFrom(id: Int) {
-        sharedPreferences.edit { putInt(PREF_FROM, id) }
+        storage[PREF_FROM] = id
     }
 
     override fun saveSkipped() {
-        sharedPreferences.edit { putBoolean(PREF_SKIPPED, true) }
+        storage[PREF_SKIPPED] = true
     }
 
-    override fun isSkipped(): Boolean = sharedPreferences.getBoolean(PREF_SKIPPED, false)
+    override fun isSkipped(): Boolean = storage[PREF_SKIPPED] ?: false
 
-    override fun getGoal(): Int? {
-        val goal = sharedPreferences.getInt(PREF_GOAL, -1)
-        return if (goal == -1) null else goal
-    }
+    override fun getGoal(): Int? = getPicked(PREF_GOAL)
 
-    override fun getLevel(): Int? {
-        val level = sharedPreferences.getInt(PREF_LEVEL, -1)
-        return if (level == -1) null else level
-    }
+    override fun getLevel(): Int? = getPicked(PREF_LEVEL)
 
-    override fun getFrom(): Int? {
-        val from = sharedPreferences.getInt(PREF_FROM, -1)
-        return if (from == -1) null else from
-    }
+    override fun getFrom(): Int? = getPicked(PREF_FROM)
+
+    private fun getPicked(key: Preferences.Key<Int>): Int? = storage[key].takeIf { it != -1 }
 
     override fun getGoalById(id: Int): BaseGoalModel? =
         goalsList.firstOrNull { it.id == id }?.let { goalMapper.map(it) }
@@ -98,9 +93,9 @@ class BioRepositoryImpl(
 
 
     companion object {
-        private const val PREF_GOAL = "goal"
-        private const val PREF_LEVEL = "level"
-        private const val PREF_FROM = "from"
-        private const val PREF_SKIPPED = "bio_skipped"
+        private val PREF_GOAL = intPreferencesKey("goal")
+        private val PREF_LEVEL = intPreferencesKey("level")
+        private val PREF_FROM = intPreferencesKey("from")
+        private val PREF_SKIPPED = booleanPreferencesKey("bio_skipped")
     }
 }

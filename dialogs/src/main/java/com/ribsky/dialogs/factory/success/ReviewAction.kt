@@ -1,6 +1,6 @@
 package com.ribsky.dialogs.factory.success
 
-import com.ribsky.dialogs.base.LargeImageDialog
+import com.ribsky.dialogs.base.ButtonConfig
 
 /**
  * The offer to explain the mistakes of a finished test or lesson.
@@ -14,7 +14,7 @@ class ReviewAction(
     private val onReview: () -> Unit,
 ) {
 
-    fun toButton() = LargeImageDialog.ButtonConfig(
+    fun toButton() = ButtonConfig(
         text = if (count < allCount) "Розібрати останні помилки ($count) \uD83D\uDE3A" else "Розібрати помилки ($count) \uD83D\uDE3A",
         callback = onReview
     )

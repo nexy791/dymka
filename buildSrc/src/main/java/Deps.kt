@@ -22,6 +22,7 @@ object Deps {
 
         const val koin = "4.2.2"
 
+        const val dataStore = "1.3.0"
         const val crypto = "1.1.0"
 
         const val stateDelegator = "1.7"
@@ -97,6 +98,9 @@ object Deps {
 
     const val koin = "io.insert-koin:koin-android:${Versions.koin}"
 
+    const val dataStore = "androidx.datastore:datastore-preferences:${Versions.dataStore}"
+
+    // Only to take over the data of the versions up to 3.0.4
     const val crypto = "androidx.security:security-crypto:${Versions.crypto}"
 
     const val stateDelegator = "com.redmadrobot:state-delegator:${Versions.stateDelegator}"

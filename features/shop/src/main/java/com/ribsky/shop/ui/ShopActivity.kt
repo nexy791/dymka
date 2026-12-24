@@ -1,11 +1,7 @@
 package com.ribsky.shop.ui
 
-import android.text.method.LinkMovementMethod
 import androidx.core.content.IntentCompat
-import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.revenuecat.purchases.models.StoreProduct
 import com.ribsky.analytics.Analytics
@@ -13,6 +9,7 @@ import com.ribsky.billing.BillingState
 import com.ribsky.billing.client.PurchaseState
 import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.ui.cats.CatsRow
 import com.ribsky.common.utils.ext.ActionExt.Companion.openSubscriptions
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
@@ -21,20 +18,19 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.party.Party
 import com.ribsky.common.utils.party.celebrate
-import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.cats.CatsFactory
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
-import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.navigation.features.LoaderNavigation
 import com.ribsky.navigation.features.ShareStoryNavigation
 import com.ribsky.navigation.features.ShopNavigation
-import com.ribsky.shop.adapter.cats.CatsAdapter
-import com.ribsky.shop.adapter.more.CatsMoreAdapter
 import com.ribsky.shop.databinding.ActivityShopBinding
 import com.ribsky.shop.dialogs.sub.SubDialog
+import com.ribsky.shop.utils.showSubscriptionTerms
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -58,12 +54,9 @@ class ShopActivity :
     private val itemList = mutableListOf<StoreProduct>()
     private var state: LoadingStateDelegate? = null
 
-
     private val billingClientWrapper: BillingClientWrapper by inject()
 
-    private var concatAdapter: ConcatAdapter? = null
-    private var adapterCats: CatsAdapter? = null
-    private var adapterMore: CatsMoreAdapter? = null
+    private var cats: CatsRow? = null
 
     private val callback: SubDialog.Callback = object : SubDialog.Callback {
 
@@ -88,18 +81,7 @@ class ShopActivity :
     }
 
     private fun initTop() {
-        adapterCats = CatsAdapter {
-            showBottomSheetDialog(CatsFactory().createDialog())
-        }
-        adapterMore = CatsMoreAdapter {
-            showBottomSheetDialog(CatsFactory().createDialog())
-        }
-        concatAdapter = ConcatAdapter(adapterCats, adapterMore)
-        binding.rvCats.apply {
-            layoutManager =
-                LinearLayoutManager(this@ShopActivity, LinearLayoutManager.HORIZONTAL, false)
-            adapter = concatAdapter
-        }
+        cats = CatsRow(binding.rvCats) { showBottomSheetDialog(CatsFactory().createDialog()) }
     }
 
     private fun initDiscount() = with(binding) {
@@ -139,13 +121,12 @@ class ShopActivity :
             cardDiscount.isGone = true
             cardWelcome.isGone = true
         }
-        btnSub23.onTap {
-            showBottomSheetDialog(SubDialog.newInstance(viewModel.discount, itemList, callback))
-        }
-        btnWelcome.onTap {
-            showBottomSheetDialog(SubDialog.newInstance(viewModel.discount, itemList, callback))
-        }
 
+    }
+
+    private fun initOffer() {
+        initBilling()
+        initDiscount()
     }
 
     private fun initBilling() {
@@ -172,42 +153,28 @@ class ShopActivity :
         }
     }
 
-    private fun initSubBtn() = with(binding.btnSub) {
-        onTap {
+    private fun initSubBtn() = with(binding) {
+        btnSub.onTap {
             if (viewModel.isSub) {
-                val weeklyList = listOf(
-                    BillingClientWrapper.Product.WEEKLY,
-                    BillingClientWrapper.Product.WEEKLY_LITE,
-                    BillingClientWrapper.Product.WEEKLY_FULL
-                )
-                val monthlyList = listOf(
-                    BillingClientWrapper.Product.MONTHLY,
-                    BillingClientWrapper.Product.MONTHLY_LITE,
-                    BillingClientWrapper.Product.MONTHLY_FULL
-                )
-                val yearList = listOf(
-                    BillingClientWrapper.Product.YEARLY_LITE,
-                    BillingClientWrapper.Product.YEARLY_FULL
-                )
-                val lifetimeList = listOf(
+                when (val sku = viewModel.sku) {
                     BillingClientWrapper.Product.LIFETIME,
                     BillingClientWrapper.Product.LIFETIME_LITE,
-                    BillingClientWrapper.Product.LIFETIME_FULL
-                )
-                when (val sku = viewModel.sku) {
-                    in weeklyList -> sku?.sku?.let { showCancelDialog(it) } ?: showCancelDialog("")
-                    in monthlyList -> sku?.sku?.let { showCancelDialog(it) } ?: showCancelDialog("")
-                    in yearList -> sku?.sku?.let { showCancelDialog(it) } ?: showCancelDialog("")
-                    in lifetimeList -> showCancelDialogPermanent()
-                    else -> showCancelDialog("")
+                    BillingClientWrapper.Product.LIFETIME_FULL,
+                    -> showCancelDialogPermanent()
+
+                    BillingClientWrapper.Product.PROMO, null -> showCancelDialog("")
+                    else -> showCancelDialog(sku.sku)
                 }
             } else {
-                showBottomSheetDialog(
-                    SubDialog.newInstance(viewModel.discount, itemList, callback)
-                )
+                showSubDialog()
             }
         }
+        btnSub23.onTap { showSubDialog() }
+        btnWelcome.onTap { showSubDialog() }
     }
+
+    private fun showSubDialog() =
+        showBottomSheetDialog(SubDialog.newInstance(viewModel.discount, itemList, callback))
 
     private fun initRestoreBtn() = with(binding.btnRestore) {
         onTap {
@@ -228,15 +195,7 @@ class ShopActivity :
             btnSub.text = "Оформити підписку"
             konfettiView.stop(Party.rain)
         }
-        binding.textDescription.apply {
-            movementMethod = LinkMovementMethod.getInstance()
-            text = """
-Підписка поновлюється автоматично, поки її не скасувати у налаштуваннях або в магазині.<br>
-Скасування в будь-який момент<br>
-«Назавжди» оплачується один раз і не поновлюється<br><br>
-<a href="https://ribsky.com/dymka/privacy/?lang=uk">Політика конфіденційності</a><br><a href="https://ribsky.com/dymka/rules/?lang=uk">Правила користування</a>
-            """.trimIndent().parseAsHtml()
-        }
+        textDescription.showSubscriptionTerms()
     }
 
     private fun showRestoreDialog() {
@@ -318,43 +277,12 @@ class ShopActivity :
 
     override fun initObs() = with(viewModel) {
         getUser()
-        discountStatus.observe(this@ShopActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    initBilling()
-                    initDiscount()
-                }
-
-                Resource.Status.ERROR -> {
-                    initBilling()
-                    initDiscount()
-                }
-            }
+        discountStatus.observeResource(this@ShopActivity, onError = { initOffer() }) { initOffer() }
+        userStatus.observeResource(this@ShopActivity, onError = { showErrorAndFinish(it) }) {
+            updateProfileImage(it.image)
+            getTop()
         }
-        userStatus.observe(this@ShopActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    updateProfileImage(it.data?.image)
-                    getTop()
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(it.exception?.localizedMessage) { finish() }
-            }
-        }
-        topStatus.observe(this@ShopActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> updateTop(it.data!!)
-                Resource.Status.ERROR -> {}
-            }
-        }
-    }
-
-    private fun updateTop(data: List<BaseTopModel>) {
-        adapterCats?.submitList(data)
-        adapterMore?.submitList(listOf(Unit))
+        topStatus.observeResource(this@ShopActivity, onError = {}) { cats?.show(it) }
     }
 
     private fun updateProfileImage(image: String?) {

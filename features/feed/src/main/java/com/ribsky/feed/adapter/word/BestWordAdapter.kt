@@ -1,22 +1,21 @@
 package com.ribsky.feed.adapter.word
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.domain.model.best.BaseBestWordModel
-import com.ribsky.feed.adapter.diff.DiffCallbackBestWord
-import com.ribsky.feed.adapter.word.holder.BestWordViewHolder
+import com.ribsky.feed.databinding.ItemBestWordBinding
 
-class BestWordAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<BaseBestWordModel, BestWordViewHolder>(DiffCallbackBestWord) {
+class BestWordAdapter(private val onClick: (id: Int) -> Unit) :
+    BindingAdapter<BaseBestWordModel, ItemBestWordBinding>(
+        ItemBestWordBinding::inflate,
+        itemCallback({ it }, { it.title })
+    ) {
 
-    fun interface OnClickListener {
-        fun onClick(id: Int)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BestWordViewHolder =
-        BestWordViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: BestWordViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemBestWordBinding.bind(item: BaseBestWordModel) {
+        btnNext.onTap { onClick(item.id) }
+        materialCardView.onTap { onClick(item.id) }
+        tvTitle.text = item.title
+        tvDescription.text = item.description
     }
 }

@@ -225,8 +225,6 @@ class StressActivity :
         question = state.question
     }
 
-    override fun clear() {}
-
     companion object {
         private const val PICK_SCALE = 0.08f
         private const val KEY_FAVORITES = "favorites"

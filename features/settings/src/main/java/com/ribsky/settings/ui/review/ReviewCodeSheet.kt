@@ -58,6 +58,4 @@ class ReviewCodeSheet : BaseSheet<DialogReviewCodeBinding>(DialogReviewCodeBindi
             }
         }
     }
-
-    override fun clear() {}
 }

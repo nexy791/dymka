@@ -1,7 +1,5 @@
 package com.ribsky.lesson.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
@@ -22,16 +20,5 @@ class ChatAnswerViewHolder(private val binding: ItemChatAnswerBinding) :
             callback.onHintClick()
         }
         btnNext.isGone = item.isCorrect
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): BaseViewHolder<ChatModel.Answer> {
-            val binding = ItemChatAnswerBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatAnswerViewHolder(binding)
-        }
     }
 }

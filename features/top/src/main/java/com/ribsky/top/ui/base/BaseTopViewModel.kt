@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.core.Resource
 import com.ribsky.core.mapper.ResultMapper.Companion.asResource
 import com.ribsky.domain.exceptions.Exceptions
+import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.usecase.time.GetLastTimeUseCase
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.top.model.TopModel
@@ -20,7 +21,7 @@ abstract class BaseTopViewModel(
     private val _userStatus: MutableLiveData<Resource<TopModel>> = MutableLiveData()
     val userStatus: LiveData<Resource<TopModel>> get() = _userStatus
 
-    protected val _usersStatus: MutableLiveData<Resource<List<TopModel>>> = MutableLiveData()
+    private val _usersStatus: MutableLiveData<Resource<List<TopModel>>> = MutableLiveData()
     val usersStatus: LiveData<Resource<List<TopModel>>> get() = _usersStatus
 
     private val users get() = _usersStatus.value?.data
@@ -55,5 +56,13 @@ abstract class BaseTopViewModel(
         }
     }
 
-    abstract fun loadUsers()
+    protected abstract suspend fun loadTop(): List<BaseTopModel>
+
+    fun loadUsers() {
+        viewModelScope.launch {
+            _usersStatus.value = Resource.loading()
+            val users = loadTop().mapIndexed { index, user -> TopModel(user, index + 1, type) }
+            _usersStatus.value = Resource.success(users)
+        }
+    }
 }

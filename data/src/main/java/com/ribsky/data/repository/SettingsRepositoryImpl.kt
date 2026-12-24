@@ -1,12 +1,12 @@
 package com.ribsky.data.repository
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.service.offline.time.TimeService
 import com.ribsky.domain.repository.SettingsRepository
 
 class SettingsRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
     private val timeService: TimeService,
 ) : SettingsRepository {
 
@@ -17,16 +17,14 @@ class SettingsRepositoryImpl(
         get() = timeService.getLastTimeUpdate()
 
     private fun calculateRateDialog(): Boolean {
-        val currentCount = sharedPreferences.getInt(KEY_RATE_DIALOG, 0)
+        val currentCount = storage[KEY_RATE_DIALOG] ?: 0
         if (currentCount == 4) return false
         return (currentCount == 3).also {
-            sharedPreferences.edit {
-                putInt(KEY_RATE_DIALOG, currentCount + 1)
-            }
+            storage[KEY_RATE_DIALOG] = currentCount + 1
         }
     }
 
     companion object {
-        private const val KEY_RATE_DIALOG = "KEY_RATE_DIALOG"
+        private val KEY_RATE_DIALOG = intPreferencesKey("KEY_RATE_DIALOG")
     }
 }

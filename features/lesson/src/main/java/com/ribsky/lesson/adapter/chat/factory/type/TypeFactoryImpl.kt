@@ -10,7 +10,7 @@ class TypeFactoryImpl : TypeFactory {
 
     override fun type(item: ChatModel.TextFromUser): Int = R.layout.item_chat_text_spending
 
-    override fun type(item: ChatModel.TranslateText): Int = R.layout.item_chat_translate_text
+    override fun type(item: ChatModel.TranslateText): Int = R.layout.item_chat_text
 
     override fun type(item: ChatModel.Test): Int = R.layout.item_chat_test
 

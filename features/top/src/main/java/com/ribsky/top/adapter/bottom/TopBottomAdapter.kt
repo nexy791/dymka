@@ -1,17 +1,12 @@
 package com.ribsky.top.adapter.bottom
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.top.adapter.bottom.holder.TopBottomViewHolder
-import com.ribsky.top.adapter.diff.DiffCallbackEmpty
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.top.databinding.ItemTopBottomBinding
 
+/** Tells that the list is not the whole ranking. */
 class TopBottomAdapter :
-    ListAdapter<Unit, TopBottomViewHolder>(DiffCallbackEmpty) {
+    BindingAdapter<Unit, ItemTopBottomBinding>(ItemTopBottomBinding::inflate, itemCallback({ it })) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TopBottomViewHolder =
-        TopBottomViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: TopBottomViewHolder, position: Int) {
-        holder.bind(getItem(position))
-    }
+    override fun ItemTopBottomBinding.bind(item: Unit) {}
 }

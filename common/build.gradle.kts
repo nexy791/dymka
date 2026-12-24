@@ -7,25 +7,7 @@ plugins {
 
 android {
     namespace = "com.ribsky.common"
-    compileSdk = AppConfig.compileSdk
 
-    defaultConfig {
-        minSdk = AppConfig.minSdk
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
     buildFeatures {
         viewBinding = true
     }
@@ -79,9 +61,6 @@ dependencies {
     implementation(project(":billing"))
     implementation(project(":domain"))
 
-
-    // Security
-    api(Deps.crypto)
 
     // Koin
     api(Deps.koin)

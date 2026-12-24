@@ -49,7 +49,7 @@ dymka – новий застосунок, за допомогою якого в
 - LiveData
 - Navigation component
 - Android Jetpack
-- EncryptedSharedPreferences
+- DataStore
 - OpenAI API
 
 #### Архітектура:

@@ -1,10 +1,16 @@
 package com.ribsky.data.service.online.top
 
+import com.google.android.gms.tasks.Task
+import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.GenericTypeIndicator
+import com.google.firebase.database.Query
 import com.ribsky.data.model.TopApiModel
+import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.service.user.UserService
+import com.ribsky.domain.exceptions.Exceptions
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 
 class TopServiceImpl(
     private val db: FirebaseDatabase,
@@ -13,98 +19,61 @@ class TopServiceImpl(
 
     override suspend fun loadUsers(): Result<List<TopApiModel>> {
         val user = userService.getUserFromCache()
-        val score = (user?.score ?: 0).toDouble()
-        val starsCount = (user?.starsCount ?: 0).toDouble()
-        val users = mutableListOf<TopApiModel>()
-        val type = object : GenericTypeIndicator<Map<String, TopApiModel>>() {}
-        val usersResult = runCatching {
-            val usersScore =
-                db.reference.root.child("users").orderByChild("score").limitToLast(50).get()
-            val usersStreak =
-                db.reference.root.child("users").orderByChild("streak").limitToLast(50).get()
-            val usersHasPrem =
-                db.reference.root.child("users").orderByChild("hasPrem").limitToLast(50).get()
-            val usersStars =
-                db.reference.root.child("users").orderByChild("starsCount").limitToLast(50).get()
-
-            // Most profiles have no record yet, they are left out on the server
-            val usersBlitz =
-                db.reference.root.child("users").orderByChild("blitzRecord").startAt(1.0).limitToLast(50).get()
-
-            val usersStarEnd = db.reference.root.child("users").orderByChild("starsCount")
-                .endBefore(starsCount)
-                .limitToLast(5).get()
-
-            val usersStarStart = db.reference.root.child("users").orderByChild("starsCount")
-                .startAfter(starsCount)
-                .limitToFirst(50).get()
-
-            val usersScoreEnd = db.reference.root.child("users").orderByChild("score")
-                .endBefore(score)
-                .limitToLast(5).get()
-
-            val usersScoreStart = db.reference.root.child("users").orderByChild("score")
-                .startAfter(score)
-                .limitToFirst(50).get()
-
-            users.addAll(
-                usersScore.await()
-                    .getValue(type).toUsers(TopApiModel.Type.TEST)
-            )
-            users.addAll(
-                usersStreak.await()
-                    .getValue(type).toUsers(TopApiModel.Type.STREAK)
-            )
-            users.addAll(
-                usersHasPrem.await()
-                    .getValue(type).toUsers(TopApiModel.Type.PREMIUM)
-            )
-            users.addAll(
-                usersStars.await()
-                    .getValue(type).toUsers(TopApiModel.Type.STAR)
-            )
-
-            // The rules of the database need an index for this one, the other rankings must load without it too
-            runCatching { usersBlitz.await().getValue(type) }.onSuccess {
-                users.addAll(it.toUsers(TopApiModel.Type.BLITZ))
-            }
-
-            users.addAll(
-                usersStarEnd.await()
-                    .getValue(type).toUsers(TopApiModel.Type.NEAR_STARS)
-                    .filter { it.name != user?.name && it.image != user?.image }
-                    .distinctBy { it.starsCount }
-            )
-            users.addAll(
-                usersStarStart.await()
-                    .getValue(type).toUsers(TopApiModel.Type.NEAR_STARS)
-                    .filter { it.name != user?.name && it.image != user?.image }
-                    .distinctBy { it.starsCount }
-            )
-
-            users.addAll(
-                usersScoreEnd.await()
-                    .getValue(type).toUsers(TopApiModel.Type.NEAR_TEST)
-                    .filter { it.name != user?.name && it.image != user?.image }
-                    .distinctBy { it.score }
-            )
-
-            users.addAll(
-                usersScoreStart.await()
-                    .getValue(type).toUsers(TopApiModel.Type.NEAR_TEST)
-                    .filter { it.name != user?.name && it.image != user?.image }
-                    .distinctBy { it.score }
-            )
-
-            user?.let {
-                users.add(TopApiModel.fromUserApi(it, TopApiModel.Type.NEAR_STARS))
-                users.add(TopApiModel.fromUserApi(it, TopApiModel.Type.NEAR_TEST))
-            }
-            users
+        // In a network without internet the requests never end
+        return runCatching {
+            withTimeoutOrNull(REQUEST_TIMEOUT) { loadUsers(user) } ?: throw Exceptions.NoInternetException()
         }
-        return usersResult
     }
 
-    private fun Map<String, TopApiModel>?.toUsers(type: TopApiModel.Type): List<TopApiModel> =
-        orEmpty().map { (uid, user) -> user.copy(type = type, uid = uid) }
+    private suspend fun loadUsers(user: UserApiModel?): List<TopApiModel> {
+        // All of them go at the same time
+        val usersScore = orderBy("score").limitToLast(MAX_USERS).get()
+        val usersStreak = orderBy("streak").limitToLast(MAX_USERS).get()
+        val usersHasPrem = orderBy("hasPrem").limitToLast(MAX_USERS).get()
+        val usersStars = orderBy("starsCount").limitToLast(MAX_USERS).get()
+        // Most profiles have no record yet, they are left out on the server
+        val usersBlitz = orderBy("blitzRecord").startAt(1.0).limitToLast(MAX_USERS).get()
+        val usersNearStars = loadNeighbours("starsCount", user?.starsCount)
+        val usersNearScore = loadNeighbours("score", user?.score)
+
+        return usersScore.awaitUsers(TopApiModel.Type.TEST) +
+            usersStreak.awaitUsers(TopApiModel.Type.STREAK) +
+            usersHasPrem.awaitUsers(TopApiModel.Type.PREMIUM) +
+            usersStars.awaitUsers(TopApiModel.Type.STAR) +
+            // The rules of the database need an index for this one, the other rankings must load without it too
+            runCatching { usersBlitz.awaitUsers(TopApiModel.Type.BLITZ) }.getOrDefault(emptyList()) +
+            usersNearStars.flatMap { request ->
+                request.awaitUsers(TopApiModel.Type.NEAR_STARS).without(user).distinctBy { it.starsCount }
+            } +
+            usersNearScore.flatMap { request ->
+                request.awaitUsers(TopApiModel.Type.NEAR_TEST).without(user).distinctBy { it.score }
+            } +
+            listOf(TopApiModel.Type.NEAR_STARS, TopApiModel.Type.NEAR_TEST)
+                .mapNotNull { type -> user?.let { TopApiModel.fromUserApi(it, type) } }
+    }
+
+    private fun orderBy(key: String): Query = db.reference.root.child("users").orderByChild(key)
+
+    /** The users just below and above the value. */
+    private fun loadNeighbours(key: String, value: Int?): List<Task<DataSnapshot>> {
+        val own = (value ?: 0).toDouble()
+        return listOf(
+            orderBy(key).endBefore(own).limitToLast(NEIGHBOURS).get(),
+            orderBy(key).startAfter(own).limitToFirst(MAX_USERS).get()
+        )
+    }
+
+    private suspend fun Task<DataSnapshot>.awaitUsers(type: TopApiModel.Type): List<TopApiModel> =
+        await().getValue(object : GenericTypeIndicator<Map<String, TopApiModel>>() {})
+            .orEmpty()
+            .map { (uid, user) -> user.copy(type = type, uid = uid) }
+
+    private fun List<TopApiModel>.without(user: UserApiModel?) =
+        filter { it.name != user?.name && it.image != user?.image }
+
+    private companion object {
+        const val MAX_USERS = 50
+        const val NEIGHBOURS = 5
+        const val REQUEST_TIMEOUT = 10_000L
+    }
 }

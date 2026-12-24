@@ -5,7 +5,6 @@ import android.graphics.Color
 import android.widget.ImageView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.alias.commonColor
 import com.ribsky.common.alias.commonDrawable
@@ -13,6 +12,8 @@ import com.ribsky.common.utils.ext.ResourceExt.Companion.color
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toStateList
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
 
 fun ImageView.showSaved(isSaved: Boolean) {
     setImageResource(if (isSaved) commonDrawable.ic_round_favorite_24 else commonDrawable.ic_round_favorite_border_24)
@@ -36,6 +37,5 @@ fun ShopNavigation.createLikeOffer(
     context: Context,
     discount: BillingState?,
 ): BottomSheetDialogFragment = navigateSub(discount) {
-    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_LIKE)
-    navigate(context, ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_LIKE))
+    open(context, ShopSource.LIKE)
 }

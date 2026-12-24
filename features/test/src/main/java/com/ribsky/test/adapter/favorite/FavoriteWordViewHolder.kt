@@ -1,7 +1,5 @@
 package com.ribsky.test.adapter.favorite
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import androidx.recyclerview.widget.RecyclerView
@@ -36,11 +34,5 @@ class FavoriteWordViewHolder(private val binding: ItemFavoriteWordBinding) :
             ivLike.pulse(1.25f)
             onClickListener.onLikeClick(item.id)
         }
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): FavoriteWordViewHolder = FavoriteWordViewHolder(
-            ItemFavoriteWordBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        )
     }
 }

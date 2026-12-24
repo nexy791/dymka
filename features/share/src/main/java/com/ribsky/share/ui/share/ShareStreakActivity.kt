@@ -137,8 +137,6 @@ class ShareStreakActivity :
         }
     }
 
-    override fun initObs() = with(viewModel) {}
-
     private companion object {
         const val SHORT_SCREEN_HEIGHT = 720
     }

@@ -35,11 +35,6 @@ class FullScreenDialog(
         }
     }
 
-    override fun initObserves() {
-    }
-
-    override fun clear() {
-    }
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)

@@ -1,26 +1,34 @@
 package com.ribsky.articles.adapter.articles
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.articles.adapter.diff.DiffCallbackArticles
+import androidx.core.view.isGone
+import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.articles.databinding.ItemArticleBinding
+import com.ribsky.common.R
+import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.domain.model.article.BaseArticleModel
+import org.koin.java.KoinJavaComponent.inject
 
-class ArticlesAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<BaseArticleModel, ArticlesViewHolder>(DiffCallbackArticles) {
+class ArticlesAdapter(private val onClick: (BaseArticleModel) -> Unit) :
+    BindingAdapter<BaseArticleModel, ItemArticleBinding>(
+        ItemArticleBinding::inflate,
+        itemCallback({ it }, { it.name })
+    ) {
 
+    private val storage: FirebaseStorage by inject(FirebaseStorage::class.java)
 
-    fun interface OnClickListener {
-        fun onClick(article: BaseArticleModel)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ArticlesViewHolder =
-        ArticlesViewHolder(
-            ItemArticleBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        )
-
-    override fun onBindViewHolder(holder: ArticlesViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemArticleBinding.bind(item: BaseArticleModel) {
+        root.onTap { onClick(item) }
+        tvTitle.text = item.name
+        tvDescription.text = item.description
+        imageView.loadImage(storage.getReferenceFromUrl(item.image)) {
+            error(R.drawable.placeholder)
+            placeholder(commonDrawable.placeholder_content)
+        }
+        btnPrem.isGone = !item.hasPrem
+        btnDev.isGone = !item.isInProgress()
     }
 }

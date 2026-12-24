@@ -1,7 +1,5 @@
 package com.ribsky.lesson.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.lesson.adapter.chat.ChatAdapter
@@ -20,16 +18,5 @@ class ChatImageHolderView(private val binding: ItemChatImageBinding) :
         callback: ChatAdapter.OnChatClickListener,
     ): Unit = with(binding) {
         image.loadImage(storage.getReferenceFromUrl(item.url))
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): ChatImageHolderView {
-            val binding = ItemChatImageBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatImageHolderView(binding)
-        }
     }
 }

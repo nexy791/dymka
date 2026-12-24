@@ -1,18 +1,20 @@
 package com.ribsky.settings.adapter.blocked
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.domain.model.moderation.BlockedUserModel
-import com.ribsky.settings.adapter.blocked.holder.BlockedUserViewHolder
-import com.ribsky.settings.adapter.diff.DiffCallbackBlocked
+import com.ribsky.settings.databinding.ItemBlockedUserBinding
 
 class BlockedUsersAdapter(private val onUnblock: (BlockedUserModel) -> Unit) :
-    ListAdapter<BlockedUserModel, BlockedUserViewHolder>(DiffCallbackBlocked) {
+    BindingAdapter<BlockedUserModel, ItemBlockedUserBinding>(
+        ItemBlockedUserBinding::inflate,
+        itemCallback({ it.uid })
+    ) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BlockedUserViewHolder =
-        BlockedUserViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: BlockedUserViewHolder, position: Int) {
-        holder.bind(getItem(position), onUnblock)
+    override fun ItemBlockedUserBinding.bind(item: BlockedUserModel) {
+        tvName.text = item.name
+        btnUnblock.contentDescription = "Розблокувати: ${item.name}"
+        btnUnblock.onTap { onUnblock(item) }
     }
 }

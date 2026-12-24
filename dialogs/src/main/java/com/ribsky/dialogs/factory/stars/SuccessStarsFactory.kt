@@ -40,13 +40,6 @@ class SuccessStarsFactory(
         ratingBar.stars = stars.toInt()
     }
 
-    override fun initObserves() {
-
-    }
-
-    override fun clear() {
-
-    }
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
@@ -58,5 +51,4 @@ class SuccessStarsFactory(
         fun create(stars: Float, onDismiss: (() -> Unit)): SuccessStarsFactory =
             SuccessStarsFactory(stars, onDismiss)
     }
-
 }

@@ -1,22 +1,17 @@
 package com.ribsky.lessons.adapter.stars
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.lessons.adapter.diff.DiffCallbackStar
-import com.ribsky.lessons.adapter.stars.holder.StarViewHolder
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.lessons.databinding.ItemStarsBinding
 import com.ribsky.lessons.model.StarModel
 
-class StarAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<StarModel, StarViewHolder>(DiffCallbackStar) {
+class StarAdapter(private val onClick: (StarModel) -> Unit) :
+    BindingAdapter<StarModel, ItemStarsBinding>(ItemStarsBinding::inflate, itemCallback({})) {
 
-    fun interface OnClickListener {
-        fun onClick(stars: StarModel)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StarViewHolder =
-        StarViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: StarViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemStarsBinding.bind(item: StarModel) {
+        root.onTap { onClick(item) }
+        btnTrade.onTap { onClick(item) }
+        tvCoins.text = "${item.stars}/${item.allStars}"
     }
 }

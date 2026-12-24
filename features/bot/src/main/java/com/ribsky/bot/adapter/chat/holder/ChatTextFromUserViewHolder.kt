@@ -1,7 +1,5 @@
 package com.ribsky.bot.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isInvisible
 import androidx.core.view.updatePadding
@@ -25,16 +23,5 @@ class ChatTextFromUserViewHolder(private val binding: ItemChatTextUserBinding) :
         root.updatePadding(top = if (isGroupStart) 8.px else 0)
         shapeableImageView.isInvisible = !isGroupStart
         shapeableImageView.loadImage(photoUrl)
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): ChatTextFromUserViewHolder {
-            val binding = ItemChatTextUserBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatTextFromUserViewHolder(binding)
-        }
     }
 }

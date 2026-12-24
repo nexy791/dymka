@@ -19,47 +19,16 @@ class DataRepositoryImpl(
     private val internetManager: InternetManager,
 ) : DataRepository {
 
+    // The other source is used when the first one fails
     override suspend fun getData(): Result<Unit> = runCatching {
-        if (!timeService.isNeedUpdate()) {
-            val result = loadOffline()
-            result.fold(
-                onSuccess = {
-                    return Result.success(Unit)
-                },
-                onFailure = { error ->
-                    val newResult = loadOnline()
-                    newResult.fold(
-                        onSuccess = {
-                            timeService.saveLastTimeUpdate()
-                            return Result.success(Unit)
-                        },
-                        onFailure = {
-                            return Result.failure(error)
-                        }
-                    )
-                }
-            )
-        } else {
-            val result = loadOnline()
-            result.fold(
-                onSuccess = {
-                    timeService.saveLastTimeUpdate()
-                    return Result.success(Unit)
-                },
-                onFailure = { error ->
-                    val newResult = loadOffline()
-                    newResult.fold(
-                        onSuccess = {
-                            return Result.success(Unit)
-                        },
-                        onFailure = {
-                            return Result.failure(error)
-                        }
-                    )
-                }
-            )
+        val isOnlineFirst = timeService.isNeedUpdate()
+        load(isOnlineFirst).onFailure { error ->
+            if (load(!isOnlineFirst).isFailure) throw error
         }
     }
+
+    private suspend fun load(isOnline: Boolean): Result<Unit> =
+        if (isOnline) loadOnline().onSuccess { timeService.saveLastTimeUpdate() } else loadOffline()
 
     private suspend fun loadOnline(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {

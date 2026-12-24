@@ -60,19 +60,11 @@ class MainViewModel(
         }
     }
 
-    fun isNeedToShowDownStars(callback: (Result<List<BaseTopModel>>) -> Unit) {
-        viewModelScope.launch {
-            val result = topInteractor.getUsersForDownByStars()
-            if (result.size >= 2) callback.invoke(Result.success(result))
-            else callback.invoke(Result.failure(Throwable("Bad result")))
-        }
+    fun getUsersForDownByStars(callback: (List<BaseTopModel>) -> Unit) {
+        viewModelScope.launch { callback(topInteractor.getUsersForDownByStars()) }
     }
 
-    fun isNeedToShowDownTests(callback: (Result<List<BaseTopModel>>) -> Unit) {
-        viewModelScope.launch {
-            val result = topInteractor.getUsersForDownByTests()
-            if (result.size >= 2) callback.invoke(Result.success(result))
-            else callback.invoke(Result.failure(Throwable("Bad result")))
-        }
+    fun getUsersForDownByTests(callback: (List<BaseTopModel>) -> Unit) {
+        viewModelScope.launch { callback(topInteractor.getUsersForDownByTests()) }
     }
 }

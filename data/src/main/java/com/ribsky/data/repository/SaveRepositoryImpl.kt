@@ -1,12 +1,12 @@
 package com.ribsky.data.repository
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.utils.moshi.Adapters
 import com.ribsky.domain.repository.SaveRepository
 
 class SaveRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
 ) : SaveRepository {
 
     override fun isWordAdded(wordId: String): Boolean = wordId in getWordsList()
@@ -24,7 +24,7 @@ class SaveRepositoryImpl(
     }
 
     override fun getWordsList(): List<String> {
-        val json = sharedPreferences.getString(KEY_WORDS, null) ?: ""
+        val json = storage[KEY_WORDS].orEmpty()
         return runCatching {
             val model = Adapters.saved.fromJson(json)!!
             model
@@ -46,13 +46,10 @@ class SaveRepositoryImpl(
     }
 
     private fun saveWordsList(list: List<String>) {
-        val json = Adapters.saved.toJson(list)
-        sharedPreferences.edit {
-            putString(KEY_WORDS, json)
-        }
+        storage[KEY_WORDS] = Adapters.saved.toJson(list)
     }
 
     companion object {
-        private const val KEY_WORDS = "WORDS"
+        private val KEY_WORDS = stringPreferencesKey("WORDS")
     }
 }

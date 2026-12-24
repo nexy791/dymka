@@ -1,24 +1,24 @@
 package com.ribsky.common.utils.feedback
 
 import android.content.Context
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import com.ribsky.core.storage.Storage
 
 /** What the user can switch off in the settings. Both are on at first. */
 enum class Feedback {
     SOUND, VIBRATION;
 
-    fun isOn(context: Context): Boolean = getPrefs(context).getBoolean(name, true)
+    private val key get() = booleanPreferencesKey(name)
+
+    fun isOn(context: Context): Boolean = getStorage(context)[key] ?: true
 
     fun toggle(context: Context) {
-        val isOn = isOn(context)
-        getPrefs(context).edit { putBoolean(name, !isOn) }
+        getStorage(context)[key] = !isOn(context)
     }
 
     private companion object {
 
         // Its own file: the choice stays after a sign-out, which clears the main one
-        const val PREFS = "feedback"
-
-        fun getPrefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        fun getStorage(context: Context) = Storage.of(context, "feedback")
     }
 }

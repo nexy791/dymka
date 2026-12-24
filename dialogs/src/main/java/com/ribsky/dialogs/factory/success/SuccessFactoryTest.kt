@@ -7,7 +7,7 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.formatPoints
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.LargeImageDialog
-import com.ribsky.dialogs.base.LargeImageDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.positiveButton
 
 /**
  * @param review null when there were no mistakes

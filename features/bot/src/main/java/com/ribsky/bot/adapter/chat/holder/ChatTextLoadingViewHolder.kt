@@ -1,7 +1,5 @@
 package com.ribsky.bot.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.view.isInvisible
 import com.ribsky.bot.adapter.chat.ChatAdapter
 import com.ribsky.bot.adapter.chat.decoration.AvatarDecoration
@@ -24,16 +22,5 @@ class ChatTextLoadingViewHolder(private val binding: ItemChatTypingBinding) :
         item: ChatModel,
         callback: ChatAdapter.OnChatClickListener,
     ) = with(binding) {
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): BaseViewHolder<ChatModel> {
-            val binding = ItemChatTypingBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatTextLoadingViewHolder(binding)
-        }
     }
 }

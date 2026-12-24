@@ -42,20 +42,24 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.hideKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.showKeyboard
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
 import com.ribsky.dialogs.factory.bot.BotInfoFactory
 import com.ribsky.dialogs.factory.bot.BotLimitFactory
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
+import java.util.*
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import java.util.*
 
 @SuppressLint("ClickableViewAccessibility")
 class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBinding::inflate) {
@@ -101,13 +105,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         state = LoadingStateDelegate(btnMain, btnMainLoading)
         initEditText()
         btnPremium.apply {
-            onTap {
-                Analytics.logEvent(Analytics.Event.PREMIUM_FROM_MENU)
-                shopNavigation.navigate(
-                    this@BotActivity,
-                    ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_MENU)
-                )
-            }
+            onTap { shopNavigation.open(this@BotActivity, ShopSource.MENU) }
             setPremium(viewModel.isSub)
         }
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
@@ -223,15 +221,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         BotLimitFactory(
             positiveButtonCallback = {
                 if (!viewModel.isSub) {
-                    showBottomSheetDialog(
-                        navigateSub(viewModel.discount) {
-                            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_BOT)
-                            shopNavigation.navigate(
-                                this@BotActivity,
-                                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_BOT)
-                            )
-                        }
-                    )
+                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@BotActivity, ShopSource.BOT) })
                 }
             }
         ).createDialog()
@@ -244,18 +234,11 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
 
     override fun initObs() = with(viewModel) {
         getUser()
-        userStatus.observe(this@BotActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    initAdapterAndRecycler(result.data!!.image)
-                    loadChat()
-                    getScore()
-                    binding.emptyView.isGone = true
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
-            }
+        userStatus.observeResource(this@BotActivity, onError = { showErrorAndFinish(it) }) {
+            initAdapterAndRecycler(it.image)
+            loadChat()
+            getScore()
+            binding.emptyView.isGone = true
         }
         chatStatus.observe(this@BotActivity) {
             when (it.status) {
@@ -272,16 +255,10 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                     tryToSendQuestionEarly()
                 }
 
-                Resource.Status.ERROR -> showErrorDialog(it.exception?.localizedMessage) { finish() }
+                Resource.Status.ERROR -> showErrorAndFinish(it.exception)
             }
         }
-        repliesStatus.observe(this@BotActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> updateReplies(it.data!!)
-                Resource.Status.ERROR -> updateReplies(listOf())
-            }
-        }
+        repliesStatus.observeResource(this@BotActivity, onError = { updateReplies(listOf()) }) { updateReplies(it) }
         scoreStatus.observe(this@BotActivity) {
             limitAdapter.answersLeft = it.coerceAtLeast(0)
         }
@@ -295,7 +272,6 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         }
         reviewErrorEvent.observe(this@BotActivity) { showReviewError(it) }
     }
-
 
     // The messages have their own movement
     private fun animateChanges(axis: Int, isForward: Boolean) = TransitionManager.beginDelayedTransition(

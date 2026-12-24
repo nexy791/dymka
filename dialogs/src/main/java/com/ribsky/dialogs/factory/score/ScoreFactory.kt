@@ -4,8 +4,8 @@ import com.ribsky.common.alias.commonDrawable
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.SimpleDialog
 import com.ribsky.dialogs.base.SimpleDialog.Companion.icon
-import com.ribsky.dialogs.base.SimpleDialog.Companion.negativeButton
-import com.ribsky.dialogs.base.SimpleDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.negativeButton
+import com.ribsky.dialogs.base.positiveButton
 
 /** The button is not shown without [onPremium]. */
 class ScoreFactory(

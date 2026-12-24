@@ -1,18 +1,20 @@
 package com.ribsky.shop.dialogs.sub
 
 import android.annotation.SuppressLint
-import android.text.method.LinkMovementMethod
+import android.view.View
+import android.widget.TextView
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import com.revenuecat.purchases.models.StoreProduct
 import com.revenuecat.purchases.models.googleProduct
 import com.ribsky.billing.BillingState
-import com.ribsky.billing.wrapper.BillingClientWrapper
+import com.ribsky.billing.wrapper.BillingClientWrapper.Product
 import com.ribsky.common.base.BaseSheet
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.party.Party
 import com.ribsky.common.utils.party.celebrate
 import com.ribsky.shop.databinding.DialogSubBinding
+import com.ribsky.shop.utils.showSubscriptionTerms
 
 class SubDialog(
     private val callback: Callback? = null,
@@ -37,7 +39,7 @@ class SubDialog(
         }
         initParty()
         initBtns()
-        initTexts()
+        textDescription.showSubscriptionTerms()
     }
 
     private fun initParty() {
@@ -45,112 +47,34 @@ class SubDialog(
     }
 
     private fun initBtns() = with(binding) {
-        val weekSub =
-            if (isDiscount) BillingClientWrapper.Product.WEEKLY_LITE else BillingClientWrapper.Product.WEEKLY_FULL
-        val monthSub =
-            if (isDiscount) BillingClientWrapper.Product.MONTHLY_LITE else BillingClientWrapper.Product.MONTHLY_FULL
-        val lifetimeSub =
-            if (isDiscount) BillingClientWrapper.Product.LIFETIME_LITE else BillingClientWrapper.Product.LIFETIME_FULL
-        val yearSub =
-            if (isDiscount) BillingClientWrapper.Product.YEARLY_LITE else BillingClientWrapper.Product.YEARLY_FULL
-
-        cardWeek.onTap {
-            listItems.find { it.googleProduct?.productId == weekSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
-        }
-        cardMonth.onTap {
-            listItems.find { it.googleProduct?.productId == monthSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
-        }
-        cardLifetime.onTap {
-            listItems.find { it.googleProduct?.productId == lifetimeSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
-        }
-        cardYear.onTap {
-            listItems.find { it.googleProduct?.productId == yearSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
-        }
-    }
-
-    @SuppressLint("SetTextI18n")
-    private fun initTexts() = with(binding) {
+        initCard(cardWeek, tvWeek, Product.WEEKLY_LITE, Product.WEEKLY_FULL, "на тиждень")
+        initCard(cardMonth, tvMonth, Product.MONTHLY_LITE, Product.MONTHLY_FULL, "на місяць")
+        initCard(cardYear, tvYear, Product.YEARLY_LITE, Product.YEARLY_FULL, "на рік")
+        initCard(cardLifetime, tvLifetime, Product.LIFETIME_LITE, Product.LIFETIME_FULL, "один раз")
         btnSub.isGone = isDiscount
         btnSub.onTap {
             callback?.onDiscount()
             dismiss()
         }
-        textDescription.apply {
-            movementMethod = LinkMovementMethod.getInstance()
-            text = """
-Підписка поновлюється автоматично, поки її не скасувати у налаштуваннях або в магазині.<br>
-Скасування в будь-який момент<br>
-«Назавжди» оплачується один раз і не поновлюється<br><br>
-<a href="https://ribsky.com/dymka/privacy/?lang=uk">Політика конфіденційності</a><br><a href="https://ribsky.com/dymka/rules/?lang=uk">Правила користування</a>
-            """.trimIndent().parseAsHtml()
-        }
-
-
-        val lifeTimePrice = listItems.firstOrNull {
-            if (isDiscount) {
-                it.googleProduct?.productId == BillingClientWrapper.Product.LIFETIME_LITE.sku
-            } else {
-                it.googleProduct?.productId == BillingClientWrapper.Product.LIFETIME_FULL.sku
-            }
-        }?.price?.formatted ?: ""
-
-        val yearPrice = listItems.firstOrNull {
-            if (isDiscount) {
-                it.googleProduct?.productId == BillingClientWrapper.Product.YEARLY_LITE.sku
-            } else {
-                it.googleProduct?.productId == BillingClientWrapper.Product.YEARLY_FULL.sku
-            }
-        }?.price?.formatted ?: ""
-
-        val monthPrice = listItems.firstOrNull {
-            if (isDiscount) {
-                it.googleProduct?.productId == BillingClientWrapper.Product.MONTHLY_LITE.sku
-            } else {
-                it.googleProduct?.productId == BillingClientWrapper.Product.MONTHLY_FULL.sku
-            }
-        }?.price?.formatted ?: ""
-
-        val weekPrice = listItems.firstOrNull {
-            if (isDiscount) {
-                it.googleProduct?.productId == BillingClientWrapper.Product.WEEKLY_LITE.sku
-            } else {
-                it.googleProduct?.productId == BillingClientWrapper.Product.WEEKLY_FULL.sku
-            }
-        }?.price?.formatted ?: ""
-
-        val lifeTimeDiscountSuffix =
-            if (isDiscount) "<s>" + listItems.firstOrNull {
-                it.googleProduct?.productId == BillingClientWrapper.Product.LIFETIME_FULL.sku
-            }?.price?.formatted + "</s>" else ""
-
-        val yearDiscountSuffix =
-            if (isDiscount) "<s>" + listItems.firstOrNull {
-                it.googleProduct?.productId == BillingClientWrapper.Product.YEARLY_FULL.sku
-            }?.price?.formatted + "</s>" else ""
-
-        val monthDiscountSuffix =
-            if (isDiscount) "<s>" + listItems.firstOrNull {
-                it.googleProduct?.productId == BillingClientWrapper.Product.MONTHLY_FULL.sku
-            }?.price?.formatted + "</s>" else ""
-
-        val weekDiscountSuffix =
-            if (isDiscount) "<s>" + listItems.firstOrNull {
-                it.googleProduct?.productId == BillingClientWrapper.Product.WEEKLY_FULL.sku
-            }?.price?.formatted + "</s>" else ""
-
-        tvLifetime.text = "$lifeTimeDiscountSuffix $lifeTimePrice один раз".parseAsHtml()
-        tvYear.text = "$yearDiscountSuffix $yearPrice на рік".parseAsHtml()
-        tvMonth.text = "$monthDiscountSuffix $monthPrice на місяць".parseAsHtml()
-        tvWeek.text = "$weekDiscountSuffix $weekPrice на тиждень".parseAsHtml()
-
     }
+
+    /** With the discount [lite] is sold and the price of [full] is crossed out. */
+    @SuppressLint("SetTextI18n")
+    private fun initCard(card: View, tvPrice: TextView, lite: Product, full: Product, period: String) {
+        val product = if (isDiscount) lite else full
+        // The prices may come after the dialog has opened
+        card.onTap { findItem(product)?.let(::setResultAndDismiss) }
+        val oldPrice = if (isDiscount) "<s>${findItem(full)?.price?.formatted}</s>" else ""
+        val price = findItem(product)?.price?.formatted.orEmpty()
+        tvPrice.text = "$oldPrice $price $period".parseAsHtml()
+    }
+
+    private fun findItem(product: Product) =
+        listItems.find { it.googleProduct?.productId == product.sku }
 
     private fun setResultAndDismiss(product: StoreProduct) {
         callback?.onResult(product)
         dismiss()
-    }
-
-    override fun clear() {
     }
 
     companion object {
@@ -159,8 +83,5 @@ class SubDialog(
             list: List<StoreProduct>,
             callback: Callback,
         ) = SubDialog(callback, list, isDiscount)
-    }
-
-    override fun initObserves() {
     }
 }

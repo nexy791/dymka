@@ -1,8 +1,10 @@
 package com.ribsky.dialogs.factory.error
 
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.navigation.fragment.findNavController
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.ribsky.analytics.Analytics
 import com.ribsky.dialogs.base.DialogFactory
@@ -57,5 +59,15 @@ class ErrorFactory(
         ) {
             (activity as? AppCompatActivity)?.showErrorDialog(message, onDismiss)
         }
+
+        // Without the data there is nothing to do on the screen
+        fun Fragment.showErrorAndGoBack(error: Throwable?) =
+            showErrorDialog(error?.localizedMessage) { findNavController().navigateUp() }
+
+        fun DialogFragment.showErrorAndDismiss(error: Throwable?) =
+            showErrorDialog(error?.localizedMessage) { dismiss() }
+
+        fun AppCompatActivity.showErrorAndFinish(error: Throwable?) =
+            showErrorDialog(error?.localizedMessage) { finish() }
     }
 }

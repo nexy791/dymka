@@ -1,30 +1,32 @@
 package com.ribsky.articles.ui
 
 import android.os.Bundle
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ribsky.analytics.Analytics
 import com.ribsky.articles.adapter.articles.ArticlesAdapter
 import com.ribsky.articles.adapter.categories.CategoriesAdapter
 import com.ribsky.articles.databinding.FragmentArticlesBinding
 import com.ribsky.articles.dialogs.info.ArticleInfoDialog
 import com.ribsky.common.base.BaseFragment
-import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
 import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.ext.startLoading
+import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ConnectionErrorFactory
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.article.BaseArticleModel
 import com.ribsky.navigation.features.ArticleNavigation
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -41,7 +43,6 @@ class ArticlesFragment :
     private var adapterCategories: CategoriesAdapter? = null
 
     private val internetManager: InternetManager by inject()
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,13 +81,7 @@ class ArticlesFragment :
             val dialog = if (model.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
             } else if (model.hasPrem && !viewModel.isSub) {
-                navigateSub(viewModel.discount) {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_ARTICLE)
-                    shopNavigation.navigate(
-                        requireContext(),
-                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_ARTICLE)
-                    )
-                }
+                navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.ARTICLE) }
             } else {
                 ArticleInfoDialog.newInstance(model.id) { articleId, cover ->
                     articleNavigation.navigate(
@@ -97,55 +92,35 @@ class ArticlesFragment :
             }
             showBottomSheetDialog(dialog)
         } else {
-            showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
+            showConnectionError()
         }
     }
 
     override fun initObs() = with(viewModel) {
         viewModel.getArticles()
-        articles.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> loadContent()
-                Resource.Status.SUCCESS -> {
-                    adapter?.submitList(result.data) {
-                        // The list is compared in the background, the screen may be closed by then
-                        if (view == null) return@submitList
-                        showContent()
-                        binding.recyclerView.scrollToPosition(0)
-                    }
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
+        articles.observeResource(viewLifecycleOwner, onLoading = ::loadContent, onError = { showErrorAndGoBack(it) }) {
+            adapter?.submitList(it) {
+                // The list is compared in the background, the screen may be closed by then
+                if (view == null) return@submitList
+                showContent()
+                binding.recyclerView.scrollToPosition(0)
             }
         }
-        categories.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    adapterCategories?.submitList(result.data)
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
-            }
-
-        }
+        categories.observeResource(
+            viewLifecycleOwner,
+            onError = { showErrorAndGoBack(it) }
+        ) { adapterCategories?.submitList(it) }
 
     }
 
     private fun loadContent() = with(binding) {
         recyclerView.hide()
         rvCategories.hide()
-        placeholder.root.apply {
-            startShimmer()
-            show()
-        }
+        placeholder.root.startLoading()
     }
 
     private fun showContent() = with(binding) {
-        placeholder.root.apply {
-            stopShimmer()
-            hide()
-        }
+        placeholder.root.stopLoading()
         recyclerView.showInTurn()
         rvCategories.show()
     }

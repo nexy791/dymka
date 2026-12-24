@@ -5,8 +5,8 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.formatStarsV2
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.SimpleDialog
 import com.ribsky.dialogs.base.SimpleDialog.Companion.icon
-import com.ribsky.dialogs.base.SimpleDialog.Companion.negativeButton
-import com.ribsky.dialogs.base.SimpleDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.negativeButton
+import com.ribsky.dialogs.base.positiveButton
 
 class LimitFactory(
     private var stars: Int = 0,

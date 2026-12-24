@@ -17,6 +17,8 @@ class InternetManagerImpl(
             actNw.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
             actNw.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
             actNw.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
+            // Up to Android 8.1 a VPN hides the network under it
+            actNw.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> true
             else -> false
         }
     }

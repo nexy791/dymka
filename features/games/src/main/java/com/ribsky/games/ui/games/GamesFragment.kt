@@ -1,23 +1,22 @@
 package com.ribsky.games.ui.games
 
 import android.os.Bundle
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.transition.MaterialSharedAxis
+import com.ribsky.common.base.BaseFragment
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
-import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.analytics.Analytics
-import com.ribsky.common.base.BaseFragment
-import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
 import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.ext.startLoading
+import com.ribsky.common.utils.ext.stopLoading
+import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.internet.InternetManager
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ConnectionErrorFactory
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.user.BaseUserModel
@@ -27,6 +26,9 @@ import com.ribsky.games.model.GameModel
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.GameNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -72,19 +74,13 @@ class GamesFragment :
                 if (game.isActive) {
                     adapter?.setPicked(game)
                 } else {
-                    showBottomSheetDialog(navigateSub(viewModel.discount) {
-                        Analytics.logEvent(Analytics.Event.PREMIUM_FROM_GAME)
-                        shopNavigation.navigate(
-                            requireContext(),
-                            ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_GAME)
-                        )
-                    })
+                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.GAME) })
                 }
             } else {
                 showBottomSheetDialog(ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog())
             }
         } else {
-            showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
+            showConnectionError()
         }
     }
 
@@ -93,7 +89,7 @@ class GamesFragment :
         if (internetManager.isOnline() || viewModel.isFileExists(game.content)) {
             gameNavigation.navigate(requireContext(), GameNavigation.Params(game.id))
         } else {
-            showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
+            showConnectionError()
         }
     }
 
@@ -104,49 +100,33 @@ class GamesFragment :
 
     override fun initObs() = with(viewModel) {
         getProfile()
-        userStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> loadContent()
-                Resource.Status.SUCCESS -> {
-                    updateProfile(result.data!!)
-                    getTests()
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
-            }
+        userStatus.observeResource(
+            viewLifecycleOwner,
+            onLoading = ::loadContent,
+            onError = { showErrorAndGoBack(it) }
+        ) {
+            updateProfile(it)
+            getTests()
         }
-        testStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> adapter?.submitList(result.data) {
-                    // The list is compared in the background, the screen may be closed by then
-                    if (view == null) return@submitList
-                    showContent()
-                    result.data?.firstOrNull { it.isActive && !it.isInProgress() }
-                        ?.let { adapter?.setPicked(it) }
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
+        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) { data ->
+            adapter?.submitList(data) {
+                // The list is compared in the background, the screen may be closed by then
+                if (view == null) return@submitList
+                showContent()
+                data.firstOrNull { it.isActive && !it.isInProgress() }?.let { adapter?.setPicked(it) }
             }
         }
     }
 
-
     private fun loadContent() = with(binding) {
         placeholder.root.show()
-        placeholder.shimmerViewContainer.apply {
-            startShimmer()
-            show()
-        }
+        placeholder.shimmerViewContainer.startLoading()
         container.hide()
     }
 
     private fun showContent() = with(binding) {
         placeholder.root.hide()
-        placeholder.shimmerViewContainer.apply {
-            stopShimmer()
-            hide()
-        }
+        placeholder.shimmerViewContainer.stopLoading()
         recyclerView.showInTurn()
         container.show()
     }

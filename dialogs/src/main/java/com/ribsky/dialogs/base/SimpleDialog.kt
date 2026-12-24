@@ -3,10 +3,7 @@ package com.ribsky.dialogs.base
 import android.content.DialogInterface
 import android.graphics.Color
 import android.graphics.PorterDuff
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import com.ribsky.common.base.BaseSheet
-import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.dialogs.databinding.DialogSimpleBinding
 
 class SimpleDialog(
@@ -20,28 +17,17 @@ class SimpleDialog(
         var imageColor: Int? = Color.parseColor("#90CAF9"),
 
         var icon: Icon? = null,
-        var positiveButton: ButtonConfig? = null,
-        var negativeButton: ButtonConfig? = null,
+        override var positiveButton: ButtonConfig? = null,
+        override var negativeButton: ButtonConfig? = null,
 
         var isCancelable: Boolean = true,
         var onDismiss: (() -> Unit)? = null,
-
-        )
+    ) : ButtonsConfig
 
     data class Icon(
         var icon: Int? = null,
         var color: Int = Color.parseColor("#ffffff"),
         var isAnimated: Boolean = true,
-    )
-
-    data class ButtonConfig(
-        var text: String = "",
-        var textColor: Int? = null,
-        var backgroundColor: Int? = null,
-        var isDismiss: Boolean = true,
-        var isShow: Boolean = true,
-        var icon: Int? = null,
-        var callback: (() -> Unit)? = null,
     )
 
     override fun initViews(): Unit = with(binding) {
@@ -81,45 +67,8 @@ class SimpleDialog(
             textSize = config.descriptionSize
         }
 
-        btnNext.apply {
-            config.positiveButton?.let {
-                text = it.text
-                it.textColor?.let { color -> setTextColor(color) }
-                it.backgroundColor?.let { color -> setBackgroundColor(color) }
-                it.icon?.let { icon ->
-                    setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0)
-                }
-                onTap { _ ->
-                    it.callback?.invoke()
-                    if (it.isDismiss) dismiss()
-                }
-                visibility = if (it.isShow) VISIBLE else GONE
-            } ?: run {
-                visibility = GONE
-            }
-        }
-
-        btnCancel.apply {
-            config.negativeButton?.let {
-                text = it.text
-                it.textColor?.let { color -> setTextColor(color) }
-                it.backgroundColor?.let { color -> setBackgroundColor(color) }
-                it.icon?.let { icon -> setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0) }
-                onTap { _ ->
-                    it.callback?.invoke()
-                    if (it.isDismiss) dismiss()
-                }
-                visibility = if (it.isShow) VISIBLE else GONE
-            } ?: run {
-                visibility = GONE
-            }
-        }
-    }
-
-    override fun initObserves() {
-    }
-
-    override fun clear() {
+        btnNext.bind(config.positiveButton, ::dismiss)
+        btnCancel.bind(config.negativeButton, ::dismiss)
     }
 
     override fun onDismiss(dialog: DialogInterface) {
@@ -138,16 +87,6 @@ class SimpleDialog(
         fun Config.icon(block: Icon.() -> Unit) {
             val iconConfig = Icon().apply(block)
             icon = iconConfig
-        }
-
-        fun Config.positiveButton(block: ButtonConfig.() -> Unit) {
-            val buttonConfig = ButtonConfig().apply(block)
-            positiveButton = buttonConfig
-        }
-
-        fun Config.negativeButton(block: ButtonConfig.() -> Unit) {
-            val buttonConfig = ButtonConfig().apply(block)
-            negativeButton = buttonConfig
         }
     }
 }

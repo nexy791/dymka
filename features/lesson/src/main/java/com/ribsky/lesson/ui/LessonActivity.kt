@@ -25,10 +25,10 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.hideKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.showKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.sound.SoundHelper.playSound
-import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.notes.NoteAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
@@ -41,6 +41,9 @@ import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.LessonNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.show
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -95,15 +98,7 @@ class LessonActivity :
                     positiveButtonCallback = {},
                     negativeButtonCallback = {
                         if (!viewModel.isSub) {
-                            showBottomSheetDialog(
-                                navigateSub(viewModel.discount) {
-                                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_STARS)
-                                    shopNavigation.navigate(
-                                        this@LessonActivity,
-                                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_STARS)
-                                    )
-                                }
-                            )
+                            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@LessonActivity, ShopSource.STARS) })
                         }
                     },
                 ).createDialog()
@@ -186,13 +181,7 @@ class LessonActivity :
                                     NoteLimitFactory(
                                         onConfirm = {},
                                         onDismiss = {
-                                            showBottomSheetDialog(navigateSub(viewModel.discount) {
-                                                Analytics.logEvent(Analytics.Event.PREMIUM_FROM_NOTES)
-                                                shopNavigation.navigate(
-                                                    this@LessonActivity,
-                                                    ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_NOTES)
-                                                )
-                                            })
+                                            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@LessonActivity, ShopSource.NOTES) })
                                         }
                                     ).createDialog()
                                 )
@@ -221,35 +210,24 @@ class LessonActivity :
 
     override fun initObs() = with(viewModel) {
         getUser()
-        userStatus.observe(this@LessonActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    initAdapterAndRecycler(result.data!!.image)
-                    chatStatus.value?.let(::restoreChat)
-                    getLesson(lessonId)
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage.orEmpty()) { finish() }
-            }
+        userStatus.observeResource(this@LessonActivity, onError = { showErrorAndFinish(it) }) {
+            initAdapterAndRecycler(it.image)
+            chatStatus.value?.let(::restoreChat)
+            getLesson(lessonId)
         }
-        lessonStatus.observe(this@LessonActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> getContent(result.data!!.content)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage.orEmpty()) { finish() }
-            }
-        }
-        contentStatus.observe(this@LessonActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {
-                    disableButton()
-                    state?.showLoading()
-                }
-
-                Resource.Status.SUCCESS -> state?.showContent()
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage.orEmpty()) { finish() }
-            }
+        lessonStatus.observeResource(
+            this@LessonActivity,
+            onError = { showErrorAndFinish(it) }
+        ) { getContent(it.content) }
+        contentStatus.observeResource(
+            this@LessonActivity,
+            onLoading = {
+                disableButton()
+                state?.showLoading()
+            },
+            onError = { showErrorAndFinish(it) }
+        ) {
+            state?.showContent()
         }
         chatStatus.observe(this@LessonActivity) { list ->
             updateChat(list)
@@ -377,15 +355,7 @@ class LessonActivity :
                 anchorView = if (binding.btnNext.isGone) binding.tilDescription else binding.btnNext
             }.show()
         } else {
-            showBottomSheetDialog(
-                navigateSub(viewModel.discount) {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_HINT)
-                    shopNavigation.navigate(
-                        this@LessonActivity,
-                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_HINT)
-                    )
-                }
-            )
+            showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@LessonActivity, ShopSource.HINT) })
         }
     }
 

@@ -44,6 +44,6 @@ abstract class BaseActivity<VM : ViewModel, VB : ViewBinding>(
     }
 
     abstract fun initView()
-    abstract fun initObs()
-    abstract fun clear()
+    open fun initObs() {}
+    open fun clear() {}
 }

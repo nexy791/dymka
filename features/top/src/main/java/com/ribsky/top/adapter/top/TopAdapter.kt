@@ -1,27 +1,23 @@
 package com.ribsky.top.adapter.top
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.top.adapter.diff.DiffCallbackTop
-import com.ribsky.top.adapter.top.holder.TopViewHolder
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
+import com.ribsky.top.databinding.ItemTopBinding
 import com.ribsky.top.model.TopModel
 
-class TopAdapter(
-    private val onClickListener: OnClickListener,
-) :
-    ListAdapter<TopModel, TopViewHolder>(DiffCallbackTop) {
+class TopAdapter(private val onClick: (id: Int) -> Unit) :
+    BindingAdapter<TopModel, ItemTopBinding>(ItemTopBinding::inflate, topCallback) {
 
-    fun interface OnClickListener {
-        fun onClick(id: Int)
+    override fun ItemTopBinding.bind(item: TopModel) {
+        topView.apply {
+            onTap { onClick(item.id) }
+            showUser(item.name.formatUserName(item.hasPrem), item.image, item.value, item.type.icon)
+            setPlace(item.position)
+        }
+        root.onTap { onClick(item.id) }
     }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TopViewHolder =
-        TopViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: TopViewHolder, position: Int) {
-        val item = getItem(position)
-        holder.bind(item, onClickListener)
-    }
-
-    override fun getItemViewType(position: Int): Int = getItem(position).type.type
 }
+
+internal val topCallback = itemCallback<TopModel>({ it }, { it.position })

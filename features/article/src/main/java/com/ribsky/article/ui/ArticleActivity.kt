@@ -1,5 +1,6 @@
 package com.ribsky.article.ui
 
+import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
@@ -17,10 +18,10 @@ import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.share.ShareImage
-import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.domain.model.article.slider.BaseSliderModel
 import com.ribsky.navigation.features.ArticleNavigation
@@ -40,6 +41,21 @@ class ArticleActivity :
 
     private val args by lazy { intent.extras!! }
     private val articleId by lazy { args.getString(ArticleNavigation.KEY_ARTICLE_ID)!! }
+
+    // The page to return to when the system creates the screen again
+    private var savedPage = 0
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        savedPage = savedInstanceState?.getInt(KEY_PAGE) ?: 0
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Until the content is loaded the pager has no pages
+        val isLoaded = adapter!!.itemCount > 0
+        outState.putInt(KEY_PAGE, if (isLoaded) binding.pager.currentItem else savedPage)
+    }
 
     override fun initView(): Unit = with(binding) {
         Analytics.logEvent(Analytics.Event.START_ARTICLE)
@@ -116,19 +132,19 @@ class ArticleActivity :
 
     override fun initObs() = with(viewModel) {
         getArticle(articleId)
-        articleStatus.observe(this@ArticleActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> state?.showLoading()
-                Resource.Status.SUCCESS -> getContent(result.data!!.content)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage.orEmpty()) { finish() }
-            }
+        articleStatus.observeResource(
+            this@ArticleActivity,
+            onLoading = { state?.showLoading() },
+            onError = { showErrorAndFinish(it) }
+        ) {
+            getContent(it.content)
         }
-        contentStatus.observe(this@ArticleActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> state?.showLoading()
-                Resource.Status.SUCCESS -> updateStories(result.data!!)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage.orEmpty()) { finish() }
-            }
+        contentStatus.observeResource(
+            this@ArticleActivity,
+            onLoading = { state?.showLoading() },
+            onError = { showErrorAndFinish(it) }
+        ) {
+            updateStories(it)
         }
         binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -156,6 +172,10 @@ class ArticleActivity :
         val content = data.content
         val fragments = content.mapNotNull { item -> ArticleFactory.createArticleFragment(item) }
         adapter?.setFragments(fragments)
+        if (savedPage > 0) {
+            binding.pager.setCurrentItem(savedPage, false)
+            savedPage = 0
+        }
         state?.showContent()
         binding.fabNav.isGone = false
     }
@@ -167,5 +187,7 @@ class ArticleActivity :
         shareImage = null
     }
 
-
+    private companion object {
+        const val KEY_PAGE = "KEY_PAGE"
+    }
 }

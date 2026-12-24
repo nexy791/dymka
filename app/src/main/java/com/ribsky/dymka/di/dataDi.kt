@@ -1,6 +1,6 @@
 package com.ribsky.dymka.di
 
-import android.content.Context
+import com.ribsky.core.storage.Storage
 import com.ribsky.data.repository.ActiveRepositoryImpl
 import com.ribsky.data.repository.ArticleRepositoryImpl
 import com.ribsky.data.repository.BestWordRepositoryImpl
@@ -43,8 +43,6 @@ import com.ribsky.data.service.online.top.TopService
 import com.ribsky.data.service.online.top.TopServiceImpl
 import com.ribsky.data.service.user.UserService
 import com.ribsky.data.service.user.UserServiceImpl
-import com.ribsky.data.utils.crypto.CryptoManager
-import com.ribsky.data.utils.crypto.CryptoManagerImpl
 import com.ribsky.domain.repository.ActiveRepository
 import com.ribsky.domain.repository.ArticleRepository
 import com.ribsky.domain.repository.AuthRepository
@@ -83,7 +81,7 @@ val dataDi = module {
         UserServiceImpl(
             database = get(),
             auth = get(),
-            sharedPreferences = get(),
+            storage = get(),
             activeRepository = get(),
             saveRepository = get(),
             subManager = get(),
@@ -109,7 +107,6 @@ val dataDi = module {
             lessonService = get(),
             fileService = get(),
             lessonsDao = get(),
-            cryptoManager = get(),
             mapper = get()
         )
     }
@@ -146,20 +143,14 @@ val dataDi = module {
         BestWordServiceImpl(
             db = get(),
             fileService = get(),
-            cryptoManager = get(),
-            sharedPreferences = get(),
+            storage = get(),
             bestWordDao = get()
         )
-    }
-
-    single<CryptoManager> {
-        CryptoManagerImpl(context = get())
     }
 
     single<TestRepository> {
         TestRepositoryImpl(
             testsDao = get(),
-            cryptoManager = get(),
             fileService = get(),
             testService = get(),
             mapper = get()
@@ -199,8 +190,7 @@ val dataDi = module {
         FileServiceImpl(
             context = get(),
             storage = get(),
-            internetManager = get(),
-            cryptoManager = get()
+            internetManager = get()
         )
     }
 
@@ -220,7 +210,7 @@ val dataDi = module {
     single<ClearRepository> {
         ClearRepositoryImpl(
             firebaseAuth = get(),
-            sharedPreferences = get(),
+            storage = get(),
             fileService = get(),
             bestWordDao = get(),
             lessonsDao = get(),
@@ -240,20 +230,20 @@ val dataDi = module {
         ModerationRepositoryImpl(
             database = get(),
             auth = get(),
-            blockedPreferences = androidContext().getSharedPreferences("blocked_users", Context.MODE_PRIVATE),
+            blockedStorage = Storage.of(androidContext(), "blocked_users"),
         )
     }
 
     factory<SettingsRepository> {
         SettingsRepositoryImpl(
-            sharedPreferences = get(),
+            storage = get(),
             timeService = get()
         )
     }
 
     single<ActiveRepository> {
         ActiveRepositoryImpl(
-            sharedPreferences = get(),
+            storage = get(),
             activeLessonDao = get(),
             starsLessonDao = get()
         )
@@ -261,19 +251,19 @@ val dataDi = module {
 
     single<SaveRepository> {
         SaveRepositoryImpl(
-            sharedPreferences = get(),
+            storage = get(),
         )
     }
 
     single<TimeService> {
         TimeServiceImpl(
-            sharedPreferences = get(),
+            storage = get(),
         )
     }
 
     single<BotRepository> {
         BotRepositoryImpl(
-            sharedPreferences = get(),
+            storage = get(),
             subManager = get()
         )
     }
@@ -295,7 +285,7 @@ val dataDi = module {
 
     single<StreakRepository> {
         StreakRepositoryImpl(
-            sharedPreferences = get(),
+            storage = get(),
             streakWidgetManager = get(),
             streakReminderManager = get(),
             subManager = get()
@@ -304,19 +294,19 @@ val dataDi = module {
 
     single<BlitzRepository> {
         BlitzRepositoryImpl(
-            sharedPreferences = get()
+            storage = get()
         )
     }
 
     single<StressRepository> {
         StressRepositoryImpl(
-            sharedPreferences = get()
+            storage = get()
         )
     }
 
     single<BioRepository> {
         BioRepositoryImpl(
-            sharedPreferences = get(),
+            storage = get(),
             goalMapper = get(),
             levelMapper = get(),
             fromMapper = get()
@@ -336,7 +326,6 @@ val dataDi = module {
             articleService = get(),
             fileService = get(),
             articlesDao = get(),
-            cryptoManager = get(),
             mapper = get()
         )
     }

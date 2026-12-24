@@ -1,21 +1,17 @@
 package com.ribsky.bot.adapter.reply
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.bot.adapter.reply.diff.DiffCallbackReply
+import androidx.core.text.parseAsHtml
+import com.ribsky.bot.databinding.ItemReplyBinding
+import com.ribsky.common.alias.commonRaw
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 
-class ReplyAdapter(
-    private val callback: OnReplyClickListener,
-) : ListAdapter<String, ReplyViewHolder>(DiffCallbackReply) {
+class ReplyAdapter(private val onClick: (text: String) -> Unit) :
+    BindingAdapter<String, ItemReplyBinding>(ItemReplyBinding::inflate, itemCallback({ it })) {
 
-    fun interface OnReplyClickListener {
-        fun onReplyClick(text: String)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReplyViewHolder =
-        ReplyViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: ReplyViewHolder, position: Int) {
-        holder.bind(getItem(position), callback)
+    override fun ItemReplyBinding.bind(item: String) {
+        tvReply.text = item.parseAsHtml()
+        root.onTap(commonRaw.sound_pick) { onClick(item) }
     }
 }

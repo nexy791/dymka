@@ -1,7 +1,5 @@
 package com.ribsky.settings.adapter.settings.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.ribsky.settings.databinding.ItemVersionBinding
 import com.ribsky.settings.model.Settings
@@ -13,16 +11,5 @@ class VersionViewHolder(private val binding: ItemVersionBinding) :
         tvVersion.text = "Версія ${item.version}"
         tvVersion.isSoundEffectsEnabled = false
         tvVersion.setOnClickListener { onClick() }
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): VersionViewHolder {
-            val binding = ItemVersionBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return VersionViewHolder(binding)
-        }
     }
 }

@@ -1,20 +1,20 @@
 package com.ribsky.data.repository
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import com.ribsky.core.storage.Storage
 import com.ribsky.domain.repository.BlitzRepository
 
 class BlitzRepositoryImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
 ) : BlitzRepository {
 
-    override fun getRecord(): Int = sharedPreferences.getInt(PREF_RECORD, 0)
+    override fun getRecord(): Int = storage[PREF_RECORD] ?: 0
 
     override fun setRecord(record: Int) {
-        sharedPreferences.edit { putInt(PREF_RECORD, record) }
+        storage[PREF_RECORD] = record
     }
 
     private companion object {
-        const val PREF_RECORD = "blitz_record"
+        val PREF_RECORD = intPreferencesKey("blitz_record")
     }
 }

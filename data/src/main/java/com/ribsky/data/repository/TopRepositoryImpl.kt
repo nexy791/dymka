@@ -36,30 +36,21 @@ class TopRepositoryImpl(
         return result.mapCatching { list -> list.map { topMapper.map(it) } }
     }
 
-    override suspend fun getUsersByScore(): List<BaseTopModel> {
-        val list = getVisibleUsers().filter { it.type == TopApiModel.Type.TEST }
-        return list.map { topMapper.map(it) }.sortedByDescending { it.score }
-    }
+    override suspend fun getUsersByScore(): List<BaseTopModel> = getModels(TopApiModel.Type.TEST)
 
-    override suspend fun getUsersByStreak(): List<BaseTopModel> {
-        val list = getVisibleUsers().filter { it.type == TopApiModel.Type.STREAK }
-        return list.map { topMapper.map(it) }.sortedByDescending { it.streak }
-    }
+    override suspend fun getUsersByStreak(): List<BaseTopModel> = getModels(TopApiModel.Type.STREAK)
 
-    override suspend fun getUsersByPremium(): List<BaseTopModel> {
-        val list = getVisibleUsers().filter { it.type == TopApiModel.Type.PREMIUM }
-        return list.map { topMapper.map(it) }.shuffled()
-    }
+    override suspend fun getUsersByPremium(): List<BaseTopModel> = getModels(TopApiModel.Type.PREMIUM).shuffled()
 
-    override suspend fun getUsersByStars(): List<BaseTopModel> {
-        val list = getVisibleUsers().filter { it.type == TopApiModel.Type.STAR }
-        return list.map { topMapper.map(it) }.sortedByDescending { it.starsCount }
-    }
+    override suspend fun getUsersByStars(): List<BaseTopModel> = getModels(TopApiModel.Type.STAR)
 
     override suspend fun getUsersByBlitz(): List<BaseTopModel> {
         updateOwnRecord()
-        return getUsersByType(TopApiModel.Type.BLITZ).take(MAX_USERS).map { topMapper.map(it) }
+        return getModels(TopApiModel.Type.BLITZ).take(MAX_USERS)
     }
+
+    private suspend fun getModels(type: TopApiModel.Type): List<BaseTopModel> =
+        getUsersByType(type).map { topMapper.map(it) }
 
     /** The ranking is loaded once in a few hours, but the own new record is there at once. */
     private suspend fun updateOwnRecord() {
@@ -71,186 +62,67 @@ class TopRepositoryImpl(
         topDao._insert(listOf(model))
     }
 
-    override suspend fun getUsersForUpByTests(): List<BaseTopModel> {
-        val user = getCurrentUser() ?: return emptyList()
+    override suspend fun getUsersForUpByTests(): List<BaseTopModel> = getUsersForUp(TopApiModel.Type.NEAR_TEST)
 
-        val listOfUsers = getUsersByType(TopApiModel.Type.NEAR_TEST)
+    override suspend fun getUsersForUpByStars(): List<BaseTopModel> = getUsersForUp(TopApiModel.Type.NEAR_STARS)
 
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
+    /** The user, the one who is overtaken now and the next one above them. */
+    private suspend fun getUsersForUp(type: TopApiModel.Type): List<BaseTopModel> {
+        val user = getCurrentUser()?.let { TopApiModel.fromUserApi(it, type) } ?: return emptyList()
+        val listOfUsers = getUsersByType(type)
+        val userPosition = listOfUsers.indexOfFirst { it.isSameUser(user) }
         if (userPosition == -1) return emptyList()
+        topDao._insert(listOfUsers.map { if (it.isSameUser(user)) it.withValueOf(user) else it })
+        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
+        if (user.value <= nextUser.value) return emptyList()
+        val listOfUsersNew = getUsersByType(type)
+        val userPositionNew = listOfUsersNew.indexOfFirst { it.isSameUser(user) }
+        return createModels(user, nextUser, listOfUsersNew.getOrNull(userPositionNew - 1))
+    }
 
-        topDao._insert(
-            listOfUsers.map {
-                if (it.checkIsUser(user)) it.copy(score = user.score)
-                else it
-            }
+    override suspend fun getUsersForMoreUpByTests(): List<BaseTopModel> = getUsersForMoreUp(TopApiModel.Type.NEAR_TEST)
+
+    override suspend fun getUsersForMoreUpByStars(): List<BaseTopModel> = getUsersForMoreUp(TopApiModel.Type.NEAR_STARS)
+
+    /** The user, the next one above and the one below. */
+    private suspend fun getUsersForMoreUp(type: TopApiModel.Type): List<BaseTopModel> {
+        val user = getCurrentUser()?.let { TopApiModel.fromUserApi(it, type) } ?: return emptyList()
+        val listOfUsers = getUsersByType(type)
+        val userPosition = listOfUsers.indexOfFirst { it.isSameUser(user) }
+        if (userPosition == -1) return emptyList()
+        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
+        if (user.value >= nextUser.value) return emptyList()
+        return createModels(
+            user,
+            nextUser,
+            listOfUsers.getOrNull(userPosition + 1)?.takeIf { it.value != user.value }
         )
-
-        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
-
-        val result = (user.score > nextUser.score)
-        return if (result) {
-
-            val listOfUsersNew = getUsersByType(TopApiModel.Type.NEAR_TEST)
-
-            val userPositionNew =
-                listOfUsersNew.indexOfFirst { it.checkIsUser(user) }
-
-            val futureUser = listOfUsersNew.getOrNull(userPositionNew - 1)
-
-            val list = mutableListOf<BaseTopModel>().apply {
-                add(topMapper.map(TopApiModel.fromUserApi(user, TopApiModel.Type.NEAR_TEST)))
-                add(topMapper.map(nextUser))
-                futureUser?.let { add(topMapper.map(it)) }
-            }
-            list
-        } else {
-            emptyList()
-        }
-
     }
 
-    override suspend fun getUsersForUpByStars(): List<BaseTopModel> {
-        val user = getCurrentUser() ?: return emptyList()
+    override suspend fun getUsersForDownByTests(): List<BaseTopModel> =
+        getUsersForDown(TopApiModel.Type.NEAR_TEST, overtakersByTests)
 
-        val listOfUsers = getUsersByType(TopApiModel.Type.NEAR_STARS)
+    override suspend fun getUsersForDownByStars(): List<BaseTopModel> =
+        getUsersForDown(TopApiModel.Type.NEAR_STARS, overtakersByStars)
 
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
+    /** The user, the one who has overtaken them and the next one above. */
+    private suspend fun getUsersForDown(type: TopApiModel.Type, overtakers: Set<String>): List<BaseTopModel> {
+        if (overtakers.isEmpty()) return emptyList()
+        val user = getCurrentUser()?.let { TopApiModel.fromUserApi(it, type) } ?: return emptyList()
+        val listOfUsers = getUsersByType(type)
+        val userPosition = listOfUsers.indexOfFirst { it.isSameUser(user) }
         if (userPosition == -1) return emptyList()
-
-        topDao._insert(
-            listOfUsers.map {
-                if (it.checkIsUser(user)) it.copy(starsCount = user.starsCount)
-                else it
-            }
-        )
-
-        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
-
-        val result = (user.starsCount > nextUser.starsCount)
-        return if (result) {
-
-            val listOfUsersNew = getUsersByType(TopApiModel.Type.NEAR_STARS)
-
-            val userPositionNew =
-                listOfUsersNew.indexOfFirst { it.checkIsUser(user) }
-
-            val futureUser = listOfUsersNew.getOrNull(userPositionNew - 1)
-
-            val list = mutableListOf<BaseTopModel>().apply {
-                add(topMapper.map(TopApiModel.fromUserApi(user, TopApiModel.Type.NEAR_STARS)))
-                add(topMapper.map(nextUser))
-                futureUser?.let { add(topMapper.map(it)) }
-            }
-            list
-        } else {
-            emptyList()
-        }
-    }
-
-    override suspend fun getUsersForMoreUpByTests(): List<BaseTopModel> {
-        val user = getCurrentUser() ?: return emptyList()
-        val listOfUsers = getUsersByType(TopApiModel.Type.NEAR_TEST)
-
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
-        if (userPosition == -1) return emptyList()
-
-        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
-        val prevUser = listOfUsers.getOrNull(userPosition + 1)
-        val result = (user.score < nextUser.score)
-
-        return if (result) {
-            val list = mutableListOf<BaseTopModel>().apply {
-                add(topMapper.map(TopApiModel.fromUserApi(user, TopApiModel.Type.NEAR_TEST)))
-                add(topMapper.map(nextUser))
-                prevUser?.let { if (it.score != user.score) add(topMapper.map(it)) }
-            }
-            return list
-        } else {
-            emptyList()
-        }
-    }
-
-    override suspend fun getUsersForMoreUpByStars(): List<BaseTopModel> {
-        val user = getCurrentUser() ?: return emptyList()
-        val listOfUsers = getUsersByType(TopApiModel.Type.NEAR_STARS)
-
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
-        if (userPosition == -1) return emptyList()
-
-        val nextUser = listOfUsers.getOrNull(userPosition - 1) ?: return emptyList()
-        val prevUser = listOfUsers.getOrNull(userPosition + 1)
-        val result = (user.starsCount < nextUser.starsCount)
-
-        return if (result) {
-            val list = mutableListOf<BaseTopModel>().apply {
-                add(topMapper.map(TopApiModel.fromUserApi(user, TopApiModel.Type.NEAR_STARS)))
-                add(topMapper.map(nextUser))
-                prevUser?.let { if (it.starsCount != user.starsCount) add(topMapper.map(it)) }
-            }
-            return list
-        } else {
-            emptyList()
-        }
-    }
-
-    override suspend fun getUsersForDownByTests(): List<BaseTopModel> {
-        if (overtakersByTests.isEmpty()) return emptyList()
-        val user = getCurrentUser() ?: return emptyList()
-        val listOfUsers = getUsersByType(TopApiModel.Type.NEAR_TEST)
-
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
-        if (userPosition == -1) return emptyList()
-
-        val nextUserPosition = listOfUsers.take(userPosition).indexOfLast { it.uid in overtakersByTests }
+        val nextUserPosition = listOfUsers.take(userPosition).indexOfLast { it.uid in overtakers }
         if (nextUserPosition == -1) return emptyList()
-
         val nextUser = listOfUsers[nextUserPosition]
-        val futureUser = listOfUsers.getOrNull(nextUserPosition - 1)
-        val result = (user.score < nextUser.score)
-
-        return if (result) {
-            val list = mutableListOf<BaseTopModel>().apply {
-                add(topMapper.map(TopApiModel.fromUserApi(user, TopApiModel.Type.NEAR_TEST)))
-                add(topMapper.map(nextUser))
-                futureUser?.let { add(topMapper.map(it)) }
-            }
-            overtakersByTests = emptySet()
-            overtakersByStars = emptySet()
-            return list
-        } else {
-            emptyList()
-        }
+        if (user.value >= nextUser.value) return emptyList()
+        overtakersByTests = emptySet()
+        overtakersByStars = emptySet()
+        return createModels(user, nextUser, listOfUsers.getOrNull(nextUserPosition - 1))
     }
 
-    override suspend fun getUsersForDownByStars(): List<BaseTopModel> {
-        if (overtakersByStars.isEmpty()) return emptyList()
-        val user = getCurrentUser() ?: return emptyList()
-        val listOfUsers = getUsersByType(TopApiModel.Type.NEAR_STARS)
-
-        val userPosition = listOfUsers.indexOfFirst { it.checkIsUser(user) }
-        if (userPosition == -1) return emptyList()
-
-        val nextUserPosition = listOfUsers.take(userPosition).indexOfLast { it.uid in overtakersByStars }
-        if (nextUserPosition == -1) return emptyList()
-
-        val nextUser = listOfUsers[nextUserPosition]
-        val futureUser = listOfUsers.getOrNull(nextUserPosition - 1)
-        val result = (user.starsCount < nextUser.starsCount)
-
-        return if (result) {
-            val list = mutableListOf<BaseTopModel>().apply {
-                add(topMapper.map(TopApiModel.fromUserApi(user, TopApiModel.Type.NEAR_STARS)))
-                add(topMapper.map(nextUser))
-                futureUser?.let { add(topMapper.map(it)) }
-            }
-            overtakersByTests = emptySet()
-            overtakersByStars = emptySet()
-            return list
-        } else {
-            emptyList()
-        }
-    }
+    private fun createModels(user: TopApiModel, nextUser: TopApiModel, otherUser: TopApiModel?): List<BaseTopModel> =
+        listOfNotNull(user, nextUser, otherUser).map { topMapper.map(it) }
 
 
     override suspend fun getUser(id: Int): BaseTopModel = topMapper.map(topDao.get(id))
@@ -266,21 +138,23 @@ class TopRepositoryImpl(
         return topDao.get().filter { it.uid !in blockedUsers }
     }
 
-    private suspend fun getUsersByType(type: TopApiModel.Type): List<TopApiModel> {
-        val list = getVisibleUsers().filter { it.type == type }
-        return list.sortedByDescending {
-            when (type) {
-                TopApiModel.Type.TEST -> it.score
-                TopApiModel.Type.LESSON -> it.starsCount
-                TopApiModel.Type.STREAK -> it.streak
-                TopApiModel.Type.STAR -> it.starsCount
-                TopApiModel.Type.NEAR_STARS -> it.starsCount
-                TopApiModel.Type.NEAR_TEST -> it.score
-                TopApiModel.Type.PREMIUM -> 0
-                TopApiModel.Type.BLITZ -> it.blitzRecord
-            }
+    private suspend fun getUsersByType(type: TopApiModel.Type): List<TopApiModel> =
+        getVisibleUsers().filter { it.type == type }.sortedByDescending { it.value }
+
+    /** The number that the users of this ranking are compared by. */
+    private val TopApiModel.value: Int
+        get() = when (type) {
+            TopApiModel.Type.TEST, TopApiModel.Type.NEAR_TEST -> score
+            TopApiModel.Type.LESSON, TopApiModel.Type.STAR, TopApiModel.Type.NEAR_STARS -> starsCount
+            TopApiModel.Type.STREAK -> streak
+            TopApiModel.Type.BLITZ -> blitzRecord
+            TopApiModel.Type.PREMIUM, null -> 0
         }
-    }
+
+    private fun TopApiModel.withValueOf(user: TopApiModel): TopApiModel =
+        if (type == TopApiModel.Type.NEAR_TEST) copy(score = user.score) else copy(starsCount = user.starsCount)
+
+    private fun TopApiModel.isSameUser(user: TopApiModel): Boolean = name == user.name && image == user.image
 
     private suspend fun getUsersBelow(type: TopApiModel.Type): Set<String> {
         val user = getCurrentUser() ?: return emptySet()

@@ -3,44 +3,17 @@ package com.ribsky.top.view
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.widget.FrameLayout
-import com.ribsky.common.alias.commonDrawable
-import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.top.databinding.LayoutTopMeBinding
-import com.ribsky.top.utils.getSpokenScore
 
 class LayoutTopViewMe @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-) : FrameLayout(context, attrs, defStyleAttr) {
+) : BaseTopView(context, attrs, defStyleAttr) {
 
-    private var binding: LayoutTopMeBinding? = null
+    private val binding = LayoutTopMeBinding.inflate(LayoutInflater.from(context), this, true)
 
-    init {
-        binding = LayoutTopMeBinding.inflate(LayoutInflater.from(context), this, true)
-    }
-
-    fun setUsername(username: String) {
-        binding?.tvName?.text = username
-    }
-
-    fun setPhoto(photo: String) {
-        binding?.ivAccount?.loadImage(photo) {
-            placeholder(commonDrawable.cat)
-            error(commonDrawable.cat)
-        }
-    }
-
-    fun setScore(score: Int) {
-        binding?.btnPlace?.text = score.toString()
-    }
-
-    fun setScoreDrawable(drawable: Int) {
-        binding?.btnPlace?.apply {
-            setIconResource(drawable)
-            contentDescription = getSpokenScore(text.toString().toIntOrNull() ?: 0, drawable)
-        }
-    }
-
+    override val tvName get() = binding.tvName
+    override val ivAccount get() = binding.ivAccount
+    override val btnPlace get() = binding.btnPlace
 }

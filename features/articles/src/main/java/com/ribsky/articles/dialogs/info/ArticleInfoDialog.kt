@@ -9,9 +9,9 @@ import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndDismiss
 import com.ribsky.domain.model.article.BaseArticleModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.java.KoinJavaComponent.inject
@@ -52,16 +52,8 @@ class ArticleInfoDialog(
 
     override fun initObserves() = with(viewModel) {
         articleId?.let { getLesson(it) }
-        articleStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.SUCCESS -> updateUi(result.data!!)
-                Resource.Status.LOADING -> {}
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { dismiss() }
-            }
-        }
+        articleStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
     }
-
-    override fun clear() {}
 
     companion object {
         private const val KEY_ARTICLE_ID = "KEY_ARTICLE_ID"

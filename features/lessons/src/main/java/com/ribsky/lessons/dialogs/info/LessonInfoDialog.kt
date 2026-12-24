@@ -5,8 +5,8 @@ import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.getInitials
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndDismiss
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.lessons.databinding.DialogLessonInfoBinding
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -42,16 +42,8 @@ class LessonInfoDialog(
 
     override fun initObserves() = with(viewModel) {
         lessonId?.let { getLesson(it) }
-        lessonStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.SUCCESS -> updateUi(result.data!!)
-                Resource.Status.LOADING -> {}
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { dismiss() }
-            }
-        }
+        lessonStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndDismiss(it) }) { updateUi(it) }
     }
-
-    override fun clear() {}
 
     companion object {
         private const val KEY_LESSON_ID = "KEY_LESSON_ID"

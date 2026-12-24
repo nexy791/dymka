@@ -18,7 +18,7 @@ import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
-import com.ribsky.core.Resource
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.dialogs.consent.ConsentSheet.Companion.askConsent
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.navigation.features.LoaderNavigation
@@ -74,24 +74,20 @@ class AuthActivity :
     }
 
     override fun initObs() = with(viewModel) {
-        authStatus.observe(this@AuthActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {
-                    TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
-                    state!!.showLoading()
-                }
-
-                Resource.Status.SUCCESS -> {
-                    Analytics.logEvent(Analytics.Event.PASS_AUTH)
-                    loaderNavigation.navigate(this@AuthActivity)
-                }
-
-                Resource.Status.ERROR -> {
-                    hideLoading()
-                    Analytics.logEvent(Analytics.Event.ERROR_AUTH_SERVER)
-                    showErrorDialog(result.exception?.localizedMessage)
-                }
+        authStatus.observeResource(
+            this@AuthActivity,
+            onLoading = {
+                TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
+                state!!.showLoading()
+            },
+            onError = {
+                hideLoading()
+                Analytics.logEvent(Analytics.Event.ERROR_AUTH_SERVER)
+                showErrorDialog(it?.localizedMessage)
             }
+        ) {
+            Analytics.logEvent(Analytics.Event.PASS_AUTH)
+            loaderNavigation.navigate(this@AuthActivity)
         }
     }
 

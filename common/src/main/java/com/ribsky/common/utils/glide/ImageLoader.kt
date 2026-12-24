@@ -26,6 +26,12 @@ class ImageLoader {
                 .into(this)
         }
 
+        /** The photo of a user, the cat while it loads. */
+        fun ImageView.loadAvatar(url: String) = loadImage(url) {
+            placeholder(commonDrawable.cat)
+            error(commonDrawable.cat)
+        }
+
         inline fun ImageView.loadImage(
             storageReference: StorageReference,
             transformation: Transformation<Bitmap>? = null,

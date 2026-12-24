@@ -1,20 +1,23 @@
 package com.ribsky.analytics
 
 import android.content.Context
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import com.google.firebase.Firebase
 import com.google.firebase.analytics.analytics
 import com.google.firebase.crashlytics.crashlytics
+import com.ribsky.core.storage.Storage
 
 /** What the app may send. The manifest keeps both off until the user allows them. */
 enum class Consent {
     STATISTICS, CRASHES;
 
-    fun isAllowed(context: Context): Boolean = getPrefs(context).getBoolean(name, false)
+    private val key get() = booleanPreferencesKey(name)
+
+    fun isAllowed(context: Context): Boolean = getStorage(context)[key] ?: false
 
     // Firebase remembers the choice between launches
     fun set(context: Context, isAllowed: Boolean) {
-        getPrefs(context).edit { putBoolean(name, isAllowed) }
+        getStorage(context)[key] = isAllowed
         when (this) {
             STATISTICS -> setStatistics(isAllowed)
             CRASHES -> setCrashes(isAllowed)
@@ -35,12 +38,9 @@ enum class Consent {
 
     companion object {
 
+        fun isAsked(context: Context): Boolean = entries.all { getStorage(context)[it.key] != null }
+
         // Its own file: the choice stays after a sign-out, which clears the main one
-        private const val PREFS = "consent"
-
-        fun isAsked(context: Context): Boolean = entries.all { getPrefs(context).contains(it.name) }
-
-        private fun getPrefs(context: Context) =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        private fun getStorage(context: Context) = Storage.of(context, "consent")
     }
 }

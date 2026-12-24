@@ -1,7 +1,5 @@
 package com.ribsky.lesson.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import android.widget.TextView
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
@@ -33,16 +31,5 @@ class ChatMistakeViewHolder(private val binding: ItemChatMistakeBinding) :
             }
         }
         text.setDisableHighlight(!item.isActive)
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): ChatMistakeViewHolder {
-            val binding = ItemChatMistakeBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatMistakeViewHolder(binding)
-        }
     }
 }

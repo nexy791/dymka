@@ -53,6 +53,6 @@ abstract class BaseSheet<VB : ViewBinding>(
     }
 
     abstract fun initViews()
-    abstract fun initObserves()
-    abstract fun clear()
+    open fun initObserves() {}
+    open fun clear() {}
 }

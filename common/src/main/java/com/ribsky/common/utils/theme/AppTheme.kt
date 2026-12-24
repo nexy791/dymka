@@ -4,7 +4,8 @@ import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ribsky.core.storage.Storage
 
 enum class AppTheme(val title: String) {
     SYSTEM("Як у системі"),
@@ -13,17 +14,15 @@ enum class AppTheme(val title: String) {
 
     companion object {
 
-        // Its own file: the choice stays after a sign-out, which clears the main one
-        private const val PREFS = "theme"
-        private const val PREF_THEME = "theme"
+        private val PREF_THEME = stringPreferencesKey("theme")
 
         fun get(context: Context): AppTheme =
-            getPrefs(context).getString(PREF_THEME, null)
+            getStorage(context)[PREF_THEME]
                 ?.let { name -> entries.firstOrNull { it.name == name } }
                 ?: SYSTEM
 
         fun set(context: Context, theme: AppTheme) {
-            getPrefs(context).edit { putString(PREF_THEME, theme.name) }
+            getStorage(context)[PREF_THEME] = theme.name
             apply(context)
         }
 
@@ -50,7 +49,7 @@ enum class AppTheme(val title: String) {
             }
         }
 
-        private fun getPrefs(context: Context) =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Its own file: the choice stays after a sign-out, which clears the main one
+        private fun getStorage(context: Context) = Storage.of(context, "theme")
     }
 }

@@ -1,7 +1,5 @@
 package com.ribsky.settings.adapter.settings.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenState
@@ -25,16 +23,5 @@ class SettingsViewHolder(private val binding: ItemSettingsBinding) :
         switchState.isVisible = item.isChecked != null
         switchState.isChecked = item.isChecked == true
         root.setSpokenState(item.isChecked?.let { if (it) "Увімкнено" else "Вимкнено" })
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): SettingsViewHolder {
-            val binding = ItemSettingsBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return SettingsViewHolder(binding)
-        }
     }
 }

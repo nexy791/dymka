@@ -96,20 +96,12 @@ class LessonsViewModel(
     }
 
 
-    fun isNeedToShowWillUp(callback: (Result<List<BaseTopModel>>) -> Unit) {
-        viewModelScope.launch {
-            val result = topInteractor.getUsersForUpByStars()
-            if (result.size >= 2) callback.invoke(Result.success(result))
-            else callback.invoke(Result.failure(Throwable("Bad result")))
-        }
+    fun getUsersForUp(callback: (List<BaseTopModel>) -> Unit) {
+        viewModelScope.launch { callback(topInteractor.getUsersForUpByStars()) }
     }
 
-    fun isNeedToShowMore(callback: (Result<List<BaseTopModel>>) -> Unit) {
-        viewModelScope.launch {
-            val result = topInteractor.getUsersForMoreUpByStars()
-            if (result.size >= 2) callback.invoke(Result.success(result))
-            else callback.invoke(Result.failure(Throwable("Bad result")))
-        }
+    fun getUsersForMoreUp(callback: (List<BaseTopModel>) -> Unit) {
+        viewModelScope.launch { callback(topInteractor.getUsersForMoreUpByStars()) }
     }
 
     val isTodayStreak get() = isTodayStreakUseCase.invoke()

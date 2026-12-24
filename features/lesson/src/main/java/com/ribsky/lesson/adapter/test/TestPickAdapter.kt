@@ -1,21 +1,23 @@
 package com.ribsky.lesson.adapter.test
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.lesson.adapter.diff.DiffCallbackTestPick
+import androidx.core.text.parseAsHtml
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.updateSpokenStress
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.lesson.databinding.ItemChatTestPickBinding
 import com.ribsky.lesson.model.ChatModel
 
-class TestPickAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<ChatModel.Test.TestModel, TestPickHolder>(DiffCallbackTestPick) {
+class TestPickAdapter(private val onClick: (ChatModel.Test.TestModel) -> Unit) :
+    BindingAdapter<ChatModel.Test.TestModel, ItemChatTestPickBinding>(
+        ItemChatTestPickBinding::inflate,
+        itemCallback({ it }, { it.text })
+    ) {
 
-    fun interface OnClickListener {
-        fun onClick(item: ChatModel.Test.TestModel, position: Int)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TestPickHolder =
-        TestPickHolder.create(parent)
-
-    override fun onBindViewHolder(holder: TestPickHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemChatTestPickBinding.bind(item: ChatModel.Test.TestModel) {
+        // The checked answer has its own sound
+        root.onTap(sound = null) { onClick(item) }
+        tvTitle.text = item.text.parseAsHtml()
+        tvTitle.updateSpokenStress()
     }
 }

@@ -9,6 +9,8 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.core.utils.DateUtils
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.open
 import com.ribsky.share.databinding.DialogStreakCalendarBinding
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -32,11 +34,7 @@ class StreakCalendarSheet :
         }
         btnPremium.isGone = viewModel.isSub
         btnPremium.onTap {
-            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_CALENDAR)
-            shopNavigation.navigate(
-                requireContext(),
-                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_CALENDAR)
-            )
+            shopNavigation.open(requireContext(), ShopSource.CALENDAR)
             dismiss()
         }
         btnNext.onTap { dismiss() }
@@ -67,9 +65,6 @@ class StreakCalendarSheet :
             "Заморозок на тиждень: $freezesLimit, зараз залишилось $freezesLeft.$offer"
     }
 
-    override fun initObserves() {}
-
-    override fun clear() {}
 
     companion object {
         const val TAG = "StreakCalendarSheet"

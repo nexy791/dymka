@@ -1,7 +1,5 @@
 package com.ribsky.lesson.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.updateSpokenStress
@@ -17,7 +15,7 @@ class ChatTestHolderView(private val binding: ItemChatTestBinding) :
     BaseViewHolder<ChatModel.Test>(binding) {
 
     private var onPick: (ChatModel.Test.TestModel) -> Unit = {}
-    private val adapter = TestPickAdapter { item, _ -> onPick(item) }
+    private val adapter = TestPickAdapter { onPick(it) }
 
     init {
         binding.recyclerView.layoutManager = LinearLayoutManager(binding.root.context)
@@ -42,17 +40,6 @@ class ChatTestHolderView(private val binding: ItemChatTestBinding) :
 
         btnGetHelp.onTap {
             callback.onGetCatHelpClick(CatQuestion.create(item.text.parseAsHtml(), item.testModel.map { it.text }))
-        }
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): ChatTestHolderView {
-            val binding = ItemChatTestBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatTestHolderView(binding)
         }
     }
 }

@@ -27,17 +27,9 @@ class IntroSuccessFragment :
         }
     }
 
-    override fun initObs() {
-
-    }
-
-    override fun clear() {
-
-    }
 
 
     companion object {
         fun newInstance() = IntroSuccessFragment()
     }
-
 }

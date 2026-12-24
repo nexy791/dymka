@@ -1,7 +1,5 @@
 package com.ribsky.bot.adapter.chat.holder
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import androidx.core.view.updatePadding
@@ -38,17 +36,6 @@ class ChatTextViewHolder(private val binding: ItemChatTextBotBinding) :
         }
         root.onTap {
             callback.onTextClick(item.message, item.id)
-        }
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): BaseViewHolder<ChatModel> {
-            val binding = ItemChatTextBotBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatTextViewHolder(binding)
         }
     }
 }

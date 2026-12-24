@@ -18,13 +18,14 @@
     <application
         android:name="com.ribsky.dymka.App"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Dymka"
-        tools:ignore="DataExtractionRules,LockedOrientationActivity"
+        tools:ignore="LockedOrientationActivity"
         tools:replace="android:allowBackup">
 
         <meta-data

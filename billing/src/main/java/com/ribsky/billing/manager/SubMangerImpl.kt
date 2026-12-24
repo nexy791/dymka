@@ -1,24 +1,26 @@
 package com.ribsky.billing.manager
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ribsky.billing.wrapper.BillingClientWrapper
+import com.ribsky.core.storage.Storage
 import java.util.concurrent.TimeUnit
 
 class SubMangerImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
 ) : SubManager {
 
     companion object {
-        private const val TAG = "SUB_KEY"
-        private const val TAG_SKU = "SUB_KEY_SKU"
-        private const val TAG_REVIEW_CODE = "SUB_KEY_REVIEW_CODE"
-        private const val TAG_DISCOUNT = "SUB_KEY_DISCOUNT"
-        private const val TAG_SUB_WAS_RESTORED = "SUB_KEY_SUB_WAS_RESTORED"
-        private const val TAG_PAYWALL_TIME = "SUB_KEY_PAYWALL_TIME"
-        private const val TAG_WELCOME_DISCOUNT_TIME = "SUB_KEY_WELCOME_DISCOUNT_TIME"
-        private const val TAG_FULL_PRICE_SEEN = "SUB_KEY_FULL_PRICE_SEEN"
-        private const val TAG_FIRST_PAYWALL = "SUB_KEY_FIRST_PAYWALL"
+        private val TAG = booleanPreferencesKey("SUB_KEY")
+        private val TAG_SKU = stringPreferencesKey("SUB_KEY_SKU")
+        private val TAG_REVIEW_CODE = stringPreferencesKey("SUB_KEY_REVIEW_CODE")
+        private val TAG_DISCOUNT = booleanPreferencesKey("SUB_KEY_DISCOUNT")
+        private val TAG_SUB_WAS_RESTORED = booleanPreferencesKey("SUB_KEY_SUB_WAS_RESTORED")
+        private val TAG_PAYWALL_TIME = longPreferencesKey("SUB_KEY_PAYWALL_TIME")
+        private val TAG_WELCOME_DISCOUNT_TIME = longPreferencesKey("SUB_KEY_WELCOME_DISCOUNT_TIME")
+        private val TAG_FULL_PRICE_SEEN = booleanPreferencesKey("SUB_KEY_FULL_PRICE_SEEN")
+        private val TAG_FIRST_PAYWALL = booleanPreferencesKey("SUB_KEY_FIRST_PAYWALL")
         private val PAYWALL_INTERVAL = TimeUnit.DAYS.toMillis(7)
         private const val REGISTER_DISCOUNT_HOURS = 36
         private const val WELCOME_DISCOUNT_HOURS = 24
@@ -26,21 +28,17 @@ class SubMangerImpl(
     }
 
     // The store is asked at every start and knows nothing about the code, so the code is kept apart
-    override fun isSub(): Boolean = sharedPreferences.getBoolean(TAG, false) || reviewCodeHash != null
+    override fun isSub(): Boolean = storage[TAG] == true || reviewCodeHash != null
 
     override fun saveSub(isSub: Boolean) {
-        sharedPreferences.edit {
-            putBoolean(TAG, isSub)
-        }
+        storage[TAG] = isSub
         if (isSub) saveFullPriceSeen(false)
     }
 
     override var reviewCodeHash: String?
-        get() = sharedPreferences.getString(TAG_REVIEW_CODE, null)
+        get() = storage[TAG_REVIEW_CODE]
         set(value) {
-            sharedPreferences.edit {
-                putString(TAG_REVIEW_CODE, value)
-            }
+            storage[TAG_REVIEW_CODE] = value
             if (value != null) saveFullPriceSeen(false)
         }
 
@@ -49,52 +47,44 @@ class SubMangerImpl(
     }
 
     override fun getSku(): BillingClientWrapper.Product? =
-        sharedPreferences.getString(TAG_SKU, "")?.let {
+        storage[TAG_SKU]?.let {
             BillingClientWrapper.Product.fromSku(it)
         }
 
     override fun updateSku(sku: BillingClientWrapper.Product?) {
-        sharedPreferences.edit {
-            putString(TAG_SKU, sku?.sku)
-        }
+        storage[TAG_SKU] = sku?.sku
     }
 
     override fun saveDiscountState(isDiscount: Boolean) {
-        sharedPreferences.edit {
-            putBoolean(TAG_DISCOUNT, isDiscount)
-        }
+        storage[TAG_DISCOUNT] = isDiscount
     }
 
     override fun isDiscount(): Boolean {
-        return sharedPreferences.getBoolean(TAG_DISCOUNT, false)
+        return storage[TAG_DISCOUNT] ?: false
     }
 
     override fun isSubWasRestored(): Boolean =
-        sharedPreferences.getBoolean(TAG_SUB_WAS_RESTORED, false)
+        storage[TAG_SUB_WAS_RESTORED] ?: false
 
 
     override fun saveSubWasRestored(isSubWasRestored: Boolean) {
-        sharedPreferences.edit {
-            putBoolean(TAG_SUB_WAS_RESTORED, isSubWasRestored)
-        }
+        storage[TAG_SUB_WAS_RESTORED] = isSubWasRestored
     }
 
     // A clock moved back must not hide the paywall for good
     override fun isPayWallAllowed(): Boolean {
-        val passed = System.currentTimeMillis() - sharedPreferences.getLong(TAG_PAYWALL_TIME, 0)
+        val passed = System.currentTimeMillis() - (storage[TAG_PAYWALL_TIME] ?: 0)
         return passed !in 0 until PAYWALL_INTERVAL
     }
 
     override fun savePayWallShown() {
-        sharedPreferences.edit {
-            putLong(TAG_PAYWALL_TIME, System.currentTimeMillis())
-        }
+        storage[TAG_PAYWALL_TIME] = System.currentTimeMillis()
     }
 
     override var welcomeDiscountTime: Long
-        get() = sharedPreferences.getLong(TAG_WELCOME_DISCOUNT_TIME, 0)
-        set(value) = sharedPreferences.edit {
-            putLong(TAG_WELCOME_DISCOUNT_TIME, value)
+        get() = storage[TAG_WELCOME_DISCOUNT_TIME] ?: 0
+        set(value) {
+            storage[TAG_WELCOME_DISCOUNT_TIME] = value
         }
 
     override fun getWelcomeDiscountHours(registerTime: Long): Int? = listOfNotNull(
@@ -114,19 +104,15 @@ class SubMangerImpl(
     }
 
     override fun takeFirstPayWall(): Boolean {
-        if (sharedPreferences.getBoolean(TAG_FIRST_PAYWALL, false)) return false
-        sharedPreferences.edit {
-            putBoolean(TAG_FIRST_PAYWALL, true)
-        }
+        if (storage[TAG_FIRST_PAYWALL] == true) return false
+        storage[TAG_FIRST_PAYWALL] = true
         return true
     }
 
     override fun isFullPriceSeen(): Boolean =
-        welcomeDiscountTime == 0L && sharedPreferences.getBoolean(TAG_FULL_PRICE_SEEN, false)
+        welcomeDiscountTime == 0L && storage[TAG_FULL_PRICE_SEEN] == true
 
     override fun saveFullPriceSeen(isSeen: Boolean) {
-        sharedPreferences.edit {
-            putBoolean(TAG_FULL_PRICE_SEEN, isSeen)
-        }
+        storage[TAG_FULL_PRICE_SEEN] = isSeen
     }
 }

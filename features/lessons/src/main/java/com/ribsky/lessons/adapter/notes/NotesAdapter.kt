@@ -1,21 +1,14 @@
 package com.ribsky.lessons.adapter.notes
 
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.ribsky.lessons.adapter.diff.DiffCallbackUnit
-import com.ribsky.lessons.adapter.notes.holder.NotesViewHolder
+import com.ribsky.common.ui.recycler.BindingAdapter
+import com.ribsky.common.ui.recycler.itemCallback
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.lessons.databinding.ItemNotesBinding
 
-class NotesAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<Unit, NotesViewHolder>(DiffCallbackUnit) {
+class NotesAdapter(private val onClick: () -> Unit) :
+    BindingAdapter<Unit, ItemNotesBinding>(ItemNotesBinding::inflate, itemCallback({ it })) {
 
-    fun interface OnClickListener {
-        fun onClick(item: Unit)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NotesViewHolder =
-        NotesViewHolder.create(parent)
-
-    override fun onBindViewHolder(holder: NotesViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+    override fun ItemNotesBinding.bind(item: Unit) {
+        root.onTap { onClick() }
     }
 }

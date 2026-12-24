@@ -11,16 +11,16 @@ import com.google.android.material.transition.MaterialSharedAxis
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.base.BaseFragment
-import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
 import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
-import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.ext.startLoading
+import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ConnectionErrorFactory
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.offerReminders
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.score.ScoreFactory
@@ -36,9 +36,13 @@ import com.ribsky.navigation.features.GamesNavigation
 import com.ribsky.navigation.features.PayWallNavigation
 import com.ribsky.navigation.features.ShareStreakNavigation
 import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.StressNavigation
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
+import com.ribsky.navigation.features.createPayWallCallback
+import com.ribsky.navigation.features.open
+import com.ribsky.navigation.features.showProgress
 import com.ribsky.tests.adapter.header.TestHeaderAdapter
 import com.ribsky.tests.adapter.lm.TestsSpanSizeLookup
 import com.ribsky.tests.adapter.test.TestAdapter
@@ -137,7 +141,6 @@ class TestsFragment :
         initRecycler()
     }
 
-
     private fun initAdapter() {
         testAdapter = TestAdapter { test ->
             processTestClick(test)
@@ -159,15 +162,13 @@ class TestsFragment :
 
             override fun onFavoritesClick() {
                 if (viewModel.isSub) favoritesNavigation.navigate(requireContext(), testListener)
-                else openPremium(Analytics.Event.PREMIUM_FROM_WORDS, Analytics.Event.PREMIUM_BUY_FROM_WORDS)
+                else openPremium(ShopSource.WORDS)
             }
 
             override fun onScoreInfoClick() {
                 showBottomSheetDialog(
                     ScoreFactory(
-                        onPremium = {
-                            openPremium(Analytics.Event.PREMIUM_FROM_SCORE, Analytics.Event.PREMIUM_BUY_FROM_SCORE)
-                        }.takeIf { !viewModel.isSub },
+                        onPremium = { openPremium(ShopSource.SCORE) }.takeIf { !viewModel.isSub },
                     ).createDialog()
                 )
             }
@@ -175,24 +176,16 @@ class TestsFragment :
         adapter = ConcatAdapter(testHeaderAdapter, testAdapter)
     }
 
-    private fun openPremium(from: Analytics.Event, buyFrom: Analytics.Event) =
-        showBottomSheetDialog(navigateSub(viewModel.discount) {
-            Analytics.logEvent(from)
-            shopNavigation.navigate(requireContext(), ShopNavigation.Params(buyFrom))
-        })
+    private fun openPremium(source: ShopSource) = showBottomSheetDialog(
+        navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), source) }
+    )
 
     private fun processTestClick(test: TestModel) {
         if (internetManager.isOnline() || viewModel.isFileExists(test.content)) {
             val dialog = if (test.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
             } else if (!test.isActive) {
-                navigateSub(viewModel.discount) {
-                    Analytics.logEvent(Analytics.Event.PREMIUM_FROM_WORDS)
-                    shopNavigation.navigate(
-                        requireContext(),
-                        ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_WORDS)
-                    )
-                }
+                navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.WORDS) }
             } else {
                 TestInfoDialog.newInstance(test.id) {
                     testNavigation.navigate(
@@ -204,7 +197,7 @@ class TestsFragment :
             }
             showBottomSheetDialog(dialog)
         } else {
-            showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
+            showConnectionError()
         }
     }
 
@@ -218,135 +211,48 @@ class TestsFragment :
     }
 
     override fun initObs() = with(viewModel) {
-        headerStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> loadContent()
-                Resource.Status.SUCCESS -> {
-                    testHeaderAdapter?.submitList(listOf(result.data!!))
-                    getTests()
-                }
-
-                Resource.Status.ERROR -> {
-                    showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
-                }
-            }
+        headerStatus.observeResource(
+            viewLifecycleOwner,
+            onLoading = ::loadContent,
+            onError = { showErrorAndGoBack(it) }
+        ) {
+            testHeaderAdapter?.submitList(listOf(it))
+            getTests()
         }
-        testStatus.observe(viewLifecycleOwner) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    testAdapter?.submitList(result.data) {
-                        // The list is compared in the background, the screen may be closed by then
-                        if (view != null) showContent()
-                    }
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { findNavController().navigateUp() }
+        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) {
+            testAdapter?.submitList(it) {
+                // The list is compared in the background, the screen may be closed by then
+                if (view != null) showContent()
             }
         }
     }
 
-    private fun showWillUp(callback: () -> Unit) {
-        viewModel.isNeedToShowWillUp {
-            // The screen was recreated while the dialog was open
-            if (!isAdded) return@isNeedToShowWillUp
-            if (it.isSuccess) {
-                val users = it.getOrNull()!!.map {
-                    TopDialogsNavigation.UserModel(
-                        name = it.name,
-                        score = it.score,
-                        avatar = it.image,
-                        hasPrem = it.hasPrem
-                    )
-                }
-                topDialogsNavigation.navigate(
-                    childFragmentManager,
-                    TopDialogsNavigation.Params(
-                        TopDialogsNavigation.Status.UP,
-                        TopDialogsNavigation.Type.TESTS,
-                        users,
-                        callback
-                    )
-                )
-            } else {
-                showWillMore(callback)
-            }
-        }
-    }
+    private fun showWillUp(callback: () -> Unit) = topDialogsNavigation.showProgress(
+        this,
+        TopDialogsNavigation.Type.TESTS,
+        viewModel::getUsersForUp,
+        viewModel::getUsersForMoreUp,
+        callback
+    )
 
-    private fun showWillMore(callback: () -> Unit) {
-        viewModel.isNeedToShowMore {
-            if (!isAdded) return@isNeedToShowMore
-            if (it.isSuccess) {
-                val users = it.getOrNull()!!.map {
-                    TopDialogsNavigation.UserModel(
-                        name = it.name,
-                        score = it.score,
-                        avatar = it.image,
-                        hasPrem = it.hasPrem
-                    )
-                }
-                topDialogsNavigation.navigate(
-                    childFragmentManager,
-                    TopDialogsNavigation.Params(
-                        TopDialogsNavigation.Status.MORE,
-                        TopDialogsNavigation.Type.TESTS,
-                        users,
-                        callback
-                    )
-                )
-            } else {
-                callback()
-            }
-        }
-    }
-
-    private fun showPayWall() {
-        viewModel.isNeedToShowPayWall {
-            if (!isAdded) return@isNeedToShowPayWall
-            if (it.isSuccess) {
-                val param = PayWallNavigation.Params(
-                    it.getOrNull()!!,
-                    viewModel.discount is BillingState.WelcomeDiscount
-                )
-                payWallNavigation.navigate(
-                    childFragmentManager,
-                    param,
-                    object : PayWallNavigation.Callback {
-                        override fun onDiscount() {
-                            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_PAYWALL)
-                            shopNavigation.navigate(
-                                requireContext(),
-                                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_PAYWALL)
-                            )
-                        }
-
-                        override fun onWelcome() {
-                            Analytics.logEvent(Analytics.Event.PREMIUM_FROM_PAYWALL_WELCOME)
-                            shopNavigation.navigate(
-                                requireContext(),
-                                ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_PAYWALL_WELCOME)
-                            )
-                        }
-                    })
-            }
-        }
+    private fun showPayWall() = viewModel.isNeedToShowPayWall {
+        if (!isAdded) return@isNeedToShowPayWall
+        val date = it.getOrNull() ?: return@isNeedToShowPayWall
+        payWallNavigation.navigate(
+            childFragmentManager,
+            PayWallNavigation.Params(date, viewModel.discount is BillingState.WelcomeDiscount),
+            shopNavigation.createPayWallCallback(requireContext())
+        )
     }
 
     private fun loadContent() {
         if (isLoaded) return
         binding.recyclerView.hide()
-        binding.placeholder.root.apply {
-            startShimmer()
-            show()
-        }
+        binding.placeholder.root.startLoading()
     }
 
     private fun showContent() {
-        binding.placeholder.root.apply {
-            stopShimmer()
-            hide()
-        }
+        binding.placeholder.root.stopLoading()
         binding.recyclerView.showInTurn()
     }
 

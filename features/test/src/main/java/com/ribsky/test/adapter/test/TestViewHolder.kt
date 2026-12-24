@@ -1,7 +1,5 @@
 package com.ribsky.test.adapter.test
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.RecyclerView
@@ -55,16 +53,5 @@ class TestViewHolder(private val binding: ItemTestPickBinding) :
     private fun showWrong() = with(binding.root) {
         setCardBackgroundColor(context.color(commonColor.answer_wrong))
         shake()
-    }
-
-    companion object {
-        fun create(parent: ViewGroup): TestViewHolder {
-            val binding = ItemTestPickBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return TestViewHolder(binding)
-        }
     }
 }

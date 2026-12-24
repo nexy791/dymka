@@ -58,6 +58,4 @@ class ShareStoryActivity :
             )
         }
     }
-
-    override fun initObs() = with(viewModel) {}
 }

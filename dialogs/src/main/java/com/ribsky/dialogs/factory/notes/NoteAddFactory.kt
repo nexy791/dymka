@@ -4,7 +4,7 @@ import com.ribsky.common.alias.commonDrawable
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.SimpleDialog
 import com.ribsky.dialogs.base.SimpleDialog.Companion.icon
-import com.ribsky.dialogs.base.SimpleDialog.Companion.positiveButton
+import com.ribsky.dialogs.base.positiveButton
 
 class NoteAddFactory : DialogFactory {
 

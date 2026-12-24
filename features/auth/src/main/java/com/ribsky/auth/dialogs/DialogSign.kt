@@ -64,18 +64,10 @@ class DialogSign(
         dismiss()
     }
 
-    override fun initObserves() {
-
-    }
-
-    override fun clear() {
-
-    }
 
     companion object {
         fun newInstance(callback: Callback) = DialogSign(
             callback = callback
         )
     }
-
 }

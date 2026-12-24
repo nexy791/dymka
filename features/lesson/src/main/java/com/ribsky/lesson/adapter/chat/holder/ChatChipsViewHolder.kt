@@ -1,8 +1,6 @@
 package com.ribsky.lesson.adapter.chat.holder
 
 import android.content.Context
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.children
 import com.google.android.material.chip.Chip
@@ -76,17 +74,5 @@ class ChatChipsViewHolder(private val binding: ItemChatChipsBinding) :
                 ShapeAppearanceModel().withCornerSize(16.px.toFloat())
         }
         return chip
-    }
-
-    companion object {
-
-        fun create(parent: ViewGroup): ChatChipsViewHolder {
-            val binding = ItemChatChipsBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            )
-            return ChatChipsViewHolder(binding)
-        }
     }
 }

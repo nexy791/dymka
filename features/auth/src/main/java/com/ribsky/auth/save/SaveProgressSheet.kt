@@ -63,6 +63,4 @@ class SaveProgressSheet :
         binding.btnGoogle.isEnabled = !isLoading
         binding.progressBar.isVisible = isLoading
     }
-
-    override fun clear() {}
 }

@@ -1,5 +1,7 @@
 package com.ribsky.top.model
 
+import androidx.annotation.DrawableRes
+import com.ribsky.common.alias.commonDrawable
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.user.BaseUserModel
 
@@ -9,12 +11,21 @@ data class TopModel(
     var type: ViewType,
 ) : BaseTopModel by topModel {
 
-    enum class ViewType(val type: Int) {
-        TEST(0),
-        STREAK(1),
-        STARS(2),
-        BLITZ(3)
+    /** What the ranking counts. */
+    enum class ViewType(@DrawableRes val icon: Int) {
+        TEST(commonDrawable.ic_outline_collections_bookmark_24),
+        STREAK(commonDrawable.ic_round_local_fire_department_24),
+        STARS(commonDrawable.ic_round_star_border_24),
+        BLITZ(commonDrawable.ic_outline_timer_24)
     }
+
+    val value: Int
+        get() = when (type) {
+            ViewType.TEST -> score
+            ViewType.STREAK -> streak
+            ViewType.STARS -> starsCount
+            ViewType.BLITZ -> blitzRecord
+        }
 
     constructor(baseUserModel: BaseUserModel, position: Int, type: ViewType) : this(
         com.ribsky.domain.model.top.TopModel(

@@ -17,13 +17,13 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onAlertTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
+import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.party.Party
 import com.ribsky.common.utils.party.celebrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.touch.TapToContinue
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.game.adapter.AnswerAdapter
 import com.ribsky.game.databinding.ActivityGameBinding
 import com.ribsky.game.databinding.ViewPlayerBinding
@@ -92,12 +92,8 @@ class GameActivity :
 
     override fun initObs() = with(viewModel) {
         load(testId)
-        infoStatus.observe(this@GameActivity) { result ->
-            when (result.status) {
-                Resource.Status.LOADING -> showLoading()
-                Resource.Status.SUCCESS -> showContent(result.data!!)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
-            }
+        infoStatus.observeResource(this@GameActivity, onLoading = ::showLoading, onError = { showErrorAndFinish(it) }) {
+            showContent(it)
         }
         matchState.observe(this@GameActivity) { state ->
             binding.progressTime.isVisible = state.stage == Stage.QUESTION
@@ -265,8 +261,6 @@ class GameActivity :
         super.onPause()
         viewModel.isPaused = true
     }
-
-    override fun clear() {}
 
     private companion object {
         const val MAX_COMPACT_ANSWER_LENGTH = 12

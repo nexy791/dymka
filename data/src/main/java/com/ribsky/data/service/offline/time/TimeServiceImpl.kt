@@ -1,11 +1,11 @@
 package com.ribsky.data.service.offline.time
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import com.ribsky.core.storage.Storage
 import java.util.Date
 
 class TimeServiceImpl(
-    private val sharedPreferences: SharedPreferences,
+    private val storage: Storage,
 ) : TimeService {
 
     // 4 hours
@@ -17,15 +17,13 @@ class TimeServiceImpl(
     }
 
     override fun saveLastTimeUpdate() {
-        sharedPreferences.edit {
-            putLong(KEY_LAST_UPDATE, Date().time)
-        }
+        storage[KEY_LAST_UPDATE] = Date().time
     }
 
-    override fun getLastTimeUpdate(): Long = sharedPreferences.getLong(KEY_LAST_UPDATE, 0)
+    override fun getLastTimeUpdate(): Long = storage[KEY_LAST_UPDATE] ?: 0
 
     private companion object {
         private const val KEY_VERSION = "1.0.1"
-        private const val KEY_LAST_UPDATE = "last_update_$KEY_VERSION"
+        private val KEY_LAST_UPDATE = longPreferencesKey("last_update_$KEY_VERSION")
     }
 }

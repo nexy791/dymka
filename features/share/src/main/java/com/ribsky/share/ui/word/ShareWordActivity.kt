@@ -5,8 +5,8 @@ import androidx.core.view.isGone
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
-import com.ribsky.core.Resource
-import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.domain.model.best.BaseBestWordModel
 import com.ribsky.navigation.features.ShareWordNavigation.Companion.KEY_SHARE_WORD
 import com.ribsky.share.databinding.ActivityShareBinding
@@ -56,12 +56,12 @@ class ShareWordActivity :
 
     override fun initObs() = with(viewModel) {
         getBestWord(wordId)
-        getBestWord.observe(this@ShareWordActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> showLoading()
-                Resource.Status.SUCCESS -> showSuccess(it.data!!)
-                Resource.Status.ERROR -> showErrorDialog(it.exception?.localizedMessage) { finish() }
-            }
+        getBestWord.observeResource(
+            this@ShareWordActivity,
+            onLoading = ::showLoading,
+            onError = { showErrorAndFinish(it) }
+        ) {
+            showSuccess(it)
         }
     }
 }

@@ -47,6 +47,7 @@ import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
 import com.ribsky.navigation.features.offer
+import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.show
 import com.skydoves.balloon.balloon
 import org.koin.android.ext.android.inject
@@ -178,7 +179,7 @@ class MainActivity :
         }
 
         btnPremium.onTap {
-            shopNavigation.offer(this@MainActivity, viewModel, ShopSource.MENU)
+            shopNavigation.open(this@MainActivity, ShopSource.MENU)
         }
     }
 

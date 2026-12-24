@@ -25,7 +25,7 @@ import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.SettingsNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
-import com.ribsky.navigation.features.offer
+import com.ribsky.navigation.features.open
 import org.koin.android.ext.android.inject
 
 abstract class BaseProfileDialog :
@@ -61,7 +61,7 @@ abstract class BaseProfileDialog :
         }
     }
 
-    private fun openPremium() = shopNavigation.offer(this, viewModel, ShopSource.USER)
+    private fun openPremium() = shopNavigation.open(requireContext(), ShopSource.USER)
 
     private fun initBtns() = with(binding.container) {
         binding.fabBack.onTap { dismiss() }

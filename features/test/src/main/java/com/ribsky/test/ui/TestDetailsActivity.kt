@@ -40,6 +40,7 @@ import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.navigation.features.offer
+import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.show
 import com.ribsky.test.R
 import com.ribsky.test.adapter.test.TestAdapter
@@ -156,7 +157,7 @@ class TestDetailsActivity :
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
 
         btnPremium.apply {
-            onTap { shopNavigation.offer(this@TestDetailsActivity, viewModel, ShopSource.MENU) }
+            onTap { shopNavigation.open(this@TestDetailsActivity, ShopSource.MENU) }
             setPremium(viewModel.isSub)
         }
         fabLike.onTap(commonRaw.sound_pick) { likeTest() }

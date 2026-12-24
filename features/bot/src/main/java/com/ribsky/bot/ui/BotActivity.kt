@@ -62,6 +62,7 @@ import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.offer
+import com.ribsky.navigation.features.open
 import java.util.*
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -120,7 +121,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         state = LoadingStateDelegate(btnMain, btnMainLoading)
         initEditText()
         btnPremium.apply {
-            onTap { shopNavigation.offer(this@BotActivity, viewModel, ShopSource.MENU) }
+            onTap { shopNavigation.open(this@BotActivity, ShopSource.MENU) }
             setPremium(viewModel.isSub)
         }
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }

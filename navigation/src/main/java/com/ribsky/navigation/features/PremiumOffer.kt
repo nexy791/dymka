@@ -8,7 +8,8 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 
 /**
- * The sheet with Premium comes first, the shop opens from its button.
+ * For something closed: the sheet with Premium comes first, the shop opens from its button.
+ * The buttons that are called "Преміум" themselves [open] the shop at once.
  * With Premium there is nothing to offer, so the shop opens at once.
  */
 fun ShopNavigation.offer(activity: AppCompatActivity, viewModel: BaseViewModel, source: ShopSource) {

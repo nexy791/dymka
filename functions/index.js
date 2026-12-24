@@ -38,6 +38,10 @@ const MAX_LESSON_TEXT = 30_000;
 // Firebase Auth deletes an account only after a recent sign-in, the same rule is here
 const MAX_SIGN_IN_AGE = 5 * 60;
 
+// Firebase repeats a failed cleaning for up to 7 days and every attempt costs money. A short failure is over
+// in a day, after that the data is deleted by hand: the uid is in the log
+const MAX_CLEANING_AGE = 24 * 60 * 60 * 1000;
+
 // App Check lets in only the app itself, a script with a stolen account gets an error
 const OPTIONS = {
   region: "europe-west1",
@@ -178,6 +182,12 @@ exports.deleteAccount = onCall(
 // The account is gone, whoever deleted it: the app or the owner in the Firebase console after a letter.
 // It also clears what another phone of the user has saved between the two steps of deleteAccount
 exports.cleanDeletedAccount = onUserDeleted(
-  { region: OPTIONS.region, retry: true },
-  ({ data }) => deleteUserData(data.uid),
+  { region: OPTIONS.region, maxInstances: 1, retry: true },
+  async ({ data, time }) => {
+    if (Date.now() - Date.parse(time) > MAX_CLEANING_AGE) {
+      logger.error(`Data of a deleted account is still there, delete it by hand: ${data.uid}`);
+      return;
+    }
+    await deleteUserData(data.uid);
+  },
 );

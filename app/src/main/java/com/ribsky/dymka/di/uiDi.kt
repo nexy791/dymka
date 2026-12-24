@@ -6,13 +6,11 @@ import com.ribsky.article.ui.ArticleViewModel
 import com.ribsky.article.ui.fragments.base.BaseArticleViewModel
 import com.ribsky.articles.dialogs.info.ArticleInfoViewModel
 import com.ribsky.articles.ui.ArticlesViewModel
+import com.ribsky.auth.save.SaveProgressViewModel
 import com.ribsky.auth.ui.AuthViewModel
 import com.ribsky.dymka.ui.MainViewModel
 import com.ribsky.feed.ui.FeedViewModel
-import com.ribsky.game.manager.connection.ConnectionManager
-import com.ribsky.game.manager.connection.ConnectionManagerImpl
 import com.ribsky.game.ui.game.GameViewModel
-import com.ribsky.game.ui.lobby.LobbyViewModel
 import com.ribsky.games.ui.games.GamesViewModel
 import com.ribsky.intro.ui.IntroViewModel
 import com.ribsky.intro.ui.fragments.BaseViewModel
@@ -27,18 +25,26 @@ import com.ribsky.lessons.ui.LessonsViewModel
 import com.ribsky.loader.ui.LoaderViewModel
 import com.ribsky.notes.ui.NotesViewModel
 import com.ribsky.paywall.dialogs.paywall.PayWallViewModel
+import com.ribsky.settings.ui.blocked.BlockedUsersViewModel
+import com.ribsky.settings.ui.delete.DeleteAccountViewModel
 import com.ribsky.settings.ui.settings.SettingsViewModel
+import com.ribsky.share.ui.calendar.StreakCalendarViewModel
 import com.ribsky.share.ui.share.ShareStreakViewModel
 import com.ribsky.share.ui.story.ShareStoryViewModel
 import com.ribsky.share.ui.word.ShareWordViewModel
 import com.ribsky.shop.ui.ShopViewModel
 import com.ribsky.test.ui.TestDetailsViewModel
+import com.ribsky.test.ui.blitz.BlitzViewModel
+import com.ribsky.test.ui.favorites.FavoritesViewModel
+import com.ribsky.test.ui.stress.StressViewModel
 import com.ribsky.tests.dialogs.info.TestInfoViewModel
 import com.ribsky.tests.ui.TestsViewModel
+import com.ribsky.top.ui.blitz.TopBlitzViewModel
 import com.ribsky.top.ui.stars.TopStarsViewModel
 import com.ribsky.top.ui.streak.TopStreakViewModel
 import com.ribsky.top.ui.tests.TopTestsViewModel
-import org.koin.androidx.viewmodel.dsl.viewModel
+import com.ribsky.top.ui.top.TopViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val uiDi = module {
@@ -48,16 +54,17 @@ val uiDi = module {
             getUserUseCase = get(),
             subManager = get(),
             getRateDialogStatusUseCase = get(),
-            dynamicModule = get(),
             getDiscountUseCase = get(),
             isNeedToFillBioUseCase = get(),
-            topInteractor = get()
+            topInteractor = get(),
+            streakFreezeInteractor = get()
         )
     }
 
     viewModel {
         AuthViewModel(
             authUseCase = get(),
+            authGuestUseCase = get(),
             clearDataUseCase = get()
         )
     }
@@ -69,7 +76,8 @@ val uiDi = module {
             getStreakUseCase = get(),
             getLevelByIdUseCase = get(),
             getGoalByIdUseCase = get(),
-            isTodayStreakUseCase = get()
+            isTodayStreakUseCase = get(),
+            stressInteractor = get(),
         )
     }
 
@@ -80,8 +88,11 @@ val uiDi = module {
             paragraphInteractor = get(),
             isTodayStreakUseCase = get(),
             getCurrentStreakUseCase = get(),
+            streakFreezeInteractor = get(),
             getDiscountUseCase = get(),
-            getPromoUseCase = get()
+            getPromoUseCase = get(),
+            nextLessonInteractor = get(),
+            isGuestUseCase = get()
         )
     }
 
@@ -111,9 +122,18 @@ val uiDi = module {
             paragraphInteractor = get(),
             setTodayStreakUseCase = get(),
             isTodayStreakUseCase = get(),
+            getCurrentStreakUseCase = get(),
             getDiscountUseCase = get(),
             addStarsToLessonUseCase = get(),
-            topInteractor = get()
+            topInteractor = get(),
+            nextLessonInteractor = get(),
+            streakReminderInteractor = get()
+        )
+    }
+
+    viewModel {
+        TopViewModel(
+            moderationInteractor = get(),
         )
     }
 
@@ -127,6 +147,14 @@ val uiDi = module {
 
     viewModel {
         TopStarsViewModel(
+            getUserUseCase = get(),
+            getLastTimeUseCase = get(),
+            topInteractor = get()
+        )
+    }
+
+    viewModel {
+        TopBlitzViewModel(
             getUserUseCase = get(),
             getLastTimeUseCase = get(),
             topInteractor = get()
@@ -152,7 +180,29 @@ val uiDi = module {
 
     viewModel {
         SettingsViewModel(
-            signOutUseCase = get()
+            signOutUseCase = get(),
+            isGuestUseCase = get(),
+            openReviewAccessUseCase = get(),
+        )
+    }
+
+    viewModel {
+        SaveProgressViewModel(
+            saveGuestUseCase = get(),
+        )
+    }
+
+    viewModel {
+        BlockedUsersViewModel(
+            moderationInteractor = get(),
+        )
+    }
+
+    viewModel {
+        DeleteAccountViewModel(
+            deleteAccountUseCase = get(),
+            isGuestUseCase = get(),
+            subManager = get(),
         )
     }
 
@@ -186,6 +236,8 @@ val uiDi = module {
             lessonInteractor = get(),
             getLevelByIdUseCase = get(),
             getGoalByIdUseCase = get(),
+            moderationInteractor = get(),
+            stressInteractor = get(),
         )
     }
 
@@ -200,11 +252,45 @@ val uiDi = module {
             subManager = get(),
             isContentExistsUseCase = get(),
             testInteractor = get(),
-            setTodayStreakUseCase = get(),
             isTodayStreakUseCase = get(),
+            getCurrentStreakUseCase = get(),
             getDiscountUseCase = get(),
             topInteractor = get(),
-            getTestScoreUseCase = get()
+            getTestScoreUseCase = get(),
+            blitzInteractor = get(),
+            stressInteractor = get(),
+            streakReminderInteractor = get(),
+            saveWordInteractor = get()
+        )
+    }
+
+    viewModel {
+        BlitzViewModel(
+            testInteractor = get(),
+            getTestContentUseCase = get(),
+            addTestScoreUseCase = get(),
+            blitzInteractor = get(),
+            subManager = get(),
+            getDiscountUseCase = get(),
+            saveWordInteractor = get()
+        )
+    }
+
+    viewModel {
+        StressViewModel(
+            stressInteractor = get(),
+            addTestScoreUseCase = get(),
+            saveWordInteractor = get(),
+            subManager = get(),
+            getDiscountUseCase = get()
+        )
+    }
+
+    viewModel {
+        FavoritesViewModel(
+            saveWordInteractor = get(),
+            stressInteractor = get(),
+            getTestContentUseCase = get()
         )
     }
 
@@ -231,10 +317,6 @@ val uiDi = module {
     }
 
     viewModel {
-        LobbyViewModel()
-    }
-
-    viewModel {
         BaseViewModel()
     }
 
@@ -243,6 +325,7 @@ val uiDi = module {
             getCurrentFromBioUseCase = get(),
             getCurrentGoalBioUseCase = get(),
             getCurrentLevelBioUseCase = get(),
+            skipBioUseCase = get(),
         )
     }
 
@@ -255,7 +338,17 @@ val uiDi = module {
     }
 
     viewModel {
-        ShareStreakViewModel()
+        ShareStreakViewModel(
+            subManager = get(),
+            streakFreezeInteractor = get()
+        )
+    }
+
+    viewModel {
+        StreakCalendarViewModel(
+            subManager = get(),
+            streakFreezeInteractor = get()
+        )
     }
 
     viewModel {
@@ -318,9 +411,5 @@ val uiDi = module {
 
     viewModel {
         BaseArticleViewModel()
-    }
-
-    single<ConnectionManager> {
-        ConnectionManagerImpl(get())
     }
 }

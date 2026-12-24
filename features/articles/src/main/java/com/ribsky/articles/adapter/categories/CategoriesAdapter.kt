@@ -4,7 +4,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import com.ribsky.articles.adapter.diff.DiffCallbackCategories
-import com.ribsky.articles.databinding.ItemArticleBinding
 import com.ribsky.articles.databinding.ItemArticleCategoryBinding
 import com.ribsky.articles.model.CategoryModel
 

@@ -14,7 +14,7 @@ class ConnectionErrorFactory(
 
     override fun createDialog(): SimpleDialog = SimpleDialog.create {
         title = "Біп-буп! \uD83D\uDCF6"
-        description = "Перевірь підключення до інтернету та спробуй ще раз"
+        description = "Перевір підключення до інтернету та спробуй ще раз"
         icon {
             icon = commonDrawable.ic_round_wifi_off_24
         }

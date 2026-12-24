@@ -14,5 +14,15 @@ object DiffCallbackParagraph : DiffUtil.ItemCallback<BaseParagraphModel>() {
         oldItem: BaseParagraphModel,
         newItem: BaseParagraphModel,
     ): Boolean =
-        oldItem.percent == newItem.percent && oldItem.id == newItem.id
+        oldItem.id == newItem.id &&
+                oldItem.name == newItem.name &&
+                oldItem.description == newItem.description &&
+                oldItem.image == newItem.image &&
+                oldItem.percent == newItem.percent &&
+                oldItem.isEmpty == newItem.isEmpty &&
+                oldItem.stars == newItem.stars &&
+                oldItem.starsHave == newItem.starsHave &&
+                oldItem.isEnoughStars == newItem.isEnoughStars &&
+                oldItem.ownStars == newItem.ownStars &&
+                oldItem.ownStarsTotal == newItem.ownStarsTotal
 }

@@ -9,13 +9,15 @@ import com.revenuecat.purchases.models.googleProduct
 import com.ribsky.billing.BillingState
 import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.party.Party
+import com.ribsky.common.utils.party.celebrate
 import com.ribsky.shop.databinding.DialogSubBinding
 
 class SubDialog(
     private val callback: Callback? = null,
     private val listItems: List<StoreProduct> = listOf(),
-    private val discount: BillingState?,
+    private val discount: BillingState? = null,
 ) : BaseSheet<DialogSubBinding>(DialogSubBinding::inflate) {
 
     interface Callback {
@@ -23,20 +25,26 @@ class SubDialog(
         fun onDiscount()
     }
 
+    private val isDiscount = discount is BillingState.Discount ||
+        discount is BillingState.WelcomeDiscount ||
+        discount is BillingState.Infinite
+
     @SuppressLint("SetTextI18n")
     override fun initViews() = with(binding) {
-        if (callback == null) dismiss()
+        if (callback == null) {
+            dismiss()
+            return@with
+        }
         initParty()
         initBtns()
         initTexts()
     }
 
     private fun initParty() {
-        binding.konfettiView.start(Party.rain)
+        binding.konfettiView.celebrate(Party.rain)
     }
 
     private fun initBtns() = with(binding) {
-        val isDiscount = discount is BillingState.Discount || discount is BillingState.WelcomeDiscount
         val weekSub =
             if (isDiscount) BillingClientWrapper.Product.WEEKLY_LITE else BillingClientWrapper.Product.WEEKLY_FULL
         val monthSub =
@@ -46,25 +54,24 @@ class SubDialog(
         val yearSub =
             if (isDiscount) BillingClientWrapper.Product.YEARLY_LITE else BillingClientWrapper.Product.YEARLY_FULL
 
-        cardWeek.setOnClickListener {
+        cardWeek.onTap {
             listItems.find { it.googleProduct?.productId == weekSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
         }
-        cardMonth.setOnClickListener {
+        cardMonth.onTap {
             listItems.find { it.googleProduct?.productId == monthSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
         }
-        cardLifetime.setOnClickListener {
+        cardLifetime.onTap {
             listItems.find { it.googleProduct?.productId == lifetimeSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
         }
-        cardYear.setOnClickListener {
+        cardYear.onTap {
             listItems.find { it.googleProduct?.productId == yearSub.sku }?.let { it1 -> setResultAndDismiss(it1) }
         }
     }
 
     @SuppressLint("SetTextI18n")
     private fun initTexts() = with(binding) {
-        val isDiscount = discount is BillingState.Discount || discount is BillingState.WelcomeDiscount
         btnSub.isGone = isDiscount
-        btnSub.setOnClickListener {
+        btnSub.onTap {
             callback?.onDiscount()
             dismiss()
         }
@@ -73,8 +80,8 @@ class SubDialog(
             text = """
 Підписка поновлюється автоматично, поки її не скасувати у налаштуваннях або в магазині.<br>
 Скасування в будь-який момент<br>
-При покупці підписки «Назавжди» твої кошти списуються лише один раз<br><br>
-<a href="https://dymka.me/privacy.html">Політика конфіденційності</a><br><a href="https://dymka.me/rules.html">Правила користування</a>
+«Назавжди» оплачується один раз і не поновлюється<br><br>
+<a href="https://ribsky.com/dymka/privacy/?lang=uk">Політика конфіденційності</a><br><a href="https://ribsky.com/dymka/rules/?lang=uk">Правила користування</a>
             """.trimIndent().parseAsHtml()
         }
 

@@ -13,12 +13,14 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.snackbar.Snackbar
 import com.ribsky.common.ui.snackbar.CustomSnackbar
+import com.ribsky.common.utils.feedback.Feedback
 
 class ViewExt {
 
@@ -53,25 +55,25 @@ class ViewExt {
 
         fun Context.showKeyboard(view: View) {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+            imm.showSoftInput(view, 0)
         }
 
-        @Suppress("DEPRECATION")
         fun Context.vibrate(time: Long = 150) {
+            if (!Feedback.VIBRATION.isOn(this)) return
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                getSystemService(VibratorManager::class.java)?.defaultVibrator
+            } else {
+                getSystemService(Vibrator::class.java)
+            }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager?)?.defaultVibrator?.vibrate(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator?.vibrate(
                     VibrationEffect.createOneShot(time, VibrationEffect.DEFAULT_AMPLITUDE)
                 )
-            } else if (Build.VERSION.SDK_INT >= 26) {
-                (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator?)?.vibrate(
-                    VibrationEffect.createOneShot(
-                        time,
-                        VibrationEffect.DEFAULT_AMPLITUDE
-                    )
-                )
             } else {
-                (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator?)?.vibrate(time)
+                // The only API available on 24-25
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(time)
             }
         }
 
@@ -91,41 +93,37 @@ class ViewExt {
         }
 
         fun getInitials(name: String): String {
-            val names = name.split(" ")
-            return if (names.size > 1) {
-                names[0].first().toString() + names[1].first().toString()
-            } else {
-                names[0].first().toString() + names[0].last().toString()
+            val names = name.split(" ").filter { it.isNotEmpty() }
+            return when (names.size) {
+                0 -> ""
+                1 -> "${names[0].first()}${names[0].last()}"
+                else -> "${names[0].first()}${names[1].first()}"
             }
         }
 
         fun String.formatUserName(isPrem: Boolean): String =
             if (isPrem) "$this \uD83C\uDDFA\uD83C\uDDE6" else this
 
-        fun String.formatHours(): String {
-            val hours = this.toIntOrNull() ?: return "$this годин"
-            return when {
-                hours % 100 in 11..14 -> "$hours годин"
-                hours % 10 == 1 -> "$hours година"
-                hours % 10 in 2..4 -> "$hours години"
-                else -> "$hours годин"
-            }
+        // 1 день, 2 дні, 5 днів, 11 днів, 21 день
+        private fun Int.plural(one: String, few: String, many: String): String = when {
+            this % 100 in 11..14 -> "$this $many"
+            this % 10 == 1 -> "$this $one"
+            this % 10 in 2..4 -> "$this $few"
+            else -> "$this $many"
         }
 
-        fun Int.formatDays(): String =
-            if (this == 1) "$this день" else "$this днів"
+        fun String.formatHours(): String =
+            toIntOrNull()?.plural("година", "години", "годин") ?: "$this годин"
 
-        fun Int.formatStars(): String = when (this) {
-            1 -> "$this зірка"
-            2, 3, 4 -> "$this зірки"
-            else -> "$this зірок"
-        }
+        fun Int.formatDays(): String = plural("день", "дні", "днів")
 
-        fun Int.formatStarsV2(): String = when (this) {
-            1 -> "$this зірочку"
-            2, 3, 4 -> "$this зірочки"
-            else -> "$this зірок"
-        }
+        fun Int.formatStars(): String = plural("зірку", "зірки", "зірок")
+
+        fun Int.formatStarsV2(): String = plural("зірочку", "зірочки", "зірочок")
+
+        fun Int.formatPoints(): String = plural("бал", "бали", "балів")
+
+        fun Int.formatAnswers(): String = plural("відповідь", "відповіді", "відповідей")
 
         fun Fragment.showBottomSheetDialog(dialog: BottomSheetDialogFragment) {
             activity?.let { a ->
@@ -142,13 +140,24 @@ class ViewExt {
             }
         }
 
+        // RecyclerView lays out and recycles its items itself: when a transition moves them
+        // at the same time, it crashes with "Tmp detached view should be removed"
+        fun ViewGroup.animateChanges() {
+            TransitionManager.beginDelayedTransition(
+                this,
+                AutoTransition().excludeChildren(RecyclerView::class.java, true)
+            )
+        }
+
         fun ViewGroup.show() {
-            TransitionManager.beginDelayedTransition(this, AutoTransition())
+            // A fade-out that still runs would hide the view at its end
+            TransitionManager.endTransitions(this)
+            animateChanges()
             visibility = View.VISIBLE
         }
 
         fun ViewGroup.hide() {
-            TransitionManager.beginDelayedTransition(this, AutoTransition())
+            animateChanges()
             visibility = View.GONE
         }
 

@@ -9,6 +9,8 @@ import com.ribsky.data.utils.moshi.SliderAdapter
 import com.ribsky.domain.model.article.BaseArticleModel
 import com.ribsky.domain.model.article.slider.BaseSliderModel
 import com.ribsky.domain.repository.ArticleRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class ArticleRepositoryImpl(
     private val articleService: ArticleService,
@@ -29,7 +31,11 @@ class ArticleRepositoryImpl(
     override suspend fun getArticle(id: String): BaseArticleModel =
         mapper.map(articlesDao.getById(id))
 
-    override suspend fun getContent(content: String): Result<BaseSliderModel> {
+    // Decryption and parsing are too slow for the main thread
+    override suspend fun getContent(content: String): Result<BaseSliderModel> =
+        withContext(Dispatchers.IO) { readContent(content) }
+
+    private suspend fun readContent(content: String): Result<BaseSliderModel> {
         val resultFile = fileService.downloadAndGetFile(content)
         resultFile.fold(
             onSuccess = { file ->

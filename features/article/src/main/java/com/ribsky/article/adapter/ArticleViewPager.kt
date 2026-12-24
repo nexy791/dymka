@@ -18,6 +18,4 @@ class ArticleViewPager(fa: FragmentActivity) : FragmentStateAdapter(fa) {
 
     override fun createFragment(position: Int): Fragment = list[position]
 
-    fun getFragment(position: Int): BaseArticleFragment<*>? = list.getOrNull(position)
-
 }

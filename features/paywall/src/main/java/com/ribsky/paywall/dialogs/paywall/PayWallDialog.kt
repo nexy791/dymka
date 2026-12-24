@@ -1,16 +1,19 @@
 package com.ribsky.paywall.dialogs.paywall
 
 import android.annotation.SuppressLint
-import android.app.Dialog
-import android.os.Bundle
+import android.content.DialogInterface
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.R
+import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheetFullScreen
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.party.Party
+import com.ribsky.common.utils.party.celebrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.cats.CatsFactory
@@ -39,25 +42,36 @@ class PayWallDialog(
         if (callback == null) dismiss()
         Analytics.logEvent(Analytics.Event.PAYWALL_OPEN)
         playSound(commonRaw.sound_ambient)
-        konfettiView.start(Party.rain)
-        chip2.text = "⏳ $date"
-        btnGetDiscount.setOnClickListener {
+        konfettiView.celebrate(Party.rain)
+        if (date.isNotEmpty()) chip2.text = "⏳ $date" else showFullPrice()
+        btnGetDiscount.onTap {
             callback?.onDiscount()
             dismiss()
         }
-        tvLater.setOnClickListener {
-            dismiss()
-        }
+        tvLater.onTap { showLater() }
+        btnClose.onTap { showLater() }
         initTop()
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            dialog?.apply {
-                setCanceledOnTouchOutside(false)
-                setCancelable(false)
-            }
-        }
+    @SuppressLint("SetTextI18n")
+    private fun showFullPrice() = with(binding) {
+        chip.isVisible = false
+        chip2.isVisible = false
+        imageView2.setImageResource(commonDrawable.cat_book)
+        materialTextView2.text = "Більше можливостей із підпискою"
+        materialTextView3.text = "Підписка dymka відкриває такі переваги:"
+        btnGetDiscount.text = "Переглянути підписки"
+    }
+
+    private fun showLater() {
+        callback?.onLater()
+        dismiss()
+    }
+
+    // The back gesture means the same as the button
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        callback?.onLater()
     }
 
     private fun initTop() {

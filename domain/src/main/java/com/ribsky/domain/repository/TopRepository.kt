@@ -14,6 +14,7 @@ interface TopRepository {
     suspend fun getUsersByStreak(): List<BaseTopModel>
     suspend fun getUsersByPremium(): List<BaseTopModel>
     suspend fun getUsersByStars(): List<BaseTopModel>
+    suspend fun getUsersByBlitz(): List<BaseTopModel>
 
     suspend fun getUsersForUpByTests(): List<BaseTopModel>
     suspend fun getUsersForUpByStars(): List<BaseTopModel>

@@ -4,7 +4,6 @@ import com.ribsky.data.model.SliderApiModel
 import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.adapters.PolymorphicJsonAdapterFactory
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 
 object SliderAdapter {
 
@@ -15,7 +14,6 @@ object SliderAdapter {
                 .withSubtype(SliderApiModel.SliderType.Image::class.java, "image")
                 .withSubtype(SliderApiModel.SliderType.Both::class.java, "both")
         )
-        .addLast(KotlinJsonAdapterFactory())
         .build()
 
     val moshi get() = _moshi

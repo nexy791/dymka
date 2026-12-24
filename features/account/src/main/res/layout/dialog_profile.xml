@@ -8,6 +8,59 @@
         android:id="@+id/container"
         layout="@layout/fragment_profile" />
 
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/layout_blocked"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iv_lock"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="?attr/colorSecondaryContainer"
+            android:importantForAccessibility="no"
+            android:scaleType="center"
+            android:src="@drawable/ic_outline_lock_40"
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            app:tint="?attr/colorOnSecondaryContainer" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="Користувача заблоковано"
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:fontFamily="@font/e_ukraine_bold" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Профіль приховано, у твоїх рейтингах цього користувача більше немає"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:fontFamily="@font/e_ukraine_regular" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_unblock"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:stateListAnimator="@animator/press_scale"
+            android:text="Розблокувати"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            app:fontFamily="@font/e_ukraine_regular" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_back"
         android:layout_width="wrap_content"
@@ -18,7 +71,8 @@
         app:elevation="0dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="#ffffff" />
+        app:tint="#ffffff"
+        android:contentDescription="Назад" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_flag"
@@ -30,6 +84,20 @@
         app:elevation="0dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="#ffffff" />
+        app:tint="#ffffff"
+        android:contentDescription="Поскаржитися на користувача" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_block"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:src="@drawable/ic_outline_block_24"
+        app:backgroundTint="#CC475577"
+        app:elevation="0dp"
+        app:layout_constraintEnd_toStartOf="@+id/fab_flag"
+        app:layout_constraintTop_toTopOf="@+id/fab_flag"
+        app:tint="#ffffff"
+        android:contentDescription="Заблокувати користувача" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

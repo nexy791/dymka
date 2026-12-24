@@ -12,6 +12,7 @@ class WordApiModel(
     @Json(name = "translated_word") override val translatedWords: List<PickApiModel>,
 ) : BaseWordModel {
 
+    @JsonClass(generateAdapter = true)
     class PickApiModel(
         override val name: String,
         override val correct: Boolean,

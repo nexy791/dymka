@@ -6,6 +6,7 @@
     android:layout_marginStart="8dp"
     android:layout_marginTop="16dp"
     android:layout_marginEnd="8dp"
-    android:background="#CCCCCC"
-    app:shapeAppearanceOverlay="@style/CircleImage" />
+    android:background="@color/placeholder"
+    app:shapeAppearanceOverlay="@style/CircleImage"
+    android:importantForAccessibility="no" />
 

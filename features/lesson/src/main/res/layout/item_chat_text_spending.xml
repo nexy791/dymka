@@ -45,6 +45,7 @@
         android:src="@drawable/cat"
         app:layout_constraintBottom_toBottomOf="@+id/container"
         app:layout_constraintEnd_toEndOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

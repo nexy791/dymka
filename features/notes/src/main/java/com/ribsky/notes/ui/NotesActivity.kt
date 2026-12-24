@@ -1,5 +1,6 @@
 package com.ribsky.notes.ui
 
+import androidx.activity.addCallback
 import androidx.core.text.parseAsHtml
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
@@ -7,6 +8,7 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.sound.SoundHelper
@@ -17,7 +19,6 @@ import com.ribsky.dialogs.factory.message.MessageActionFactory
 import com.ribsky.dialogs.factory.notes.NoteHowToAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
-import com.ribsky.dialogs.factory.sub.SubPromptFactory
 import com.ribsky.domain.model.note.BaseNoteModel
 import com.ribsky.navigation.features.NotesNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
@@ -46,6 +47,7 @@ class NotesActivity :
         Analytics.logEvent(Analytics.Event.NOTES_OPEN)
         initState()
         initBtns()
+        initBackPressed()
         initAdapterAndRecycler()
     }
 
@@ -56,8 +58,8 @@ class NotesActivity :
     }
 
     private fun initBtns() = with(binding) {
-        ivBack.setOnClickListener { onBackPressed() }
-        tvLimit.setOnClickListener {
+        ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
+        tvLimit.onTap {
             showBottomSheetDialog(
                 NoteLimitFactory(
                     onConfirm = {},
@@ -166,13 +168,15 @@ class NotesActivity :
         }
     }
 
-    override fun onBackPressed() {
-        showExitAlert(
-            positiveAction = {
-                finish()
-            },
-            negativeAction = { }
-        )
+    private fun initBackPressed() {
+        onBackPressedDispatcher.addCallback(this) {
+            showExitAlert(
+                positiveAction = {
+                    finish()
+                },
+                negativeAction = { }
+            )
+        }
     }
 
     override fun clear() {

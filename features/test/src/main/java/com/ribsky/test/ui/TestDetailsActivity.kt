@@ -1,39 +1,34 @@
 package com.ribsky.test.ui
 
 import android.annotation.SuppressLint
-import android.app.Activity
-import android.content.Intent
 import android.graphics.PorterDuff
 import android.view.MotionEvent
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
+import androidx.activity.addCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SimpleOnItemTouchListener
-import androidx.transition.AutoTransition
-import androidx.transition.TransitionManager
 import com.google.firebase.storage.FirebaseStorage
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
-import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonFont
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
-import com.ribsky.common.utils.ext.ResourceExt.Companion.toColorState
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
+import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
-import com.ribsky.common.utils.ext.ViewExt.Companion.vibrate
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.common.utils.party.Party
-import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.navigation.features.ShopNavigation
@@ -44,6 +39,11 @@ import com.ribsky.test.databinding.ActivityTestDetailsBinding
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.utils.AnimListener
 import com.ribsky.test.utils.EmojiMapper
+import com.ribsky.test.utils.createLikeOffer
+import com.ribsky.test.utils.finishWithResult
+import com.ribsky.test.utils.showSaved
+import com.ribsky.test.utils.speakQuestion
+import com.ribsky.test.utils.speakResult
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.java.KoinJavaComponent
@@ -73,30 +73,33 @@ class TestDetailsActivity :
         initAdapter()
         initRecyclerView()
         initBtns()
+        initBackPressed()
 
         binding.tvScore.typeface = ResourcesCompat.getFont(this, commonFont.e_ukraine_bold)
+        // The screen was recreated in the middle of the test
+        if (viewModel.getScore() > 0) updateScore()
     }
 
     private fun initState() = with(binding) {
         state = LoadingStateDelegate(container, circularProgressBar).apply {
-            TransitionManager.beginDelayedTransition(root, AutoTransition())
+            root.animateChanges()
             showLoading()
         }
     }
 
     private fun initAdapter() {
-        mAdapter = TestAdapter { isCorrect, position ->
+        mAdapter = TestAdapter({ isLoading }) { answer, position ->
             isLoading = true
-            if (isCorrect) {
-                playSound(commonRaw.sound_success)
+            binding.root.resultFeedback(answer.correct)
+            if (answer.correct) {
                 Analytics.logEvent(Analytics.Event.WORDS_ANSWER_CORRECT)
                 viewModel.addScore()
                 updateScore()
             } else {
-                playSound(commonRaw.sound_error)
                 Analytics.logEvent(Analytics.Event.WORDS_ANSWER_INCORRECT)
-                vibrate()
+                viewModel.addMistake(answer)
             }
+            speakResult(answer, mAdapter?.currentList.orEmpty())
             mAdapter?.showAll(position)
         }
     }
@@ -104,6 +107,7 @@ class TestDetailsActivity :
     private fun updateScore() {
         val score = viewModel.getScore()
         binding.tvScore.setText(score.toString(), true)
+        binding.tvScore.contentDescription = score.toString()
 
         val emoji = emojiMapper.getEmoji(score)
 
@@ -126,6 +130,8 @@ class TestDetailsActivity :
     private fun initRecyclerView() = with(binding.recyclerView) {
         layoutManager = LinearLayoutManager(this@TestDetailsActivity)
         adapter = mAdapter
+        // The answers are replaced while the screen around them is animated, two animations at once crash the list
+        itemAnimator = null
         addOnItemTouchListener(object : SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean =
                 isLoading
@@ -133,13 +139,13 @@ class TestDetailsActivity :
     }
 
     private fun initBtns() = with(binding) {
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             viewModel.generateNewWord()
         }
-        ivBack.setOnClickListener { onBackPressed() }
+        ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
 
         btnPremium.apply {
-            setOnClickListener {
+            onTap {
                 Analytics.logEvent(Analytics.Event.PREMIUM_FROM_MENU)
                 shopNavigation.navigate(
                     this@TestDetailsActivity,
@@ -148,21 +154,16 @@ class TestDetailsActivity :
             }
             setPremium(viewModel.isSub)
         }
-        fabLike.setOnClickListener { likeTest() }
+        fabLike.onTap(commonRaw.sound_pick) { likeTest() }
     }
 
     private fun likeTest() {
         if (!viewModel.isSub) {
-            showBottomSheetDialog(navigateSub(viewModel.discount) {
-                Analytics.logEvent(Analytics.Event.PREMIUM_FROM_LIKE)
-                shopNavigation.navigate(
-                    this@TestDetailsActivity,
-                    ShopNavigation.Params(Analytics.Event.PREMIUM_BUY_FROM_LIKE)
-                )
-            })
+            showBottomSheetDialog(shopNavigation.createLikeOffer(this, viewModel.discount))
         } else {
             val isSaved = viewModel.toggleWord()
-            updateLikeButton(isSaved)
+            binding.fabLike.showSaved(isSaved)
+            binding.fabLike.pulse(1.25f)
             if (isSaved) showSnackbar("Слово додано до обраних")
             else showSnackbar("Слово видалено з обраних")
         }
@@ -181,7 +182,7 @@ class TestDetailsActivity :
         userStatus.observe(this@TestDetailsActivity) { result ->
             when (result.status) {
                 Resource.Status.LOADING -> {
-                    TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
+                    binding.root.animateChanges()
                     state?.showLoading()
                 }
 
@@ -192,7 +193,7 @@ class TestDetailsActivity :
         testStatus.observe(this@TestDetailsActivity) { result ->
             when (result.status) {
                 Resource.Status.LOADING -> {
-                    TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
+                    binding.root.animateChanges()
                     state?.showLoading()
                 }
 
@@ -208,38 +209,27 @@ class TestDetailsActivity :
         wordStatus.observe(this@TestDetailsActivity) { result ->
             when (result.status) {
                 Resource.Status.LOADING -> {
-                    TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
+                    binding.root.animateChanges()
                     state?.showLoading()
                 }
 
                 Resource.Status.SUCCESS -> updateList(result.data!!)
-                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
+                Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finishWithResult() }
             }
         }
     }
 
     private fun updateList(data: WordModel) = with(binding) {
         if (mAdapter?.currentList.isNullOrEmpty()) {
-            TransitionManager.beginDelayedTransition(root, AutoTransition())
+            root.animateChanges()
         }
-        mAdapter?.submitList(data.translatedWords.shuffled()) {
-            isLoading = false
+        mAdapter?.submitList(data.translatedWords) {
+            isLoading = viewModel.isAnswered
             state?.showContent()
-            TransitionManager.beginDelayedTransition(root, AutoTransition())
+            root.animateChanges()
             updateTitle(data)
-            updateLikeButton(data.isSaved)
-        }
-    }
-
-    private fun updateLikeButton(isSaved: Boolean) = with(binding.fabLike) {
-        if (isSaved) {
-            setImageResource(commonDrawable.ic_round_favorite_24)
-            backgroundTintList = "#64B5F6".toColorState()
-            imageTintList = "#FFFFFF".toColorState()
-        } else {
-            setImageResource(commonDrawable.ic_round_favorite_border_24)
-            backgroundTintList = "#FFFFFF".toColorState()
-            imageTintList = "#64B5F6".toColorState()
+            fabLike.showSaved(data.isSaved)
+            speakQuestion(data)
         }
     }
 
@@ -252,7 +242,7 @@ class TestDetailsActivity :
     }
 
     private fun updateUi(data: BaseTestModel) = with(binding) {
-        TransitionManager.beginDelayedTransition(root, AutoTransition())
+        root.animateChanges()
         cardTest.isGone = false
         tvTitleCard.text = data.title
         tvDescriptionCard.text = data.description
@@ -267,22 +257,19 @@ class TestDetailsActivity :
         image.setBackgroundColor(data.getBackgroundColor().toColor())
     }
 
-    override fun onBackPressed() {
-        showExitAlert(
-            positiveAction = {
-                Analytics.logEvent(Analytics.Event.END_WORDS)
-                finishWithResult()
-            },
-            negativeAction = { }
-        )
+    private fun initBackPressed() {
+        onBackPressedDispatcher.addCallback(this) {
+            showExitAlert(
+                positiveAction = {
+                    Analytics.logEvent(Analytics.Event.END_WORDS)
+                    finishWithResult()
+                },
+                negativeAction = { }
+            )
+        }
     }
 
-    private fun finishWithResult() {
-        setResult(Activity.RESULT_OK, Intent().apply {
-            putExtra(TestNavigation.KEY_TEST_RESULT, viewModel.getScore())
-        })
-        finish()
-    }
+    private fun finishWithResult() = finishWithResult(viewModel.getResult())
 
     override fun clear() {
         binding.tvScoreEmoji.clearAnimation()

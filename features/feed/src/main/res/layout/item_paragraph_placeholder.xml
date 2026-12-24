@@ -19,12 +19,13 @@
             android:layout_width="0dp"
             android:layout_height="16dp"
             android:layout_marginHorizontal="36dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -23,9 +23,13 @@ data class TopApiModel(
     var bioGoal: Int = -1,
 
     var starsCount: Int = 0,
+    var uid: String = "",
+
+    var blitzRecord: Int = 0,
+    var stressCount: Int = 0,
 ) {
     enum class Type {
-        TEST, LESSON, STREAK, PREMIUM, STAR,
+        TEST, LESSON, STREAK, PREMIUM, STAR, BLITZ,
         NEAR_STARS, NEAR_TEST
     }
 
@@ -47,6 +51,8 @@ data class TopApiModel(
             bioLevel = userApiModel.bioLevel,
             bioGoal = userApiModel.bioGoal,
             starsCount = userApiModel.starsCount,
+            blitzRecord = userApiModel.blitzRecord,
+            stressCount = userApiModel.stressCount,
         )
 
     }

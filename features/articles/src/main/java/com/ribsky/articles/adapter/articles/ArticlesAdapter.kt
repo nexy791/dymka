@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import com.ribsky.articles.adapter.diff.DiffCallbackArticles
 import com.ribsky.articles.databinding.ItemArticleBinding
-import com.ribsky.domain.model.article.ArticleModel
 import com.ribsky.domain.model.article.BaseArticleModel
 
 class ArticlesAdapter(private val onClickListener: OnClickListener) :

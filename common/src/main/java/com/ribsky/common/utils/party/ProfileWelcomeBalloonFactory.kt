@@ -13,7 +13,7 @@ class ProfileWelcomeBalloonFactory : Balloon.Factory() {
         return createBalloon(context) {
             setWidth(BalloonSizeSpec.WRAP)
             setHeight(BalloonSizeSpec.WRAP)
-            setText("Знижка для новачків! \uD83C\uDF81")
+            setText("Знижка для тебе! \uD83C\uDF81")
             setTextColor(Color.parseColor("#FFFFFF"))
             setTextSize(12f)
             setBalloonHighlightAnimation(BalloonHighlightAnimation.SHAKE)

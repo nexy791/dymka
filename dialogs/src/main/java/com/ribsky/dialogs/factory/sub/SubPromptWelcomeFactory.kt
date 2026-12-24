@@ -3,6 +3,7 @@ package com.ribsky.dialogs.factory.sub
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.dialogs.databinding.DialogPickPremWelcomeBinding
 
@@ -13,10 +14,10 @@ class SubPromptWelcomeFactory(
 
     override fun initViews() = with(binding) {
         Analytics.logEvent(Analytics.Event.PREMIUM_OPEN_DIALOG_WELCOME)
-        btnNo.setOnClickListener {
+        btnNo.onTap {
             dismiss()
         }
-        btnBuy.setOnClickListener {
+        btnBuy.onTap {
             positiveButtonCallback.invoke()
             dismiss()
         }
@@ -34,7 +35,7 @@ class SubPromptWelcomeFactory(
             is BillingState.NoDiscount -> binding.chip.text = "\uD83D\uDCF8 Знижка за сторіз"
             else -> binding.chip.text = "\uD83D\uDCF8 Знижка за сторіз"
         }
-        binding.chip.setOnClickListener {
+        binding.chip.onTap {
             positiveButtonCallback.invoke()
             dismiss()
         }

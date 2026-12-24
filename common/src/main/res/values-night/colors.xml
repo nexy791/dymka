@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_theme_light_primaryContainer">#1D212C</color>
+    <color name="md_theme_light_onPrimaryContainer">#ECEEF4</color>
+    <color name="md_theme_light_secondary">#ECEEF4</color>
+    <color name="md_theme_light_onSecondary">#12141B</color>
+    <color name="md_theme_light_tertiary">#ECEEF4</color>
+    <color name="md_theme_light_onTertiary">#12141B</color>
+    <color name="md_theme_light_tertiaryContainer">#1D212C</color>
+    <color name="md_theme_light_onTertiaryContainer">#ECEEF4</color>
+    <color name="md_theme_light_error">#F2B8B5</color>
+    <color name="md_theme_light_errorContainer">#8C1D18</color>
+    <color name="md_theme_light_onError">#601410</color>
+    <color name="md_theme_light_onErrorContainer">#F9DEDC</color>
+    <color name="md_theme_light_background">#12141B</color>
+    <color name="md_theme_light_onBackground">#ECEEF4</color>
+    <color name="md_theme_light_surface">#1D212C</color>
+    <color name="md_theme_light_onSurface">#ECEEF4</color>
+    <color name="md_theme_light_surfaceVariant">#1D212C</color>
+    <color name="md_theme_light_onSurfaceVariant">#ECEEF4</color>
+    <color name="md_theme_light_outline">#8A90A2</color>
+    <color name="md_theme_light_inverseOnSurface">#12141B</color>
+    <color name="md_theme_light_inverseSurface">#ECEEF4</color>
+
+    <color name="outline">#424859</color>
+    <color name="placeholder">#343A4A</color>
+    <color name="bubble">#24384C</color>
+    <color name="field">#2A2F3D</color>
+    <color name="track">#24384C</color>
+    <color name="track_strong">#2C4A63</color>
+    <color name="brand_text">#DDE2F7</color>
+    <color name="answer_correct">#2E6B38</color>
+    <color name="answer_wrong">#8F3B3B</color>
+    <color name="right_answer_text">#A5D6A7</color>
+    <color name="stars_background">#3D3420</color>
+    <color name="widget_offer">#3D3420</color>
+    <color name="frozen_background">#24384C</color>
+    <color name="widget_offer_text">#FFB59B</color>
+</resources>

@@ -6,9 +6,11 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
 import com.ribsky.common.utils.ext.ViewExt.Companion.vibrate
 import com.ribsky.common.utils.party.Party
+import com.ribsky.common.utils.party.celebrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.top.databinding.DialogUpBinding
@@ -27,7 +29,7 @@ class UpDialog(
             dismiss()
             return
         }
-        binding.konfettiView.start(Party.rain)
+        binding.konfettiView.celebrate(Party.rain)
         initBtns()
         updateUi(users)
         type.let {
@@ -50,7 +52,7 @@ class UpDialog(
     }
 
     private fun initBtns() = with(binding) {
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             dismiss()
         }
     }

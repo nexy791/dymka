@@ -1,10 +1,16 @@
 package com.ribsky.dialogs.base
 
 import android.content.DialogInterface
-import android.view.View.GONE
-import android.view.View.VISIBLE
+import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.AnimExt.Companion.countUp
+import com.ribsky.common.utils.ext.AnimExt.Companion.popIn
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.party.Party
+import com.ribsky.common.utils.party.celebrate
 import com.ribsky.dialogs.databinding.DialogLargeBinding
+import com.ribsky.dialogs.databinding.ItemDialogActionBinding
 
 class LargeImageDialog(
     private val config: Config? = null,
@@ -12,16 +18,23 @@ class LargeImageDialog(
 
     data class Config(
         var title: String = "",
+        /** The number in the title grows from zero. */
+        var counter: Counter? = null,
+        var isCelebration: Boolean = false,
         var description: String = "",
         var image: Int? = null,
 
         var positiveButton: ButtonConfig? = null,
         var negativeButton: ButtonConfig? = null,
+        /** More ways to go on, one under another above the main buttons. */
+        var actions: List<ButtonConfig> = emptyList(),
 
         var isCancelable: Boolean = true,
         var onDismiss: (() -> Unit)? = null,
 
         )
+
+    class Counter(val count: Int, val format: (Int) -> String)
 
     data class ButtonConfig(
         var text: String = "",
@@ -39,39 +52,31 @@ class LargeImageDialog(
             return
         }
         imageView.setImageResource(config.image ?: 0)
+        imageView.popIn(MOTION_DELAY)
         tvTitle.text = config.title
+        config.counter?.let { tvTitle.countUp(it.count, delay = MOTION_DELAY, format = it.format) }
+        if (config.isCelebration) konfettiView.celebrate(Party.burst)
         tvDescription.text = config.description
 
-        btnNext.apply {
-            config.positiveButton?.let {
-                text = it.text
-                it.textColor?.let { color -> setTextColor(color) }
-                it.backgroundColor?.let { color -> setBackgroundColor(color) }
-                it.icon?.let { icon -> setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0) }
-                setOnClickListener { _ ->
-                    it.callback?.invoke()
-                    if (it.isDismiss) dismiss()
-                }
-                visibility = if (it.isShow) VISIBLE else GONE
-            } ?: run {
-                visibility = GONE
-            }
-        }
+        btnNext.bind(config.positiveButton)
+        btnCancel.bind(config.negativeButton)
 
-        btnCancel.apply {
-            config.negativeButton?.let {
-                text = it.text
-                it.textColor?.let { color -> setTextColor(color) }
-                it.backgroundColor?.let { color -> setBackgroundColor(color) }
-                it.icon?.let { icon -> setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0) }
-                setOnClickListener { _ ->
-                    it.callback?.invoke()
-                    if (it.isDismiss) dismiss()
-                }
-                visibility = if (it.isShow) VISIBLE else GONE
-            } ?: run {
-                visibility = GONE
-            }
+        containerActions.isVisible = config.actions.isNotEmpty()
+        config.actions.forEach { action ->
+            ItemDialogActionBinding.inflate(layoutInflater, containerActions, true).root.bind(action)
+        }
+    }
+
+    private fun MaterialButton.bind(button: ButtonConfig?) {
+        isVisible = button?.isShow == true
+        if (button == null) return
+        text = button.text
+        button.textColor?.let { setTextColor(it) }
+        button.backgroundColor?.let { setBackgroundColor(it) }
+        button.icon?.let { setCompoundDrawablesWithIntrinsicBounds(it, 0, 0, 0) }
+        onTap {
+            button.callback?.invoke()
+            if (button.isDismiss) dismiss()
         }
     }
 
@@ -87,6 +92,9 @@ class LargeImageDialog(
     }
 
     companion object {
+        // The sheet itself comes first
+        private const val MOTION_DELAY = 150L
+
         inline fun create(
             block: Config.() -> Unit,
         ): LargeImageDialog {

@@ -1,8 +1,10 @@
 package com.ribsky.billing.client
 
 import android.app.Activity
+import com.revenuecat.purchases.CustomerInfo
 import com.revenuecat.purchases.PurchaseParams
 import com.revenuecat.purchases.Purchases
+import com.revenuecat.purchases.PurchasesErrorCode
 import com.revenuecat.purchases.getCustomerInfoWith
 import com.revenuecat.purchases.getProductsWith
 import com.revenuecat.purchases.models.StoreProduct
@@ -18,15 +20,21 @@ class BillingClientImpl : BillingClient {
         this.activity = activity
     }
 
-    override fun purchase(product: StoreProduct, callback: (Result<Unit>) -> Unit) {
+    override fun purchase(product: StoreProduct, callback: (Result<PurchaseState>) -> Unit) {
         if (activity != null) {
             Purchases.sharedInstance.purchaseWith(
                 PurchaseParams.Builder(activity!!, product).build(),
                 onError = { error, userCancelled ->
-                    if (!userCancelled) callback(Result.failure(Throwable(error.message)))
+                    when {
+                        userCancelled -> {}
+                        error.code == PurchasesErrorCode.PaymentPendingError ->
+                            callback(Result.success(PurchaseState.PENDING))
+
+                        else -> callback(Result.failure(Throwable(error.message)))
+                    }
                 },
                 onSuccess = { _, customerInfo ->
-                    if (customerInfo.entitlements.active.isNotEmpty()) callback(Result.success(Unit))
+                    callback(Result.success(customerInfo.toState()))
                 }
             )
         } else {
@@ -58,10 +66,13 @@ class BillingClientImpl : BillingClient {
         activity = null
     }
 
-    override fun restorePurchases(callback: (Result<Unit>) -> Unit) {
+    private fun CustomerInfo.toState() =
+        if (entitlements.active.isNotEmpty()) PurchaseState.ACTIVE else PurchaseState.INACTIVE
+
+    override fun restorePurchases(callback: (Result<PurchaseState>) -> Unit) {
         Purchases.sharedInstance.restorePurchasesWith(
             onSuccess = {
-                callback(Result.success(Unit))
+                callback(Result.success(it.toState()))
             },
             onError = { error ->
                 callback(Result.failure(Throwable(error.message)))

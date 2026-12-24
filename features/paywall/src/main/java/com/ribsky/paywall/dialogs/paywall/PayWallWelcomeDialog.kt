@@ -1,17 +1,18 @@
 package com.ribsky.paywall.dialogs.paywall
 
 import android.annotation.SuppressLint
-import android.app.Dialog
-import android.os.Bundle
+import android.content.DialogInterface
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.R
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheetFullScreen
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.party.Party
+import com.ribsky.common.utils.party.celebrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.cats.CatsFactory
@@ -29,7 +30,7 @@ class PayWallWelcomeDialog(
 
     private val viewModel: PayWallViewModel by viewModel()
 
-    override fun getTheme(): Int = R.style.AppPayWallWelcomeBottomSheetDialogTheme
+    override fun getTheme(): Int = R.style.AppPayWallBottomSheetDialogTheme
 
     private var concatAdapter: ConcatAdapter? = null
     private var adapterCats: CatsAdapter? = null
@@ -40,25 +41,26 @@ class PayWallWelcomeDialog(
         if (callback == null) dismiss()
         Analytics.logEvent(Analytics.Event.PAYWALL_WELCOME_OPEN)
         playSound(commonRaw.sound_ambient)
-        konfettiView.start(Party.rain)
+        konfettiView.celebrate(Party.rain)
         chip2.text = "⏳ Залишилось: ${date.formatHours()}"
-        btnGetDiscount.setOnClickListener {
+        btnGetDiscount.onTap {
             callback?.onWelcome()
             dismiss()
         }
-        tvLater.setOnClickListener {
-            dismiss()
-        }
+        tvLater.onTap { showLater() }
+        btnClose.onTap { showLater() }
         initTop()
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            dialog?.apply {
-                setCanceledOnTouchOutside(false)
-                setCancelable(false)
-            }
-        }
+    private fun showLater() {
+        callback?.onLater()
+        dismiss()
+    }
+
+    // The back gesture means the same as the button
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        callback?.onLater()
     }
 
     private fun initTop() {

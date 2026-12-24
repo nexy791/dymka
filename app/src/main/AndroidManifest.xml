@@ -3,33 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="com.android.vending.BILLING" />
-    <uses-permission
-        android:name="android.permission.BLUETOOTH"
-        android:maxSdkVersion="30" />
-    <uses-permission
-        android:name="android.permission.BLUETOOTH_ADMIN"
-        android:maxSdkVersion="30" />
-    <uses-permission
-        android:name="android.permission.NEARBY_WIFI_DEVICES"
-        android:usesPermissionFlags="neverForLocation"
-        tools:targetApi="s" />
-    <uses-permission
-        android:name="android.permission.ACCESS_FINE_LOCATION"
-        android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission
-        android:name="android.permission.BLUETOOTH_SCAN"
-        android:usesPermissionFlags="neverForLocation"
-        tools:targetApi="s" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
@@ -50,7 +29,7 @@
 
         <meta-data
             android:name="default-url"
-            android:value="https://dymka.me/app" />
+            android:value="https://ribsky.com/dymka/app" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -64,6 +43,32 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="Notifications" />
 
+        <!-- Nothing is collected until the user allows it, see Consent -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+
+        <!-- The app has no ads -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+
+        <meta-data
+            android:name="google_analytics_default_allow_ad_storage"
+            android:value="false" />
+
+        <meta-data
+            android:name="google_analytics_default_allow_ad_user_data"
+            android:value="false" />
+
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -76,63 +81,144 @@
         </provider>
 
         <activity
+            android:name="com.ribsky.bot.ui.BotActivity"
+            android:label="Кіт-помічник"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name="com.ribsky.lesson.ui.LessonActivity"
+            android:label="Урок"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="com.ribsky.shop.ui.ShopActivity"
+            android:label="Преміум"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.test.ui.TestDetailsActivity"
+            android:label="Тест"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="com.ribsky.test.ui.blitz.BlitzActivity"
+            android:label="Бліц"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="com.ribsky.test.ui.stress.StressActivity"
+            android:label="Тренажер наголосів"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="com.ribsky.test.ui.favorites.FavoritesActivity"
+            android:label="Обране"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.auth.ui.AuthActivity"
+            android:label="Вхід"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity android:name="com.ribsky.article.ui.ArticleActivity"
+            android:label="Добірка"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.share.ui.word.ShareWordActivity"
+            android:label="Поділитися словом"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.share.ui.message.ShareMessageActivity"
+            android:label="Поділитися повідомленням"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.settings.ui.settings.SettingsActivity"
+            android:label="Налаштування"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.game.ui.game.GameActivity"
+            android:label="Гра на двох"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="com.ribsky.settings.ui.delete.DeleteAccountActivity"
+            android:label="Видалення акаунта"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="com.ribsky.settings.ui.blocked.BlockedUsersActivity"
+            android:label="Заблоковані користувачі"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.settings.ui.library.LibraryActivity"
+            android:label="Ліцензії"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.beta.ui.BetaActivity"
+            android:label="Бета-тестування"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.ribsky.game.ui.lobby.LobbyActivity"
-            android:screenOrientation="portrait"
-            android:theme="@style/LobbyTheme" />
-        <activity
             android:name="com.ribsky.share.ui.story.ShareStoryActivity"
+            android:label="Отримати знижку"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait"
             android:theme="@style/StoryTheme" />
         <activity
             android:name="com.ribsky.intro.ui.IntroActivity"
+            android:label="Знайомство"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.notes.ui.NotesActivity"
+            android:label="Конспект"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.ribsky.share.ui.share.ShareStreakActivity"
+            android:label="Серія днів"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait"
-            android:theme="@style/StoryThemeYellow" />
+            android:theme="@style/StoryTheme" />
+
+        <receiver
+            android:name="com.ribsky.dymka.reminder.StreakReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.ribsky.share.widget.StreakWidget"
+            android:exported="false"
+            android:label="@string/widget_streak_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_streak" />
+        </receiver>
 
         <activity
             android:name="com.ribsky.loader.ui.LoaderActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait"
             android:theme="@style/SplashTheme">
             <intent-filter>
@@ -140,6 +226,22 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="ribsky.com"
+                    android:pathPrefix="/dymka/app"
+                    android:scheme="http" />
+                <data
+                    android:host="ribsky.com"
+                    android:pathPrefix="/dymka/app"
+                    android:scheme="https" />
+            </intent-filter>
+            <!-- Links shared before the move to ribsky.com -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 

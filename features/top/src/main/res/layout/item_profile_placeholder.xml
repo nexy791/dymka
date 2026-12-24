@@ -11,8 +11,9 @@
         android:layout_width="150dp"
         android:layout_height="22dp"
         android:layout_marginTop="8dp"
-        android:background="#CCCCCC"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        android:background="@color/placeholder"
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_profile"
@@ -36,11 +37,12 @@
                 android:id="@+id/iv_account"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 android:scaleType="centerCrop"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/tv_name"
@@ -48,7 +50,7 @@
                 android:layout_height="16dp"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="16dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 app:layout_constraintBottom_toTopOf="@+id/tv_description"
                 app:layout_constraintDimensionRatio="10:1"
                 app:layout_constraintEnd_toStartOf="@+id/ic_next"
@@ -56,7 +58,8 @@
                 app:layout_constraintStart_toEndOf="@+id/iv_account"
                 app:layout_constraintTop_toTopOf="@+id/iv_account"
                 app:layout_constraintVertical_chainStyle="packed"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/tv_description"
@@ -64,7 +67,7 @@
                 android:layout_height="12dp"
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="8dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
                 app:layout_constraintBottom_toBottomOf="@+id/iv_account"
                 app:layout_constraintDimensionRatio="3:1"
@@ -72,7 +75,8 @@
                 app:layout_constraintStart_toEndOf="@+id/iv_account"
                 app:layout_constraintTop_toBottomOf="@+id/tv_name"
                 app:shapeAppearanceOverlay="@style/CircleImage"
-                tools:text="1-е місце" />
+                tools:text="1-е місце"
+                android:importantForAccessibility="no" />
 
 
             <com.google.android.material.imageview.ShapeableImageView
@@ -80,14 +84,15 @@
                 android:layout_width="120dp"
                 android:layout_height="36dp"
                 android:layout_marginStart="8dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 android:text="5 місце"
                 android:textColor="#2D3047"
                 android:textSize="14sp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/iv_account"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
             <ImageView
                 android:id="@+id/ic_next"
@@ -95,7 +100,8 @@
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_round_navigate_next_24"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -105,18 +111,20 @@
         android:layout_width="170dp"
         android:layout_height="22dp"
         android:layout_marginTop="16dp"
-        android:background="#CCCCCC"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        android:background="@color/placeholder"
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/tv_date"
         android:layout_width="72dp"
         android:layout_height="12dp"
         android:layout_marginTop="8dp"
-        android:background="#CCCCCC"
+        android:background="@color/placeholder"
         android:text="Останнє оновлення:"
         android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
 
 </androidx.appcompat.widget.LinearLayoutCompat>

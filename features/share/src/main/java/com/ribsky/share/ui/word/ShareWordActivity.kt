@@ -3,6 +3,8 @@ package com.ribsky.share.ui.word
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import com.ribsky.analytics.Analytics
+import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.domain.model.best.BaseBestWordModel
@@ -28,16 +30,16 @@ class ShareWordActivity :
     }
 
     private fun initToolbar() = with(binding) {
-        toolBar.setNavigationOnClickListener {
-            onBackPressed()
+        toolBar.onBackTap {
+            onBackPressedDispatcher.onBackPressed()
         }
     }
 
     private fun initBtns() = with(binding) {
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             share(imageContainer, Analytics.Event.SHARE_WORDS)
         }
-        btnWidget.setOnClickListener {
+        btnWidget.onTap {
             // showBottomSheetDialog(AddWidgetFactory { addWidgetToHomeScreen(this@ShareWordActivity) }.createDialog())
         }
         btnWidget.isGone = true

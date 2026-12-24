@@ -1,14 +1,14 @@
 package com.ribsky.tests.dialogs.info
 
 import android.graphics.PorterDuff
-import androidx.core.os.bundleOf
+import android.os.Bundle
 import androidx.core.text.parseAsHtml
 import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.domain.model.test.BaseTestModel
@@ -17,7 +17,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.java.KoinJavaComponent.inject
 
 class TestInfoDialog(
-    private val callback: (String) -> Unit,
+    private val callback: ((String) -> Unit)? = null,
 ) : BaseSheet<DialogTestInfoBinding>(DialogTestInfoBinding::inflate) {
 
     private val storage: FirebaseStorage by inject(FirebaseStorage::class.java)
@@ -26,16 +26,16 @@ class TestInfoDialog(
     private val testId by lazy { arguments?.getString(KEY_TEST_ID)!! }
 
     override fun initViews() {
+        if (callback == null) dismiss()
         initBtns()
     }
 
     private fun initBtns() = with(binding) {
-        btnCancel.setOnClickListener {
+        btnCancel.onTap {
             dismiss()
         }
-        btnNext.setOnClickListener {
-            playSound(commonRaw.sound_celebration)
-            callback(testId)
+        btnNext.onTap(commonRaw.sound_celebration) {
+            callback?.invoke(testId)
             dismiss()
         }
     }
@@ -73,7 +73,7 @@ class TestInfoDialog(
             testId: String,
             callback: (String) -> Unit,
         ): TestInfoDialog = TestInfoDialog(callback).apply {
-            arguments = bundleOf(KEY_TEST_ID to testId)
+            arguments = Bundle().apply { putString(KEY_TEST_ID, testId) }
         }
     }
 }

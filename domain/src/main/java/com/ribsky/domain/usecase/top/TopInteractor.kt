@@ -9,6 +9,7 @@ interface TopInteractor {
     suspend fun loadUsersByStreak(): List<BaseTopModel>
     suspend fun loadUsersByPremium(): List<BaseTopModel>
     suspend fun loadUsersByStars(): List<BaseTopModel>
+    suspend fun loadUsersByBlitz(): List<BaseTopModel>
     suspend fun getPlayer(id: Int): BaseTopModel
     suspend fun getUsersForUpByStars(): List<BaseTopModel>
     suspend fun getUsersForUpByTests(): List<BaseTopModel>
@@ -26,6 +27,7 @@ class TopInteractorImpl(private val repository: TopRepository) : TopInteractor {
     override suspend fun loadUsersByStreak(): List<BaseTopModel> = repository.getUsersByStreak()
     override suspend fun loadUsersByPremium(): List<BaseTopModel> = repository.getUsersByPremium()
     override suspend fun loadUsersByStars(): List<BaseTopModel> = repository.getUsersByStars()
+    override suspend fun loadUsersByBlitz(): List<BaseTopModel> = repository.getUsersByBlitz()
 
     override suspend fun getPlayer(id: Int): BaseTopModel = repository.getUser(id)
     override suspend fun getUsersForUpByStars(): List<BaseTopModel> =

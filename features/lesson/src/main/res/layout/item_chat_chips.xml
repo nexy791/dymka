@@ -14,7 +14,8 @@
         android:src="@drawable/cat"
         app:layout_constraintBottom_toBottomOf="@+id/materialCardView4"
         app:layout_constraintStart_toStartOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/materialCardView4"
@@ -22,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="16dp"
-        app:cardBackgroundColor="#DBEFFF"
+        app:cardBackgroundColor="@color/bubble"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -42,7 +43,7 @@
                 app:fontFamily="@font/e_ukraine_medium"
                 android:text="123"
                 android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-                android:textColor="#000000"
+                android:textColor="?attr/colorOnSurface"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -55,7 +56,7 @@
                 android:clickable="false"
                 android:enabled="false"
                 android:focusable="false"
-                android:hint="Введите текст"
+                android:hint="Введи текст"
                 app:boxCornerRadiusBottomEnd="16dp"
                 app:boxCornerRadiusBottomStart="16dp"
                 app:boxCornerRadiusTopEnd="16dp"
@@ -96,7 +97,7 @@
         android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
         android:textColor="@color/md_theme_light_primary"
         android:textSize="11sp"
-        app:backgroundTint="#ffffff"
+        app:backgroundTint="?attr/colorSurface"
         app:layout_constraintStart_toStartOf="@+id/materialCardView4"
         app:layout_constraintTop_toBottomOf="@+id/btn_next"
         app:strokeColor="@color/md_theme_light_primary"
@@ -121,7 +122,7 @@
         android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
         android:textColor="@color/md_theme_light_primary"
         android:textSize="11sp"
-        app:backgroundTint="#ffffff"
+        app:backgroundTint="?attr/colorSurface"
         app:layout_constraintEnd_toEndOf="@+id/materialCardView4"
         app:layout_constraintStart_toStartOf="@+id/materialCardView4"
         app:layout_constraintTop_toBottomOf="@+id/materialCardView4"

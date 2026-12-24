@@ -4,12 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.top.adapter.header.TopHeaderAdapter
 import com.ribsky.top.databinding.ItemProfileBinding
 import com.ribsky.top.model.TopModel
 import com.ribsky.top.ui.base.ViewType
+import com.ribsky.top.utils.getSpokenScore
 
 class TopHeaderViewHolder(private val binding: ItemProfileBinding) :
     RecyclerView.ViewHolder(binding.root) {
@@ -19,14 +21,14 @@ class TopHeaderViewHolder(private val binding: ItemProfileBinding) :
         type: ViewType,
         time: String,
     ) = with(binding) {
-        root.setOnClickListener {
+        root.onTap {
             onClickListener.onClick()
         }
         tvName.text = item.name.formatUserName(item.hasPrem)
-        tvDescription.text = if (item.position == -1) {
-            "50+ місце"
-        } else {
-            "${item.position} місце"
+        tvDescription.text = when {
+            item.position != -1 -> "${item.position} місце"
+            type == ViewType.BLITZ && item.blitzRecord == 0 -> "Зіграй бліц, щоб потрапити в топ"
+            else -> "50+ місце"
         }
         tvDate.text = "Останнє оновлення: $time"
         ivAccount.loadImage(item.image) {
@@ -37,21 +39,31 @@ class TopHeaderViewHolder(private val binding: ItemProfileBinding) :
             ViewType.LESSONS -> btnPlace.apply {
                 text = item.lessonsCount.toString()
                 setIconResource(commonDrawable.ic_outline_history_edu_24)
+                contentDescription = getSpokenScore(item.lessonsCount, commonDrawable.ic_outline_history_edu_24)
             }
 
             ViewType.SCORES -> btnPlace.apply {
                 text = item.score.toString()
                 setIconResource(commonDrawable.ic_outline_collections_bookmark_24)
+                contentDescription = getSpokenScore(item.score, commonDrawable.ic_outline_collections_bookmark_24)
             }
 
             ViewType.STREAK -> btnPlace.apply {
                 text = item.streak.toString()
                 setIconResource(commonDrawable.ic_round_local_fire_department_24)
+                contentDescription = getSpokenScore(item.streak, commonDrawable.ic_round_local_fire_department_24)
             }
 
             ViewType.STARS -> btnPlace.apply {
                 text = item.starsCount.toString()
                 setIconResource(commonDrawable.ic_round_star_border_24)
+                contentDescription = getSpokenScore(item.starsCount, commonDrawable.ic_round_star_border_24)
+            }
+
+            ViewType.BLITZ -> btnPlace.apply {
+                text = item.blitzRecord.toString()
+                setIconResource(commonDrawable.ic_outline_timer_24)
+                contentDescription = getSpokenScore(item.blitzRecord, commonDrawable.ic_outline_timer_24)
             }
         }
     }

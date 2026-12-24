@@ -5,6 +5,8 @@ import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.ribsky.bot.databinding.ItemReplyBinding
+import com.ribsky.common.alias.commonRaw
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 
 class ReplyViewHolder(private val binding: ItemReplyBinding) :
     ViewHolder(binding.root) {
@@ -14,9 +16,8 @@ class ReplyViewHolder(private val binding: ItemReplyBinding) :
         callback: ReplyAdapter.OnReplyClickListener,
     ): Unit = with(binding) {
         tvReply.text = item.parseAsHtml()
-        root.setOnClickListener {
-            if (bindingAdapterPosition != 0) callback.onReplyClick(item)
-            else callback.onLimitClick()
+        root.onTap(commonRaw.sound_pick) {
+            callback.onReplyClick(item)
         }
     }
 

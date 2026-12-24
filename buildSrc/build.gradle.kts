@@ -3,6 +3,6 @@ plugins {
 }
 
 repositories {
+    gradlePluginPortal()
     mavenCentral()
-    jcenter()
 }

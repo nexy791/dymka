@@ -1,6 +1,5 @@
 package com.ribsky.games.adapter.games
 
-import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
@@ -11,15 +10,17 @@ import com.ribsky.games.model.GameModel
 class GamesAdapter(private val onClickListener: OnClickListener) :
     ListAdapter<GameModel, GamesViewHolder>(DiffCallbackGame) {
 
-    @SuppressLint("NotifyDataSetChanged")
     fun setPicked(game: GameModel) {
-        currentList.forEach {
-            it.isPicked = it.id == game.id
+        currentList.forEachIndexed { index, item ->
+            val isPicked = item.id == game.id
+            if (item.isPicked == isPicked) return@forEachIndexed
+            item.isPicked = isPicked
+            // With a payload the card stays the same view and does not blink
+            notifyItemChanged(index, Unit)
         }
-        notifyDataSetChanged()
     }
 
-    fun getPicked(): GameModel = currentList.find { it.isPicked }!!
+    fun getPicked(): GameModel? = currentList.find { it.isPicked }
 
     fun interface OnClickListener {
         fun onClick(game: GameModel)

@@ -8,6 +8,12 @@ class SelectableTextViewHelper {
             ';',
             '!',
             '"',
+            ':',
+            '«',
+            '»',
+            '(',
+            ')',
+            '…',
             '，',
             '。',
             '！',
@@ -19,6 +25,8 @@ class SelectableTextViewHelper {
             '?',
             '？'
         )
+
+        fun String.withoutPunctuation(): String = filterNot { it in sPunctuations!! }.trim()
 
         fun getEnglishWordIndices(content: String): List<SelectableTextView.Word> {
             val separatorIndices = getSeparatorIndices(content, ' ')

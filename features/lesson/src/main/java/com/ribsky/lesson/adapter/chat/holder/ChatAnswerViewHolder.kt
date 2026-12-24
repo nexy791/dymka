@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
 import com.ribsky.lesson.databinding.ItemChatAnswerBinding
@@ -17,7 +18,7 @@ class ChatAnswerViewHolder(private val binding: ItemChatAnswerBinding) :
     ) = with(binding) {
         text.text = item.text.parseAsHtml()
 
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             callback.onHintClick()
         }
         btnNext.isGone = item.isCorrect

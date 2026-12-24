@@ -14,7 +14,7 @@ class BotLimitFactory(
     override fun createDialog(): SimpleDialog = SimpleDialog.create {
         title = "Перевищення швидкості! \uD83D\uDC08"
         description =
-            "Преміум-користувачі мають до 50 відповідей на день, а звичайні - 20 одноразово"
+            "З Преміумом я відповідаю до 500 разів на день, а безкоштовно — 20 разів у перший день і 5 разів у наступні"
         icon {
             icon = commonDrawable.ic_outline_offline_bolt_24
         }

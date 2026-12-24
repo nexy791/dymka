@@ -3,6 +3,7 @@ package com.ribsky.lesson.adapter.chat.holder
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
@@ -17,6 +18,7 @@ class ChatTextFromUserViewHolder(private val binding: ItemChatTextSpendingBindin
         callback: ChatAdapter.OnChatClickListener,
     ): Unit = with(binding) {
         text.text = item.text.parseAsHtml()
+        text.contentDescription = "Ти: ${text.text.withSpokenStress()}"
         shapeableImageView.loadImage(photoUrl)
     }
 

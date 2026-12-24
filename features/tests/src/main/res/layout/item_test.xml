@@ -5,6 +5,7 @@
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:stateListAnimator="@animator/press_scale"
     android:layout_margin="8dp"
     app:cardCornerRadius="16dp">
 
@@ -17,10 +18,11 @@
             android:id="@+id/image"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/tv_icon"
@@ -31,7 +33,8 @@
             app:layout_constraintEnd_toEndOf="@+id/image"
             app:layout_constraintStart_toStartOf="@+id/image"
             app:layout_constraintTop_toTopOf="@+id/image"
-            app:tint="#989898" />
+            app:tint="#989898"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_title"
@@ -41,7 +44,7 @@
             android:ellipsize="end"
             app:fontFamily="@font/e_ukraine_medium"
             android:maxLines="1"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -54,7 +57,8 @@
             android:layout_height="24dp"
             android:src="@drawable/ic_round_navigate_next_24"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:importantForAccessibility="no" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

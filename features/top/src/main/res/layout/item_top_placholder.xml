@@ -23,11 +23,12 @@
             android:id="@+id/iv_account"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             android:scaleType="centerCrop"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/tv_name"
@@ -35,7 +36,7 @@
             android:layout_height="16dp"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="36dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
             app:layout_constraintBottom_toTopOf="@+id/tv_description"
             app:layout_constraintEnd_toStartOf="@+id/btn_place"
@@ -43,7 +44,8 @@
             app:layout_constraintTop_toTopOf="@+id/iv_account"
             app:layout_constraintVertical_chainStyle="packed"
             app:shapeAppearanceOverlay="@style/CircleImage"
-            tools:text="Имя" />
+            tools:text="Ім'я"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/tv_description"
@@ -51,28 +53,30 @@
             android:layout_height="12dp"
             android:layout_marginStart="8dp"
             android:layout_marginTop="8dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
             app:layout_constraintBottom_toBottomOf="@+id/iv_account"
             app:layout_constraintDimensionRatio="6:1"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toEndOf="@+id/iv_account"
             app:layout_constraintTop_toBottomOf="@+id/tv_name"
-            tools:text="Обери режим" />
+            tools:text="Обери режим"
+            android:importantForAccessibility="no" />
 
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/btn_place"
             android:layout_width="100dp"
             android:layout_height="36dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             android:text="5 місце"
             android:textColor="#2D3047"
             android:textSize="14sp"
             app:layout_constraintBottom_toBottomOf="@+id/iv_account"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/iv_account"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

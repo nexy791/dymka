@@ -6,6 +6,7 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatUserName
 import com.ribsky.common.utils.ext.ViewExt.Companion.vibrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
@@ -48,7 +49,7 @@ class MoreDialog(
     }
 
     private fun initBtns() = with(binding) {
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             dismiss()
         }
     }

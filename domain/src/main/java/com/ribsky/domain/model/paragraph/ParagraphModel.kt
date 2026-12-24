@@ -11,4 +11,6 @@ data class ParagraphModel(
     override var stars: Int = 0,
     override var starsHave: Int = 0,
     override var isEnoughStars: Boolean = false,
+    override var ownStars: Int = 0,
+    override var ownStarsTotal: Int = 0,
 ) : BaseParagraphModel

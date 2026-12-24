@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import com.ribsky.data.service.offline.active.ActiveLessonDao
 import com.ribsky.data.service.offline.active.ActiveLessonDatabase
-import com.ribsky.data.service.offline.article.ArticlesDao
 import com.ribsky.data.service.offline.article.ArticlesDatabase
 import com.ribsky.data.service.offline.best.BestWordDao
 import com.ribsky.data.service.offline.best.BestWordDatabase
@@ -84,19 +83,19 @@ fun activeBestWordDb(context: Context): BestWordDatabase {
         BestWordDatabase::class.java,
         BestWordDatabase.DATABASE_NAME
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
 fun testsDb(context: Context): TestsDataBase {
     return Room.databaseBuilder(context, TestsDataBase::class.java, TestsDataBase.DATABASE_NAME)
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
 fun lessonsDb(context: Context): LessonsDataBase {
     return Room.databaseBuilder(context, LessonsDataBase::class.java, LessonsDataBase.DATABASE_NAME)
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
@@ -106,7 +105,7 @@ fun paragraphDb(context: Context): ParagraphDataBase {
         ParagraphDataBase::class.java,
         ParagraphDataBase.DATABASE_NAME
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
@@ -116,7 +115,7 @@ fun articlesDb(context: Context): ArticlesDatabase {
         ArticlesDatabase::class.java,
         ArticlesDatabase.DATABASE_NAME
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
@@ -126,13 +125,13 @@ fun activeDb(context: Context): ActiveLessonDatabase {
         ActiveLessonDatabase::class.java,
         ActiveLessonDatabase.DATABASE_NAME
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
 fun topDb(context: Context): TopDatabase {
     return Room.databaseBuilder(context, TopDatabase::class.java, TopDatabase.DATABASE_NAME)
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
@@ -142,7 +141,7 @@ fun starsDb(context: Context): StarsLessonDatabase {
         StarsLessonDatabase::class.java,
         StarsLessonDatabase.DATABASE_NAME
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 
@@ -152,7 +151,7 @@ fun notesDb(context: Context): NotesDataBase {
         NotesDataBase::class.java,
         NotesDataBase.DATABASE_NAME
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }
 

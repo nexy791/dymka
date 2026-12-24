@@ -34,7 +34,7 @@ dymka – новий застосунок, за допомогою якого в
 
 #### UI:
 - [State Delegator](https://github.com/RedMadRobot/state-delegator)
-- [Coil](https://github.com/coil-kt/coil)
+- [Glide](https://github.com/bumptech/glide)
 - [CircularProgressBar](https://github.com/lopspower/CircularProgressBar)
 - [Konfetti](https://github.com/DanielMartinus/Konfetti)
 - [Shimmer](https://github.com/facebook/shimmer-android)
@@ -48,13 +48,9 @@ dymka – новий застосунок, за допомогою якого в
 - Lifecycle
 - LiveData
 - Navigation component
-- AppUpdate
-- Nearby
 - Android Jetpack
 - EncryptedSharedPreferences
-- Dynamic Module
 - OpenAI API
-- Google ML API
 
 #### Архітектура:
 
@@ -157,7 +153,7 @@ dymka – новий застосунок, за допомогою якого в
 
 
 ##### 3. Storage
-Для зберігання медіа-контенту з тестів або уроків
+Для зберігання медіаконтенту з тестів або уроків
 
 ##### 4. Realtime Database
 Для зберігання даних користувачів

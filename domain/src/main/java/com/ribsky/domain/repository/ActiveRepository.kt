@@ -18,4 +18,9 @@ interface ActiveRepository {
     suspend fun setStars(map: Map<String, Int>)
 
     suspend fun getStars(): Map<String, Int>
+
+    /** The lesson that was opened last, finished or not. */
+    suspend fun getLastLesson(): String?
+
+    suspend fun setLastLesson(id: String)
 }

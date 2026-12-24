@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#fff"
+    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -23,12 +23,14 @@
             app:navigationIcon="@drawable/ic_round_arrow_back_24"
             app:title="Випадкове слово"
             app:titleCentered="true"
-            app:titleTextAppearance="@style/ActionTitle" />
+            app:titleTextAppearance="@style/ActionTitle"
+            app:navigationContentDescription="Назад" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/image_container"
+        android:theme="@style/ThemeOverlay.App.SharePicture"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@drawable/container_share"
@@ -59,7 +61,8 @@
                 app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="@+id/guideline"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_title"
@@ -94,7 +97,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 app:fontFamily="@font/e_ukraine_regular"
-                android:text="И тут что оно значит\nИ ту "
+                android:text="Тлумачення слова"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 app:layout_constraintEnd_toStartOf="@+id/imageView113"
                 app:layout_constraintStart_toStartOf="parent"

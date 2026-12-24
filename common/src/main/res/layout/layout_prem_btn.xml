@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     app:cardBackgroundColor="#2D3047"
     app:cardCornerRadius="50dp"
-    app:strokeColor="#2D3047">
+    app:strokeColor="@color/brand_text">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
@@ -42,7 +42,8 @@
                 android:layout_width="21dp"
                 android:layout_height="21dp"
                 android:src="@drawable/ic_round_hotel_class_24"
-                app:tint="#f0be45" />
+                app:tint="#f0be45"
+                android:importantForAccessibility="no" />
 
         </com.facebook.shimmer.ShimmerFrameLayout>
 

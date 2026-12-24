@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
 import com.ribsky.lessons.adapter.lessons.header.LessonsHeaderAdapter
@@ -19,8 +20,9 @@ class HeaderViewHolder(private val binding: ItemLessonHeaderBinding) :
         item: BaseParagraphModel,
         onClickListener: LessonsHeaderAdapter.OnClickListener,
     ) = with(binding) {
-        root.setOnClickListener { onClickListener.onClick() }
+        root.onTap { onClickListener.onClick() }
         circularProgressBar.setProgressWithAnimation(item.percent)
+        circularProgressBar.contentDescription = "Пройдено ${item.percent.toInt()}%"
         tvTitle.text = item.name
         tvDescription.text = item.description
         imageView.loadImage(storage.getReferenceFromUrl(item.image)) {

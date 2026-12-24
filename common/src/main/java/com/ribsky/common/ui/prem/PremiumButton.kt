@@ -37,10 +37,10 @@ class PremiumButton @JvmOverloads constructor(
             tvHeart.setTextColor(context.color(R.color.white))
         } else {
             btnShop.apply {
-                setCardBackgroundColor(context.color(R.color.white))
+                setCardBackgroundColor(context.color(R.color.md_theme_light_surface))
                 strokeWidth = 2.px
             }
-            tvHeart.setTextColor(context.color(R.color.indigo))
+            tvHeart.setTextColor(context.color(R.color.brand_text))
         }
     }
 }

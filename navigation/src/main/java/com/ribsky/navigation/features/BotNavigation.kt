@@ -1,45 +1,41 @@
 package com.ribsky.navigation.features
 
 import android.content.Context
-import android.content.Intent
 import android.os.Parcelable
 import com.ribsky.navigation.base.Base
-import com.ribsky.navigation.base.NavigationWithResultAndParams
+import com.ribsky.navigation.base.NavigationWithParams
 import kotlinx.parcelize.Parcelize
 
-interface BotNavigation :
-    NavigationWithResultAndParams<Context, BotNavigation.Params, (Boolean) -> Unit> {
+interface BotNavigation : NavigationWithParams<Context, BotNavigation.Params> {
 
     @Parcelize
     data class Params(
         val text: String? = null,
+        /** The text is a task from a lesson: it may be longer than a question typed by the user. */
+        val isLesson: Boolean = false,
+        val review: Review? = null,
     ) : Base.Params, Parcelable
+
+    /** The wrong answers of a finished test or lesson, the cat explains each of them. */
+    @Parcelize
+    data class Review(
+        val mistakes: List<Mistake>,
+        /** All the wrong answers, after a long test only the last of them are in [mistakes]. */
+        val count: Int = mistakes.size,
+        /** The text of the lesson, so the cat explains the same rules. */
+        val lesson: String? = null,
+    ) : Parcelable
+
+    @Parcelize
+    data class Mistake(
+        val task: String,
+        val options: List<String> = emptyList(),
+        val picked: String,
+        val correct: String,
+    ) : Parcelable
 
     companion object {
         const val PARAM = "param"
-    }
-
-}
-
-class BotNavigationImpl : BotNavigation {
-    override fun navigate(
-        navigation: Context,
-        params: BotNavigation.Params,
-        callback: (Boolean) -> Unit,
-    ) {
-        try {
-            navigation.startActivity(
-                Intent(
-                    navigation,
-                    Class.forName("com.ribsky.bot.ui.BotActivity")
-                ).apply {
-                    putExtra(BotNavigation.PARAM, params)
-                }
-            )
-            callback(true)
-        } catch (e: Exception) {
-            callback(false)
-        }
     }
 
 }

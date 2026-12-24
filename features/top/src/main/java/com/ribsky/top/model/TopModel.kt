@@ -12,7 +12,8 @@ data class TopModel(
     enum class ViewType(val type: Int) {
         TEST(0),
         STREAK(1),
-        STARS(2)
+        STARS(2),
+        BLITZ(3)
     }
 
     constructor(baseUserModel: BaseUserModel, position: Int, type: ViewType) : this(
@@ -27,6 +28,7 @@ data class TopModel(
             bioLevel = baseUserModel.bioLevel,
             bioGoal = baseUserModel.bioGoal,
             starsCount = baseUserModel.starsCount,
+            blitzRecord = baseUserModel.blitzRecord,
         ),
         position,
         type

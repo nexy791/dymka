@@ -16,7 +16,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/appBarLayout" />
+        app:layout_constraintTop_toBottomOf="@+id/appBarLayout"
+        android:contentDescription="Завантаження" />
 
 
     <com.google.android.material.appbar.AppBarLayout
@@ -33,6 +34,7 @@
             android:id="@+id/tool_bar"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            app:contentInsetStart="4dp"
             app:title="@string/app_name"
             app:titleCentered="true"
             app:titleTextAppearance="@style/ActionTitle">
@@ -44,18 +46,20 @@
 
                 <ImageView
                     android:id="@+id/iv_back"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_round_arrow_back_24"
-                    app:tint="#000" />
+                    app:tint="?attr/colorOnSurface"
+                    android:scaleType="center"
+                    android:contentDescription="Назад" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/tv_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:gravity="start"
                     android:text="Конспект"

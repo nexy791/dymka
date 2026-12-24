@@ -1,9 +1,9 @@
 package com.ribsky.billing.wrapper
 
 import android.app.Activity
-import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.models.StoreProduct
 import com.ribsky.billing.client.BillingClient
+import com.ribsky.billing.client.PurchaseState
 import com.ribsky.billing.manager.SubManager
 
 class BillingClientWrapperImpl(
@@ -15,7 +15,7 @@ class BillingClientWrapperImpl(
         billingClient.setup(activity)
     }
 
-    override fun purchase(product: StoreProduct, callback: (Result<Unit>) -> Unit) {
+    override fun purchase(product: StoreProduct, callback: (Result<PurchaseState>) -> Unit) {
         billingClient.purchase(product, callback)
     }
 
@@ -81,7 +81,7 @@ class BillingClientWrapperImpl(
         }
     }
 
-    override fun restorePurchases(callback: (Result<Unit>) -> Unit) {
+    override fun restorePurchases(callback: (Result<PurchaseState>) -> Unit) {
         billingClient.restorePurchases(callback)
     }
 

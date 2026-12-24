@@ -1,8 +1,7 @@
 
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    id("kotlin-kapt")
+    id("com.google.devtools.ksp")
     id("org.jlleitschuh.gradle.ktlint")
 }
 
@@ -12,7 +11,6 @@ android {
 
     defaultConfig {
         minSdk = AppConfig.minSdk
-        targetSdk = AppConfig.targetSdk
     }
 
     buildTypes {
@@ -28,9 +26,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         viewBinding = true
     }
@@ -39,7 +34,6 @@ android {
 dependencies {
 
     api(project(":core"))
-    api(project(":libs:AnimationRatingBar"))
 
     api(Deps.androidxCore)
     api(Deps.androidxAppCompat)
@@ -50,6 +44,7 @@ dependencies {
     api(Deps.konfetti)
 
     // Firebase
+    api(platform(Deps.firebaseBom))
     api(Deps.firebaseAuth)
     api(Deps.firebaseDatabase)
     api(Deps.firebaseFirestore)
@@ -58,9 +53,8 @@ dependencies {
     api(Deps.firebaseCrashlytics)
     api(Deps.firebaseAnalytics)
     api(Deps.firebaseAppCheck)
-    api(Deps.firebaseAppCheckPlayIntegrity)
     api(Deps.firebaseRemoteConfig)
-    api(Deps.auth)
+    api(Deps.firebaseFunctions)
     api(Deps.firebaseStorageUi)
 
 
@@ -85,7 +79,6 @@ dependencies {
     implementation(project(":billing"))
     implementation(project(":domain"))
 
-    kapt(Deps.roomCompiler)
 
     // Security
     api(Deps.crypto)
@@ -98,26 +91,18 @@ dependencies {
 
     // Moshi
     api(Deps.moshi)
-    api(Deps.moshiKotlin)
     api(Deps.moshiAdapters)
 
     // Glide
     api(Deps.glide)
     api("com.github.qoqa:glide-svg:4.0.2")
-    kapt(Deps.glideAnnotation)
+    ksp(Deps.glideKsp)
 
     // CircleProgress
     api(Deps.progressCircle)
 
-    // App Update
-    implementation(Deps.appUpdate)
-    implementation(Deps.appUpdateKtx)
-
     implementation(Deps.splashScreen)
     api("dev.chrisbanes.insetter:insetter:0.6.1")
-
-    api(Deps.delivery)
-
 
     api(Deps.balloon)
 }

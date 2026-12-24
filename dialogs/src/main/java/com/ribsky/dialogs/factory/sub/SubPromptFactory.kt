@@ -3,7 +3,7 @@ package com.ribsky.dialogs.factory.sub
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
 import com.ribsky.common.base.BaseSheet
-import com.ribsky.common.utils.ext.ViewExt.Companion.formatDays
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.dialogs.databinding.DialogPickPremBinding
 
@@ -14,10 +14,10 @@ class SubPromptFactory(
 
     override fun initViews() = with(binding) {
         Analytics.logEvent(Analytics.Event.PREMIUM_OPEN_DIALOG)
-        btnNo.setOnClickListener {
+        btnNo.onTap {
             dismiss()
         }
-        btnBuy.setOnClickListener {
+        btnBuy.onTap {
             positiveButtonCallback.invoke()
             dismiss()
         }
@@ -57,7 +57,7 @@ class SubPromptFactory(
                 }
             }
         }
-        binding.chip.setOnClickListener {
+        binding.chip.onTap {
             positiveButtonCallback.invoke()
             dismiss()
         }

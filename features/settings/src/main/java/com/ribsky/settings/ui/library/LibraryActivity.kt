@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.common.utils.ext.ActionExt.Companion.openLink
+import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
 import com.ribsky.settings.R
 import com.ribsky.settings.adapter.library.LibraryAdapter
 import com.ribsky.settings.databinding.ActivityLibraryBinding
@@ -28,7 +29,7 @@ class LibraryActivity : AppCompatActivity(R.layout.activity_library) {
     }
 
     private fun initToolbar() {
-        binding.toolBar.setNavigationOnClickListener { onBackPressed() }
+        binding.toolBar.onBackTap { onBackPressedDispatcher.onBackPressed() }
     }
 
     private fun initAdapter() {

@@ -1,21 +1,27 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.kts.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 shrinks the release build. It renames and removes everything it does not see in use,
+# so what is found by name at run time is listed here. The libraries bring their own rules.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Verbose and debug messages of the libraries go nowhere in the release
+-maximumremovedandroidloglevel 3
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Line numbers in the crash reports
+-keepattributes SourceFile,LineNumberTable
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Firebase fills these models by the names of their fields. The rest of them may be shortened,
+# Moshi brings its own rules
+-keepclassmembers class com.ribsky.data.model.*ApiModel {
+    <init>();
+    <fields>;
+    *** get*();
+    *** is*();
+    void set*(***);
+}
+
+# Firebase reads the type in the brackets at run time, without it the ranking does not load
+-keep class com.google.firebase.database.GenericTypeIndicator
+-keep class * extends com.google.firebase.database.GenericTypeIndicator
+
+# After an update Android opens the last screens again, by the names from the old version
+-keepnames class * extends androidx.fragment.app.Fragment
+-keepnames class com.ribsky.** implements android.os.Parcelable
+-keepnames class com.ribsky.** implements java.io.Serializable

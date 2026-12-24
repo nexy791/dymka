@@ -3,6 +3,7 @@ package com.ribsky.lessons.adapter.notes.holder
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.lessons.adapter.notes.NotesAdapter
 import com.ribsky.lessons.databinding.ItemNotesBinding
 
@@ -10,7 +11,7 @@ class NotesViewHolder(private val binding: ItemNotesBinding) :
     RecyclerView.ViewHolder(binding.root) {
     fun bind(item: Unit, onClickListener: NotesAdapter.OnClickListener) =
         with(binding) {
-            root.setOnClickListener {
+            root.onTap {
                 onClickListener.onClick(item)
             }
         }

@@ -5,253 +5,277 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="#0f1547"
-    android:fitsSystemWindows="false"
-    android:orientation="vertical">
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical"
+    android:theme="@style/ThemeOverlay.App.PayWall">
 
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <FrameLayout
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
-            <nl.dionsegijn.konfetti.xml.KonfettiView
-                android:id="@+id/konfettiView"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="match_parent">
 
-            <androidx.appcompat.widget.LinearLayoutCompat
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <ImageView
-                    android:id="@+id/imageView2"
+                <nl.dionsegijn.konfetti.xml.KonfettiView
+                    android:id="@+id/konfettiView"
                     android:layout_width="match_parent"
-                    android:layout_height="300dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/cat_bonus"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_height="match_parent" />
 
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip"
-                        android:layout_width="wrap_content"
+                    <ImageView
+                        android:id="@+id/imageView2"
+                        android:layout_width="match_parent"
+                        android:layout_height="300dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/cat_bonus"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:importantForAccessibility="no" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:checkable="false"
-                        android:clickable="false"
-                        android:focusable="false"
-                        app:fontFamily="@font/e_ukraine_regular"
-                        android:text="🎁 Подарунок"
-                        android:textSize="14sp"
-                        app:chipCornerRadius="16sp"
-                        app:chipMinTouchTargetSize="0dp"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/imageView2" />
+                        app:chipSpacing="8dp">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip2"
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="false"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:fontFamily="@font/e_ukraine_regular"
+                            android:text="🎁 Подарунок"
+                            android:textSize="14sp"
+                            app:chipCornerRadius="16sp"
+                            app:chipMinTouchTargetSize="0dp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="false"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:fontFamily="@font/e_ukraine_regular"
+                            android:text="⏳ До 20.09.2021"
+                            android:textSize="14sp"
+                            app:chipCornerRadius="16sp"
+                            app:chipMinTouchTargetSize="0dp" />
+
+                    </com.google.android.material.chip.ChipGroup>
+
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/materialTextView2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:fontFamily="@font/e_ukraine_medium"
+                        android:gravity="start"
+                        android:text="Знижка для тебе"
+                        android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/chip"
+                        android:accessibilityHeading="true"
+                        tools:targetApi="p" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/materialTextView3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:fontFamily="@font/e_ukraine_regular"
+                        android:gravity="start"
+                        android:text="Отримай знижку на будь-яку підписку dymka, а разом із нею такі переваги:"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/materialTextView2" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tv_sponsors"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        app:fontFamily="@font/e_ukraine_medium"
+                        android:text="Наші котики 🐱"
+                        android:textColor="?attr/colorOnSurface"
                         android:layout_marginTop="16dp"
-                        android:checkable="false"
-                        android:clickable="false"
-                        android:focusable="false"
-                        app:fontFamily="@font/e_ukraine_regular"
-                        android:text="⏳ До 20.09.2021"
-                        android:textSize="14sp"
-                        app:chipCornerRadius="16sp"
-                        app:chipMinTouchTargetSize="0dp"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/imageView2" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:accessibilityHeading="true"
+                        tools:targetApi="p" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tv_desc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
+                        app:fontFamily="@font/e_ukraine_regular"
+                        android:text="Долучайся до нас! Частина уроків доступна й без підписки"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_sponsors" />
+
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_cats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_desc"
+                        tools:itemCount="5"
+                        tools:listitem="@layout/item_cats" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        custom:shopColor="#D1C4E9"
+                        custom:shopDescription="Доступ до всіх готових уроків"
+                        custom:shopIcon="🔔"
+                        custom:shopTitle="Уроки 🔔" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#B3E5FC"
+                        custom:shopDescription="Доступ до всіх готових тестів"
+                        custom:shopIcon="📚"
+                        custom:shopTitle="Тести 📚" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#FFE0B2"
+                        custom:shopDescription="Доступ до всіх готових добірок"
+                        custom:shopIcon="📬"
+                        custom:shopTitle="Добірки 📬" />
+
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#C7E5C8"
+                        custom:shopDescription="Доступ до всіх готових режимів гри"
+                        custom:shopIcon="🎮"
+                        custom:shopTitle="Ігри 🎮" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#E0BCFF"
+                        custom:shopDescription="Можливість зберігати слова для роботи над помилками"
+                        custom:shopIcon="❤"
+                        custom:shopTitle="Обране ❤" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#FFEB3B"
+                        custom:shopDescription="Невеличкий прапорець біля твого імені, котрий виділяє тебе"
+                        custom:shopIcon="🇺🇦"
+                        custom:shopTitle="Прапорець 🇺🇦" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#DCEDC8"
+                        custom:shopDescription="Підказки в уроках, які допоможуть проходити їх швидше"
+                        custom:shopIcon="💡"
+                        custom:shopTitle="Підказки 💡" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#FF8A65"
+                        custom:shopDescription="До 500 відповідей на день, а після тесту кіт пояснить кожну помилку"
+                        custom:shopIcon="😺"
+                        custom:shopTitle="Кіт-помічник 😺" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#4A9BD9"
+                        custom:shopDescription="3 пропущені дні на тиждень не спалять серію, а без Преміуму 1"
+                        custom:shopIcon="❄️"
+                        custom:shopTitle="Заморозка серії 🧊" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#80CBC4"
+                        custom:shopDescription="Проходь уроки в будь-якому порядку"
+                        custom:shopIcon="⭐"
+                        custom:shopTitle="Зірочки ⭐" />
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#CE93D8"
+                        custom:shopDescription="Необмежена кількість повідомлень у конспекті"
+                        custom:shopIcon="📝"
+                        custom:shopTitle="Конспект 📝" />
+
+
+                    <com.ribsky.paywall.view.ItemPaywallView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        custom:shopColor="#FFECB3"
+                        custom:shopDescription="Менша, ніж за один урок у репетитора"
+                        custom:shopIcon="🎁"
+                        custom:shopTitle="Ціна 🎁" />
 
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/materialTextView2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:fontFamily="@font/e_ukraine_medium"
-                    android:gravity="start"
-                    android:text="Знижка для тебе"
-                    android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-                    android:textColor="@color/white"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/chip" />
+            </FrameLayout>
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/materialTextView3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:fontFamily="@font/e_ukraine_regular"
-                    android:gravity="start"
-                    android:text="Отримай знижку на будь-яку підписку dymka, а разом із нею такі переваги:"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="@color/white"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/materialTextView2" />
+        </androidx.core.widget.NestedScrollView>
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/tv_sponsors"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:fontFamily="@font/e_ukraine_medium"
-                    android:text="Наші котики 🐱"
-                    android:textColor="@color/white"
-                    android:layout_marginTop="16dp"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+        <ImageButton
+            android:id="@+id/btn_close"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:background="@drawable/close_background"
+            android:contentDescription="Закрити"
+            android:src="@drawable/ic_round_close_24" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/tv_desc"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/white"
-                    app:fontFamily="@font/e_ukraine_regular"
-                    android:text="Долучайся до нас!"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tv_sponsors" />
-
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rv_cats"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tv_desc"
-                    tools:itemCount="5"
-                    tools:listitem="@layout/item_cats" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    custom:shopColor="#D1C4E9"
-                    custom:shopDescription="Доступ до всіх готових уроків"
-                    custom:shopIcon="🔔"
-                    custom:shopTitle="Уроки 🔔" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#B3E5FC"
-                    custom:shopDescription="Доступ до всіх готових тестів"
-                    custom:shopIcon="📚"
-                    custom:shopTitle="Тести 📚" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#FFE0B2"
-                    custom:shopDescription="Доступ до всіх готових добірок"
-                    custom:shopIcon="📬"
-                    custom:shopTitle="Добірки 📬" />
-
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#C7E5C8"
-                    custom:shopDescription="Доступ до всіх готових режимів гри"
-                    custom:shopIcon="🎮"
-                    custom:shopTitle="Ігри 🎮" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#E0BCFF"
-                    custom:shopDescription="Можливість зберігати слова для роботи над помилками"
-                    custom:shopIcon="❤"
-                    custom:shopTitle="Обране ❤" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#FFEB3B"
-                    custom:shopDescription="Невеличкий прапорець біля твого імені, котрий виділяє тебе"
-                    custom:shopIcon="🇺🇦"
-                    custom:shopTitle="Прапорець 🇺🇦" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#DCEDC8"
-                    custom:shopDescription="Підказки в уроках, які допоможуть проходити їх швидше"
-                    custom:shopIcon="💡"
-                    custom:shopTitle="Підказки 💡" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#FF8A65"
-                    custom:shopDescription="До 50 відповідей від кота-помічника на день"
-                    custom:shopIcon="😺"
-                    custom:shopTitle="Кіт-помічник 😺" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#80CBC4"
-                    custom:shopDescription="Проходь уроки в будь-якому порядку"
-                    custom:shopIcon="⭐"
-                    custom:shopTitle="Зірочки ⭐" />
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#CE93D8"
-                    custom:shopDescription="Необмежена кількість повідомлень в конспекті"
-                    custom:shopIcon="📝"
-                    custom:shopTitle="Конспект 📝" />
-
-
-                <com.ribsky.paywall.view.ItemPaywallView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    custom:shopColor="#FFECB3"
-                    custom:shopDescription="Менша ніж один урок у репетитора"
-                    custom:shopIcon="🎁"
-                    custom:shopTitle="Ціна 🎁" />
-
-
-            </androidx.appcompat.widget.LinearLayoutCompat>
-
-
-        </FrameLayout>
-
-    </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 
 
     <com.google.android.material.button.MaterialButton
@@ -277,16 +301,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="8dp"
+        android:minHeight="48dp"
         android:layout_weight="0"
         app:fontFamily="@font/e_ukraine_regular"
         android:gravity="center"
         style="@style/TextAppearance.Material3.LabelSmall"
-        android:text="Нагадати пізніше"
-        android:textColor="@color/white"
+        android:text="Продовжити безкоштовно"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="14dp" />
 
 
 </androidx.appcompat.widget.LinearLayoutCompat>
-
-

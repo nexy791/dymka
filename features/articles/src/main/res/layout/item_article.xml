@@ -5,6 +5,7 @@
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:stateListAnimator="@animator/press_scale"
     android:layout_margin="8dp"
     app:cardCornerRadius="16dp">
 
@@ -22,7 +23,8 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:src="@tools:sample/avatars" />
+            tools:src="@tools:sample/avatars"
+            android:importantForAccessibility="no" />
         
         <ImageView
             android:id="@+id/ic_next"
@@ -32,7 +34,8 @@
             android:src="@drawable/ic_round_navigate_next_24"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/white" />
+            app:tint="@color/white"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_description"
@@ -82,7 +85,10 @@
             app:iconSize="21dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/btn_prem"
-            app:layout_constraintTop_toBottomOf="@+id/tv_description" />
+            app:layout_constraintTop_toBottomOf="@+id/tv_description"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="У розробці" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_prem"
@@ -102,7 +108,10 @@
             app:iconTint="#f0be45"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_description" />
+            app:layout_constraintTop_toBottomOf="@+id/tv_description"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="Преміум" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

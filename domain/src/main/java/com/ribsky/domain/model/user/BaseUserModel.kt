@@ -25,4 +25,11 @@ interface BaseUserModel {
 
     var stars: Map<String, Int>
     var starsCount: Int
+
+    /** The most right answers in one blitz. */
+    var blitzRecord: Int
+
+    /** The words of the stress trainer. */
+    var stressWords: List<String>
+    var stressCount: Int
 }

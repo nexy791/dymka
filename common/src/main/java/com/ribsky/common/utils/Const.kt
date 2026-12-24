@@ -5,8 +5,10 @@ class Const {
     companion object {
 
         const val APP_LINK = "https://play.google.com/store/apps/details?id=com.ribsky.dymka"
-        const val EMAIL = "support@dymka.me"
+        const val PRIVACY_LINK = "https://ribsky.com/dymka/privacy/?lang=uk"
+        const val RULES_LINK = "https://ribsky.com/dymka/rules/?lang=uk"
+        const val EMAIL = "support@ribsky.com"
         const val TEXT_SHARE =
-            "Вивчай українську або готуйся до ЗНО безкоштовно разом із dymka.me \uD83C\uDDFA\uD83C\uDDE6"
+            "Вивчай українську або готуйся до ЗНО/НМТ безкоштовно разом із ribsky.com/dymka/?lang=uk \uD83C\uDDFA\uD83C\uDDE6"
     }
 }

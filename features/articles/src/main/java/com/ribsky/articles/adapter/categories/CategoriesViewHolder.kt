@@ -5,8 +5,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.ribsky.articles.databinding.ItemArticleCategoryBinding
 import com.ribsky.articles.model.CategoryModel
 import com.ribsky.common.alias.commonColor
+import com.ribsky.common.alias.commonRaw
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenState
 import com.ribsky.common.utils.ext.ResourceExt.Companion.color
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toStateList
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 
 class CategoriesViewHolder(private val binding: ItemArticleCategoryBinding) :
     RecyclerView.ViewHolder(binding.root) {
@@ -16,8 +19,9 @@ class CategoriesViewHolder(private val binding: ItemArticleCategoryBinding) :
         item: CategoryModel,
         onClickListener: CategoriesAdapter.OnClickListener
     ) = with(binding) {
-        root.setOnClickListener { onClickListener.onClick(item) }
+        root.onTap(commonRaw.sound_pick) { onClickListener.onClick(item) }
         chipCategory.text = item.name
+        chipCategory.setSpokenState(if (item.selected) "Вибрано" else null)
 
         if (item.selected) {
             chipCategory.apply {
@@ -27,8 +31,8 @@ class CategoriesViewHolder(private val binding: ItemArticleCategoryBinding) :
             }
         } else {
             chipCategory.apply {
-                chipBackgroundColor = context.color(commonColor.white).toStateList()
-                setTextColor(context.color(commonColor.black))
+                chipBackgroundColor = context.color(commonColor.md_theme_light_surface).toStateList()
+                setTextColor(context.color(commonColor.md_theme_light_onSurface))
                 chipStrokeWidth = 2f
             }
         }

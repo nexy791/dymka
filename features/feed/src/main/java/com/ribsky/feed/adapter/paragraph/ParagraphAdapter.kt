@@ -1,5 +1,6 @@
 package com.ribsky.feed.adapter.paragraph
 
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
@@ -10,7 +11,7 @@ class ParagraphAdapter(private val onClickListener: OnClickListener) :
     ListAdapter<BaseParagraphModel, ParagraphViewHolder>(DiffCallbackParagraph) {
 
     fun interface OnClickListener {
-        fun onClick(model: BaseParagraphModel)
+        fun onClick(model: BaseParagraphModel, card: View)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ParagraphViewHolder =

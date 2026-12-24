@@ -4,11 +4,14 @@
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:stateListAnimator="@animator/press_scale"
     app:cardCornerRadius="16dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="72dp">
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
+        android:paddingVertical="6dp">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imageViewBg"
@@ -20,7 +23,8 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/imageViewIcon"

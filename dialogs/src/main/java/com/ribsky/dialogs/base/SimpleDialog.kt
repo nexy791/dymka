@@ -6,6 +6,7 @@ import android.graphics.PorterDuff
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.dialogs.databinding.DialogSimpleBinding
 
 class SimpleDialog(
@@ -88,7 +89,7 @@ class SimpleDialog(
                 it.icon?.let { icon ->
                     setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0)
                 }
-                setOnClickListener { _ ->
+                onTap { _ ->
                     it.callback?.invoke()
                     if (it.isDismiss) dismiss()
                 }
@@ -104,7 +105,7 @@ class SimpleDialog(
                 it.textColor?.let { color -> setTextColor(color) }
                 it.backgroundColor?.let { color -> setBackgroundColor(color) }
                 it.icon?.let { icon -> setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0) }
-                setOnClickListener { _ ->
+                onTap { _ ->
                     it.callback?.invoke()
                     if (it.isDismiss) dismiss()
                 }

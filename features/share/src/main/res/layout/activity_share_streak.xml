@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
-    android:fitsSystemWindows="true">
+    android:background="?android:attr/colorBackground">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
@@ -28,7 +28,8 @@
             app:title="Серія днів"
             app:titleCentered="true"
             app:titleTextAppearance="@style/ActionTitle"
-            app:titleTextColor="@color/white" />
+            app:titleTextColor="@color/white"
+            app:navigationContentDescription="Назад" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -67,7 +68,8 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_title"
@@ -86,7 +88,7 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_description"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 app:fontFamily="@font/e_ukraine_bold"
@@ -94,7 +96,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.DisplayLarge"
                 android:textColor="@color/white"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/guideline2"
+                android:maxLines="1"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_bias="0.3" />
@@ -157,11 +159,53 @@
             android:layout_marginTop="16dp"
             android:layout_weight="1"
             app:fontFamily="@font/e_ukraine_regular"
-            android:text="📆 Завершуй 1 урок щодня, або відповідай правильно в 10 тестах, щоб зберегти серію днів"
+            android:text="📆 Завершуй 1 урок щодня або відповідай правильно в 10 тестах, щоб зберегти серію днів"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
             app:layout_constraintBottom_toTopOf="@+id/btn_next"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_freezes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+            app:fontFamily="@font/e_ukraine_regular"
+            tools:text="❄️ Пропущений день не спалить серію: залишилось заморозок 1 з 1 на тиждень, з Преміумом — 2" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/container_widget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/rounded_card"
+            android:backgroundTint="@color/widget_offer"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                app:fontFamily="@font/e_ukraine_regular"
+                android:text="Додай віджет, щоб бачити серію на головному екрані"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_widget"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:fontFamily="@font/e_ukraine_medium"
+                android:text="Додати"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+                android:textColor="@color/widget_offer_text" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_more"
@@ -173,7 +217,7 @@
             app:fontFamily="@font/e_ukraine_regular"
             android:text="Сьогодні не виконано ❎"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-            android:textColor="#202020"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_description"

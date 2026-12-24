@@ -12,4 +12,8 @@ interface BaseTopModel {
     var bioGoal: Int
 
     var starsCount: Int
+    val uid: String
+
+    val blitzRecord: Int
+    val stressCount: Int
 }

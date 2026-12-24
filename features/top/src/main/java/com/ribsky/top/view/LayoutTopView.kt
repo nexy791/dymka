@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.top.databinding.LayoutTopBinding
+import com.ribsky.top.utils.getSpokenScore
 
 class LayoutTopView @JvmOverloads constructor(
     context: Context,
@@ -43,7 +44,10 @@ class LayoutTopView @JvmOverloads constructor(
     }
 
     fun setScoreDrawable(drawable: Int) {
-        binding?.btnPlace?.setIconResource(drawable)
+        binding?.btnPlace?.apply {
+            setIconResource(drawable)
+            contentDescription = getSpokenScore(text.toString().toIntOrNull() ?: 0, drawable)
+        }
     }
 
 

@@ -12,13 +12,16 @@
         android:layout_marginTop="8dp"
         app:fontFamily="@font/e_ukraine_medium"
         android:text="Твій профіль"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_profile"
         style="@style/Widget.Material3.CardView.Outlined"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:stateListAnimator="@animator/press_scale"
         android:layout_marginTop="16dp"
         app:cardCornerRadius="16sp"
         app:cardElevation="0dp"
@@ -39,7 +42,8 @@
                 android:scaleType="centerCrop"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_name"
@@ -54,7 +58,7 @@
                 app:layout_constraintStart_toEndOf="@+id/iv_account"
                 app:layout_constraintTop_toTopOf="@+id/iv_account"
                 app:layout_constraintVertical_chainStyle="packed"
-                tools:text="Имя" />
+                tools:text="Ім'я" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_description"
@@ -84,7 +88,9 @@
                 app:iconGravity="start"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/iv_account" />
+                app:layout_constraintTop_toBottomOf="@+id/iv_account"
+                android:clickable="false"
+                android:focusable="false" />
 
             <ImageView
                 android:id="@+id/ic_next"
@@ -92,7 +98,8 @@
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_round_navigate_next_24"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -104,7 +111,9 @@
         android:layout_marginTop="16dp"
         app:fontFamily="@font/e_ukraine_medium"
         android:text="Інші акаунти"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_date"

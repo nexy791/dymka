@@ -1,11 +1,11 @@
 package com.ribsky.dymka.di
 
-import com.ribsky.common.utils.dynamic.DynamicModule
-import com.ribsky.common.utils.dynamic.DynamicModuleImpl
 import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.common.utils.internet.InternetManagerImpl
-import com.ribsky.common.utils.update.AppUpdate
-import com.ribsky.common.utils.update.AppUpdateImpl
+import com.ribsky.common.utils.reminder.StreakReminderManager
+import com.ribsky.common.utils.widget.StreakWidgetManager
+import com.ribsky.dymka.reminder.StreakReminderManagerImpl
+import com.ribsky.share.widget.StreakWidgetManagerImpl
 import org.koin.dsl.module
 
 val commonDi = module {
@@ -16,11 +16,15 @@ val commonDi = module {
         )
     }
 
-    factory<AppUpdate> {
-        AppUpdateImpl()
+    factory<StreakWidgetManager> {
+        StreakWidgetManagerImpl(
+            context = get()
+        )
     }
 
-    factory<DynamicModule> {
-        DynamicModuleImpl()
+    factory<StreakReminderManager> {
+        StreakReminderManagerImpl(
+            context = get()
+        )
     }
 }

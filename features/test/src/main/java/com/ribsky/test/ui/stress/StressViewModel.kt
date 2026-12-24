@@ -1,0 +1,116 @@
+package com.ribsky.test.ui.stress
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.ribsky.analytics.Analytics
+import com.ribsky.billing.manager.SubManager
+import com.ribsky.common.base.BaseViewModel
+import com.ribsky.domain.model.stress.StressWordModel
+import com.ribsky.domain.usecase.config.GetDiscountUseCase
+import com.ribsky.domain.usecase.save.SaveWordInteractor
+import com.ribsky.domain.usecase.score.AddTestScoreUseCase
+import com.ribsky.domain.usecase.stress.StressInteractor
+import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.test.model.StressQuestionModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+class StressViewModel(
+    private val stressInteractor: StressInteractor,
+    private val addTestScoreUseCase: AddTestScoreUseCase,
+    private val saveWordInteractor: SaveWordInteractor,
+    private val subManager: SubManager,
+    private val getDiscountUseCase: GetDiscountUseCase,
+) : BaseViewModel(subManager, getDiscountUseCase) {
+
+    class Progress(val learnedCount: Int, val totalCount: Int)
+
+    sealed class State {
+        class Ready(val progress: Progress) : State()
+        class Question(val question: StressQuestionModel, val doneCount: Int, val size: Int) : State()
+        class Finished(val score: Int, val size: Int, val progress: Progress) : State()
+    }
+
+    private val _state: MutableLiveData<State> = MutableLiveData(State.Ready(getProgress()))
+    val state: LiveData<State> get() = _state
+
+    val isRunning: Boolean get() = _state.value is State.Question
+
+    private var round = StressRound(emptyList())
+
+    private var isMistakeShown = false
+
+    // Of all the rounds since the screen was opened
+    private var totalScore = 0
+    private var isStreakPassed = false
+
+    fun getResult() = TestNavigation.Result(totalScore, isStreakPassed = isStreakPassed)
+
+    /** Only the words that the user has saved. */
+    var isFavorites = false
+
+    val hasWords: Boolean get() = !isFavorites || getSavedWords().isNotEmpty()
+
+    private fun getSavedWords(): List<StressWordModel> {
+        val ids = saveWordInteractor.getWordsIds().toSet()
+        return stressInteractor.getWords().filter { it.savedId in ids }
+    }
+
+    fun isSaved(word: StressWordModel): Boolean = saveWordInteractor.isWordAdded(word.savedId)
+
+    fun toggleWord(word: StressWordModel): Boolean = saveWordInteractor.toggleWord(word.savedId)
+
+    fun start() {
+        if (isRunning || !hasWords) return
+        Analytics.logEvent(Analytics.Event.START_STRESS)
+        round = StressRound(
+            if (isFavorites) getSavedWords().shuffled().take(ROUND_SIZE)
+            else stressInteractor.getRound(ROUND_SIZE)
+        )
+        showNext()
+    }
+
+    fun answer(isCorrect: Boolean) {
+        val word = round.word ?: return
+        val isFirstAnswer = round.answer(isCorrect)
+        if (isFirstAnswer) stressInteractor.saveAnswer(word, isCorrect)
+        viewModelScope.launch {
+            if (isFirstAnswer && isCorrect) {
+                totalScore++
+                if (addTestScoreUseCase.invoke(1)) isStreakPassed = true
+            }
+            // The right stress has to be read after a mistake: the user goes on with the button
+            if (isCorrect) {
+                delay(CORRECT_ANSWER_TIME)
+                showNext()
+            }
+        }
+        isMistakeShown = !isCorrect
+    }
+
+    /** Does nothing when there is no mistake on the screen. */
+    fun goOn() {
+        if (!isMistakeShown) return
+        isMistakeShown = false
+        showNext()
+    }
+
+    private fun showNext() {
+        val word = round.word
+        _state.value = if (word != null) {
+            State.Question(StressQuestionModel.create(word), round.doneCount, round.size)
+        } else {
+            Analytics.logEvent(Analytics.Event.END_STRESS)
+            State.Finished(round.score, round.size, getProgress())
+        }
+    }
+
+    private fun getProgress() =
+        Progress(stressInteractor.getLearnedCount(), stressInteractor.getTotalCount())
+
+    private companion object {
+        const val ROUND_SIZE = 10
+        const val CORRECT_ANSWER_TIME = 700L
+    }
+}

@@ -10,8 +10,16 @@ import com.ribsky.domain.usecase.article.GetArticleUseCase
 import com.ribsky.domain.usecase.article.GetArticleUseCaseImpl
 import com.ribsky.domain.usecase.article.GetArticlesUseCase
 import com.ribsky.domain.usecase.article.GetArticlesUseCaseImpl
+import com.ribsky.domain.usecase.auth.AuthGuestUseCase
+import com.ribsky.domain.usecase.auth.AuthGuestUseCaseImpl
 import com.ribsky.domain.usecase.auth.AuthUseCase
 import com.ribsky.domain.usecase.auth.AuthUseCaseImpl
+import com.ribsky.domain.usecase.auth.DeleteAccountUseCase
+import com.ribsky.domain.usecase.auth.DeleteAccountUseCaseImpl
+import com.ribsky.domain.usecase.auth.IsGuestUseCase
+import com.ribsky.domain.usecase.auth.IsGuestUseCaseImpl
+import com.ribsky.domain.usecase.auth.SaveGuestUseCase
+import com.ribsky.domain.usecase.auth.SaveGuestUseCaseImpl
 import com.ribsky.domain.usecase.auth.SignOutUseCase
 import com.ribsky.domain.usecase.auth.SignOutUseCaseImpl
 import com.ribsky.domain.usecase.best.GetBestWordUseCase
@@ -40,6 +48,10 @@ import com.ribsky.domain.usecase.bio.SetGoalBioUseCase
 import com.ribsky.domain.usecase.bio.SetGoalBioUseCaseImpl
 import com.ribsky.domain.usecase.bio.SetLevelBioUseCase
 import com.ribsky.domain.usecase.bio.SetLevelBioUseCaseImpl
+import com.ribsky.domain.usecase.bio.SkipBioUseCase
+import com.ribsky.domain.usecase.bio.SkipBioUseCaseImpl
+import com.ribsky.domain.usecase.blitz.BlitzInteractor
+import com.ribsky.domain.usecase.blitz.BlitzInteractorImpl
 import com.ribsky.domain.usecase.bot.AddBotScoreUseCase
 import com.ribsky.domain.usecase.bot.AddBotScoreUseCaseImpl
 import com.ribsky.domain.usecase.bot.CanBotReplyUseCase
@@ -48,12 +60,12 @@ import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCase
 import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCaseImpl
 import com.ribsky.domain.usecase.clear.ClearDataUseCase
 import com.ribsky.domain.usecase.clear.ClearDataUseCaseImpl
-import com.ribsky.domain.usecase.config.GetBotTokenUseCase
-import com.ribsky.domain.usecase.config.GetBotTokenUseCaseImpl
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCaseImpl
 import com.ribsky.domain.usecase.config.GetPromoUseCase
 import com.ribsky.domain.usecase.config.GetPromoUseCaseImpl
+import com.ribsky.domain.usecase.config.OpenReviewAccessUseCase
+import com.ribsky.domain.usecase.config.OpenReviewAccessUseCaseImpl
 import com.ribsky.domain.usecase.data.LoadDataUseCase
 import com.ribsky.domain.usecase.data.LoadDataUseCaseImpl
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
@@ -62,6 +74,10 @@ import com.ribsky.domain.usecase.lesson.GetLessonContentUseCase
 import com.ribsky.domain.usecase.lesson.GetLessonContentUseCaseImpl
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.lesson.LessonInteractorImpl
+import com.ribsky.domain.usecase.lesson.NextLessonInteractor
+import com.ribsky.domain.usecase.lesson.NextLessonInteractorImpl
+import com.ribsky.domain.usecase.moderation.ModerationInteractor
+import com.ribsky.domain.usecase.moderation.ModerationInteractorImpl
 import com.ribsky.domain.usecase.notes.AddNoteUseCase
 import com.ribsky.domain.usecase.notes.AddNoteUseCaseImpl
 import com.ribsky.domain.usecase.notes.DeleteNoteUseCase
@@ -88,6 +104,12 @@ import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCaseImpl
 import com.ribsky.domain.usecase.streak.SetTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.SetTodayStreakUseCaseImpl
+import com.ribsky.domain.usecase.streak.StreakFreezeInteractor
+import com.ribsky.domain.usecase.streak.StreakFreezeInteractorImpl
+import com.ribsky.domain.usecase.streak.StreakReminderInteractor
+import com.ribsky.domain.usecase.streak.StreakReminderInteractorImpl
+import com.ribsky.domain.usecase.stress.StressInteractor
+import com.ribsky.domain.usecase.stress.StressInteractorImpl
 import com.ribsky.domain.usecase.test.GetTestContentUseCase
 import com.ribsky.domain.usecase.test.GetTestContentUseCaseImpl
 import com.ribsky.domain.usecase.test.TestInteractor
@@ -147,9 +169,43 @@ val domainUi = module {
         )
     }
 
+    factory<AuthGuestUseCase> {
+        AuthGuestUseCaseImpl(
+            authRepository = get()
+        )
+    }
+
+    factory<SaveGuestUseCase> {
+        SaveGuestUseCaseImpl(
+            authRepository = get()
+        )
+    }
+
+    factory<IsGuestUseCase> {
+        IsGuestUseCaseImpl(
+            authRepository = get()
+        )
+    }
+
     factory<SignOutUseCase> {
         SignOutUseCaseImpl(
-            authRepository = get()
+            authRepository = get(),
+            syncUserUseCase = get(),
+        )
+    }
+
+    factory<DeleteAccountUseCase> {
+        DeleteAccountUseCaseImpl(
+            authRepository = get(),
+            clearRepository = get(),
+            notesRepository = get(),
+            moderationRepository = get(),
+        )
+    }
+
+    factory<ModerationInteractor> {
+        ModerationInteractorImpl(
+            repository = get()
         )
     }
 
@@ -161,7 +217,8 @@ val domainUi = module {
 
     factory<AddTestScoreUseCase> {
         AddTestScoreUseCaseImpl(
-            activeRepository = get()
+            activeRepository = get(),
+            streakRepository = get()
         )
     }
     factory<ClearDataUseCase> {
@@ -255,14 +312,14 @@ val domainUi = module {
         )
     }
 
-    factory<GetPromoUseCase> {
-        GetPromoUseCaseImpl(
+    factory<OpenReviewAccessUseCase> {
+        OpenReviewAccessUseCaseImpl(
             configRepository = get()
         )
     }
 
-    factory<GetBotTokenUseCase> {
-        GetBotTokenUseCaseImpl(
+    factory<GetPromoUseCase> {
+        GetPromoUseCaseImpl(
             configRepository = get()
         )
     }
@@ -276,6 +333,38 @@ val domainUi = module {
     factory<GetCurrentStreakUseCase> {
         GetCurrentStreakUseCaseImpl(
             streakRepository = get()
+        )
+    }
+
+    factory<BlitzInteractor> {
+        BlitzInteractorImpl(
+            blitzRepository = get()
+        )
+    }
+
+    factory<StressInteractor> {
+        StressInteractorImpl(
+            stressRepository = get()
+        )
+    }
+
+    factory<StreakFreezeInteractor> {
+        StreakFreezeInteractorImpl(
+            streakRepository = get()
+        )
+    }
+
+    factory<StreakReminderInteractor> {
+        StreakReminderInteractorImpl(
+            streakRepository = get()
+        )
+    }
+
+    factory<NextLessonInteractor> {
+        NextLessonInteractorImpl(
+            lessonInteractor = get(),
+            paragraphInteractor = get(),
+            activeRepository = get()
         )
     }
 
@@ -317,6 +406,12 @@ val domainUi = module {
 
     factory<IsNeedToFillBioUseCase> {
         IsNeedToFillBioUseCaseImpl(
+            bioRepository = get()
+        )
+    }
+
+    factory<SkipBioUseCase> {
+        SkipBioUseCaseImpl(
             bioRepository = get()
         )
     }

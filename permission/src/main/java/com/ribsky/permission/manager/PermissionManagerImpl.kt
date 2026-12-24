@@ -5,8 +5,9 @@ import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.fondesa.kpermissions.allGranted
+import com.fondesa.kpermissions.anyPermanentlyDenied
 import com.ribsky.permission.permissions.base.PermissionChecker
-import com.ribsky.permission.utils.PermissionsHelper.Companion.hasBlockedPermissions
 import com.ribsky.permission.utils.PermissionsHelper.Companion.hasPermissions
 import com.ribsky.permission.utils.PermissionsHelper.Companion.requestPermissions
 
@@ -15,23 +16,27 @@ class PermissionManagerImpl(
     private val permissionChecker: PermissionChecker,
 ) : PermissionManager {
 
-    override fun hasPermissions(): Boolean =
-        activity.hasPermissions(*permissionChecker.permissions.toTypedArray())
+    // kpermissions reports a permanent denial only in the result of a request, not in a status check.
+    private var isBlocked = false
 
-    override fun hasBlockedPermissions(): Boolean =
-        activity.hasBlockedPermissions(*permissionChecker.permissions.toTypedArray())
+    override fun hasPermissions(): Boolean =
+        activity.hasPermissions(permissionChecker.permissions)
+
+    override fun hasBlockedPermissions(): Boolean = isBlocked && !hasPermissions()
 
     override fun requestPermission(callback: PermissionManager.PermissionCallback?) {
-        activity.requestPermissions(
-            *permissionChecker.permissions.toTypedArray(),
-            callback = { isGranted ->
-                if (isGranted) {
-                    callback?.onPermissionGranted()
-                } else {
-                    callback?.onPermissionDenied()
-                }
+        if (hasPermissions()) {
+            callback?.onPermissionGranted()
+            return
+        }
+        activity.requestPermissions(permissionChecker.permissions) { result ->
+            isBlocked = result.anyPermanentlyDenied()
+            if (result.allGranted()) {
+                callback?.onPermissionGranted()
+            } else {
+                callback?.onPermissionDenied()
             }
-        )
+        }
     }
 
     override fun openAppSettings() {

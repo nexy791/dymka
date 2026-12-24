@@ -1,7 +1,11 @@
 package com.ribsky.auth.ui
 
-import android.text.method.LinkMovementMethod
-import androidx.core.text.parseAsHtml
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
@@ -9,13 +13,13 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.auth.databinding.ActivityAuthBinding
 import com.ribsky.auth.dialogs.DialogSign
 import com.ribsky.auth.utils.auth.helpers.AuthHelperCreditsImpl
-import com.ribsky.auth.utils.auth.helpers.AuthHelperOneTapImpl
-import com.ribsky.auth.utils.auth.helpers.AuthHelperSignInImpl
 import com.ribsky.auth.utils.auth.helpers.base.AuthHelper
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.core.Resource
+import com.ribsky.dialogs.consent.ConsentSheet.Companion.askConsent
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.navigation.features.LoaderNavigation
 import org.koin.android.ext.android.inject
@@ -28,9 +32,7 @@ class AuthActivity :
     override val viewModel: AuthViewModel by viewModel()
     private val loaderNavigation: LoaderNavigation by inject()
 
-    private var authHelperOneTap: AuthHelper? = null
-    private var authHelperSignIn: AuthHelper? = null
-    private var authHelperCredentials: AuthHelper? = null
+    private var authHelper: AuthHelper? = null
 
     private var state: LoadingStateDelegate? = null
 
@@ -38,7 +40,6 @@ class AuthActivity :
         Analytics.logEvent(Analytics.Event.OPEN_AUTH)
         clear()
         initState()
-        initTexts()
         initAuth()
         initBtns()
     }
@@ -50,40 +51,21 @@ class AuthActivity :
         }
     }
 
-    private fun initTexts() = with(binding.tvPrivacy) {
-        movementMethod = LinkMovementMethod.getInstance()
-        text = """
-            Продовжуючи, я погоджуюсь з <a href="https://dymka.me/rules.html">правилами</a><br>та <a href="https://dymka.me/privacy.html">політикою конфіденційності</a>
-        """.trimIndent().parseAsHtml()
-    }
-
     private fun initBtns() = with(binding) {
-        btnAuth.setOnClickListener {
-            showBottomSheetDialog(DialogSign.newInstance {
-                when (it) {
-                    DialogSign.Type.GOOGLE -> authHelperCredentials!!.auth()
-                }
-            })
+        btnAuth.onTap {
+            askConsent { showSignDialog() }
         }
     }
+
+    private fun showSignDialog() = showBottomSheetDialog(DialogSign.newInstance {
+        when (it) {
+            DialogSign.Type.GOOGLE -> authHelper!!.auth()
+            DialogSign.Type.GUEST -> viewModel.authGuest()
+        }
+    })
 
     private fun initAuth() {
-        authHelperOneTap = AuthHelperOneTapImpl(
-            activity = this,
-            callback = this,
-        ).apply {
-            lifecycle.addObserver(this)
-        }
-
-        authHelperSignIn = AuthHelperSignInImpl(
-            registry = activityResultRegistry,
-            activity = this,
-            callback = this,
-        ).apply {
-            lifecycle.addObserver(this)
-        }
-
-        authHelperCredentials = AuthHelperCreditsImpl(
+        authHelper = AuthHelperCreditsImpl(
             activity = this,
             callback = this,
         ).apply {
@@ -105,6 +87,7 @@ class AuthActivity :
                 }
 
                 Resource.Status.ERROR -> {
+                    hideLoading()
                     Analytics.logEvent(Analytics.Event.ERROR_AUTH_SERVER)
                     showErrorDialog(result.exception?.localizedMessage)
                 }
@@ -121,29 +104,52 @@ class AuthActivity :
         state!!.showLoading()
     }
 
-    override fun onError(error: Throwable, type: AuthHelper.AuthType) {
+    override fun onCancel() {
+        hideLoading()
+    }
+
+    override fun onError(error: Throwable) {
+        hideLoading()
+        Analytics.logEvent(Analytics.Event.ERROR_AUTH_CREDS)
+
+        when (error) {
+            is NoCredentialException -> showNoAccountAlert()
+
+            is GetCredentialProviderConfigurationException,
+            is GetCredentialUnsupportedException ->
+                showErrorDialog("Цей пристрій не може відкрити вхід в акаунт. Може допомогти оновлення системних застосунків")
+
+            else -> showAlertError(
+                success = { authHelper!!.auth() },
+                error = { showErrorDialog(error.localizedMessage) }
+            )
+        }
+    }
+
+    private fun hideLoading() {
         TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
         state!!.showContent()
+    }
 
-        when (type) {
-            AuthHelper.AuthType.CREDENTIALS -> {
-                Analytics.logEvent(Analytics.Event.ERROR_AUTH_CREDS)
-                showAlertError(
-                    success = { authHelperOneTap!!.auth() },
-                    error = { showErrorDialog(error.localizedMessage) }
-                )
-            }
-            AuthHelper.AuthType.ONE_TAP -> {
-                Analytics.logEvent(Analytics.Event.ERROR_AUTH_ONE_TAP)
-                showAlertError(
-                    success = { authHelperSignIn!!.auth() },
-                    error = { showErrorDialog(error.localizedMessage) }
-                )
-            }
-            AuthHelper.AuthType.SIGN_IN -> {
-                Analytics.logEvent(Analytics.Event.ERROR_AUTH_SIGN_IN)
-                showErrorDialog(error.localizedMessage)
-            }
+    private fun showNoAccountAlert() {
+        showAlert(
+            title = "Немає акаунта",
+            message = "На цьому пристрої немає акаунта, з яким можна увійти. Додай його і спробуй ще раз",
+            positiveButton = "Додати акаунт",
+            positiveAction = { openAddAccount() },
+            negativeButton = "Закрити",
+            negativeAction = {}
+        )
+    }
+
+    private fun openAddAccount() {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_ADD_ACCOUNT)
+                    .putExtra(Settings.EXTRA_ACCOUNT_TYPES, arrayOf("com.google"))
+            )
+        } catch (e: ActivityNotFoundException) {
+            showErrorDialog("Додай акаунт у налаштуваннях пристрою")
         }
     }
 
@@ -164,9 +170,7 @@ class AuthActivity :
 
     override fun clear() {
         viewModel.clear()
-        authHelperSignIn = null
-        authHelperOneTap = null
-        authHelperCredentials = null
+        authHelper = null
         state = null
     }
 

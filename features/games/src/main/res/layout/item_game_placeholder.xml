@@ -17,10 +17,11 @@
             android:id="@+id/image"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/tv_icon"
@@ -30,16 +31,17 @@
             app:layout_constraintBottom_toBottomOf="@+id/image"
             app:layout_constraintEnd_toEndOf="@+id/image"
             app:layout_constraintStart_toStartOf="@+id/image"
-            app:layout_constraintTop_toTopOf="@+id/image" />
+            app:layout_constraintTop_toTopOf="@+id/image"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="18dp"
             android:layout_marginTop="8dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             app:fontFamily="@font/e_ukraine_medium"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="5:1"
             app:layout_constraintEnd_toEndOf="parent"
@@ -47,7 +49,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/image"
             app:shapeAppearanceOverlay="@style/CircleImage"
-            tools:text="1234 testing word" />
+            tools:text="1234 testing word"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/checkbox"
@@ -56,7 +59,8 @@
             android:src="@drawable/ic_round_check_circle_outline_24"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/md_theme_light_outline" />
+            app:tint="@color/md_theme_light_outline"
+            android:importantForAccessibility="no" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

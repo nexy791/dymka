@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#fff"
+    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -23,12 +23,14 @@
             app:navigationIcon="@drawable/ic_round_arrow_back_24"
             app:title="Повідомлення"
             app:titleCentered="true"
-            app:titleTextAppearance="@style/ActionTitle" />
+            app:titleTextAppearance="@style/ActionTitle"
+            app:navigationContentDescription="Назад" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/image_container"
+        android:theme="@style/ThemeOverlay.App.SharePicture"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@drawable/container_share"
@@ -68,6 +70,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="start"
                     android:background="@drawable/incoming_bubble"
+                    android:backgroundTint="#DBEFFF"
                     app:fontFamily="@font/e_ukraine_regular"
                     android:gravity="start"
                     android:lineSpacingExtra="2dp"
@@ -90,7 +93,8 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/cat"
                 app:layout_constraintBottom_toBottomOf="@+id/container2"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:id="@+id/materialDivider2"

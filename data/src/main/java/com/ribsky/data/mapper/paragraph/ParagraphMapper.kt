@@ -2,7 +2,6 @@ package com.ribsky.data.mapper.paragraph
 
 import com.ribsky.data.mapper.Mapper
 import com.ribsky.data.model.ParagraphApiModel
-import com.ribsky.domain.model.paragraph.BaseParagraphModel
 import com.ribsky.domain.model.paragraph.ParagraphModel
 
 interface ParagraphMapper : Mapper<ParagraphApiModel, ParagraphModel>

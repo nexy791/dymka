@@ -3,6 +3,7 @@ package com.ribsky.beta.ui
 import com.ribsky.beta.databinding.ActivityBetaBinding
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.ActionExt.Companion.openAppPage
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.toast
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -16,12 +17,12 @@ class BetaActivity :
     }
 
     private fun initBtns() = with(binding) {
-        btnRate.setOnClickListener {
+        btnRate.onTap {
             openAppPage()
             sayThanks()
             finish()
         }
-        btnClose.setOnClickListener {
+        btnClose.onTap {
             finish()
         }
     }

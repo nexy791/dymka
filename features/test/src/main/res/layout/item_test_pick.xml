@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
+    android:soundEffectsEnabled="false"
     app:cardCornerRadius="16dp">
 
     <androidx.appcompat.widget.LinearLayoutCompat
@@ -35,7 +36,8 @@
             android:text="🎉"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
             android:visibility="gone"
-            app:fontFamily="@font/e_ukraine_medium" />
+            app:fontFamily="@font/e_ukraine_medium"
+            android:importantForAccessibility="no" />
 
 
     </androidx.appcompat.widget.LinearLayoutCompat>

@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#fff"
-    android:fitsSystemWindows="true">
+    android:background="?android:attr/colorBackground">
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -27,7 +26,8 @@
             app:layout_constraintBottom_toTopOf="@+id/materialTextView3"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintStart_toStartOf="@+id/materialTextView3"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/materialTextView3"
@@ -66,11 +66,13 @@
             app:title="Отримати знижку"
             app:titleCentered="true"
             app:titleTextAppearance="@style/ActionTitle"
-            app:titleTextColor="@color/white" />
+            app:titleTextColor="@color/white"
+            app:navigationContentDescription="Назад" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/bottom_panel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@drawable/rounded_dialog"
@@ -88,7 +90,7 @@
             android:layout_marginTop="16dp"
             android:layout_weight="1"
             app:fontFamily="@font/e_ukraine_regular"
-            android:text="Для отримання знижки зроби репост в сторіз і не забудь відмітити @dymka.me\n\nНе забудь відкрити профіль, щоб ми могли перевірити, що ти зробив репост 📸"
+            android:text="Для отримання знижки зроби репост у сторіз і не забудь відмітити @dymka.me\n\nНе забудь відкрити профіль, щоб ми могли перевірити, що ти зробив репост 📸"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
             app:layout_constraintBottom_toTopOf="@+id/btn_next"
             app:layout_constraintEnd_toEndOf="parent"
@@ -104,11 +106,11 @@
             app:fontFamily="@font/e_ukraine_regular"
             android:text="Інші способи"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-            android:textColor="#202020"
+            android:textColor="?attr/colorOnSurface"
             app:icon="@drawable/ic_outline_info_24"
             app:iconGravity="textEnd"
             app:iconSize="18sp"
-            app:iconTint="#202020"
+            app:iconTint="?attr/colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_description"

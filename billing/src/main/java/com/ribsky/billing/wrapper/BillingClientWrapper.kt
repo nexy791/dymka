@@ -2,6 +2,7 @@ package com.ribsky.billing.wrapper
 
 import android.app.Activity
 import com.revenuecat.purchases.models.StoreProduct
+import com.ribsky.billing.client.PurchaseState
 
 interface BillingClientWrapper {
 
@@ -24,13 +25,13 @@ interface BillingClientWrapper {
 
     fun setup(activity: Activity)
 
-    fun purchase(product: StoreProduct, callback: (Result<Unit>) -> Unit)
+    fun purchase(product: StoreProduct, callback: (Result<PurchaseState>) -> Unit)
 
     fun getPurchasesList(callback: (Result<List<StoreProduct>>) -> Unit)
 
     fun getInventory(callback: (Result<List<Product>>) -> Unit)
 
-    fun restorePurchases(callback: (Result<Unit>) -> Unit)
+    fun restorePurchases(callback: (Result<PurchaseState>) -> Unit)
 
     fun destroy()
 }

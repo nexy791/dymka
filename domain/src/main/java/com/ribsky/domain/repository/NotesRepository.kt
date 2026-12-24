@@ -10,4 +10,6 @@ interface NotesRepository {
 
     suspend fun deleteNote(id: Int)
 
+    suspend fun deleteAll()
+
 }

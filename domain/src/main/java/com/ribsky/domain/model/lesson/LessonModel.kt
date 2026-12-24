@@ -1,6 +1,6 @@
 package com.ribsky.domain.model.lesson
 
-class LessonModel(
+data class LessonModel(
     override val id: String,
     override val sort: Int,
     override val paragraphId: String,

@@ -9,6 +9,7 @@ import com.ribsky.domain.usecase.bio.GetLevelByIdUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
+import com.ribsky.domain.usecase.stress.StressInteractor
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import kotlinx.coroutines.launch
 
@@ -19,6 +20,7 @@ class AccountViewModel(
     private val isTodayStreakUseCase: IsTodayStreakUseCase,
     private val getLevelByIdUseCase: GetLevelByIdUseCase,
     private val getGoalByIdUseCase: GetGoalByIdUseCase,
+    private val stressInteractor: StressInteractor,
 ) : BaseProfileViewModel() {
 
     fun getProfile() {
@@ -28,9 +30,10 @@ class AccountViewModel(
 
             if (userResult.isSuccess) {
                 val user = userResult.getOrNull()!!
+                val lessonsCount = lessonInteractor.getLessons().size
                 val model = UserModel(
                     name = user.name,
-                    email = user.email,
+                    email = user.email.ifBlank { "Гостьовий акаунт" },
                     image = user.image,
                     isPrem = user.hasPrem,
                     streak = UserModel.StreakModel(
@@ -39,17 +42,19 @@ class AccountViewModel(
                     ),
                     lessons = UserModel.LessonModel(
                         count = user.lessonsCount,
-                        lessons = lessonInteractor.getLessons().size
+                        lessons = lessonsCount
                     ),
                     books = user.score,
                     stars = UserModel.StarsModel(
                         count = user.starsCount,
-                        stars = lessonInteractor.getLessons().size * 3
+                        stars = lessonsCount * 3
                     ),
                     bio = mutableListOf<String>().apply {
                         getGoalByIdUseCase.invoke(user.bioGoal)?.name?.let { add(it) }
                         getLevelByIdUseCase.invoke(user.bioLevel)?.name?.let { add(it) }
-                    }
+                    },
+                    blitzRecord = user.blitzRecord,
+                    stress = UserModel.StressModel(user.stressCount, stressInteractor.getTotalCount())
                 )
                 _userStatus.value = Resource.success(model)
             } else {

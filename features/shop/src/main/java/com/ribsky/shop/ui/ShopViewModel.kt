@@ -3,6 +3,7 @@ package com.ribsky.shop.ui
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.ribsky.billing.BillingState
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
@@ -50,5 +51,9 @@ class ShopViewModel(
     }
 
     val sku get() = subManager.getSku()
+
+    fun saveFullPriceSeen() {
+        if (!isSub && discount is BillingState.NoDiscount) subManager.saveFullPriceSeen(true)
+    }
 
 }

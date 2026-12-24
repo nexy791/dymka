@@ -3,6 +3,7 @@ package com.ribsky.dialogs.base
 import android.content.DialogInterface
 import com.ribsky.common.base.BaseSheetFullScreen
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.dialogs.databinding.DialogFullScreenBinding
 
 class FullScreenDialog(
@@ -23,10 +24,10 @@ class FullScreenDialog(
         tvTitle.text = config.title
         tvDescription.text = config.description
 
-        btnCancel.setOnClickListener {
+        btnCancel.onTap {
             dismiss()
         }
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             sendEmail(
                 subject = "dymka повідомити про проблему",
                 text = "«${config.description}»"

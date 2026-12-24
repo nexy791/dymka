@@ -2,10 +2,13 @@ package com.ribsky.lesson.adapter.chat
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.ribsky.common.ui.chat.BubbleAnimator
 import com.ribsky.lesson.adapter.chat.factory.type.TypeFactory
 import com.ribsky.lesson.adapter.chat.factory.type.TypeFactoryImpl
 import com.ribsky.lesson.adapter.chat.factory.viewholder.ViewHolderFactory
 import com.ribsky.lesson.adapter.chat.factory.viewholder.ViewHolderFactoryImpl
+import com.ribsky.lesson.adapter.chat.holder.ChatTypingViewHolder
 import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
 import com.ribsky.lesson.adapter.diff.DiffCallbackChat
 import com.ribsky.lesson.model.BaseActiveItem
@@ -18,12 +21,15 @@ class ChatAdapter(
 
     private val viewFactory: ViewHolderFactory = ViewHolderFactoryImpl()
     private val typeFactory: TypeFactory = TypeFactoryImpl()
+    private val bubbleAnimator = BubbleAnimator { it is ChatTypingViewHolder }
 
     interface OnChatClickListener {
         fun onTextClick(text: String)
         fun onMistakeClick(text: String)
         fun onTestClick(test: ChatModel.Test.TestModel)
-        fun onChipsClick(chips: List<String>)
+
+        /** False when the answer was not taken. */
+        fun onChipsClick(chips: List<String>): Boolean
         fun onHintClick()
         fun onGetCatHelpClick(text: String)
     }
@@ -44,6 +50,16 @@ class ChatAdapter(
         setUserPhoto(photo)
         bind(getItem(position), callback)
     }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        recyclerView.itemAnimator = bubbleAnimator
+    }
+
+    override fun onViewAttachedToWindow(holder: BaseViewHolder<ChatModel>) =
+        bubbleAnimator.onAttached(holder)
+
+    override fun onViewDetachedFromWindow(holder: BaseViewHolder<ChatModel>) =
+        bubbleAnimator.onDetached(holder)
 
     override fun getItemViewType(position: Int): Int = getItem(position).type(typeFactory)
 }

@@ -6,10 +6,10 @@
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
     android:minHeight="48dp"
-    android:paddingEnd="56dp">
+    android:paddingEnd="32dp">
 
 
-    <FrameLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -22,7 +22,6 @@
             android:id="@+id/text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="start"
             android:background="@drawable/incoming_bubble"
             app:fontFamily="@font/e_ukraine_regular"
             android:gravity="start"
@@ -32,10 +31,30 @@
             android:paddingEnd="15dp"
             android:paddingBottom="10dp"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            android:textColor="#000000"
+            android:textColor="?attr/colorOnSurface"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@+id/iv_arrow"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             tools:text="Message" />
 
-    </FrameLayout>
+        <!-- The message can be tapped -->
+        <ImageView
+            android:id="@+id/iv_arrow"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:alpha="0.4"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_round_navigate_next_24"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/text"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="?attr/colorOnSurface" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
     <com.google.android.material.imageview.ShapeableImageView
@@ -46,6 +65,7 @@
         android:src="@drawable/cat"
         app:layout_constraintBottom_toBottomOf="@+id/container"
         app:layout_constraintStart_toStartOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

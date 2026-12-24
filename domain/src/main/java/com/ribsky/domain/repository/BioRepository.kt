@@ -18,6 +18,10 @@ interface BioRepository {
 
     fun saveFrom(id: Int)
 
+    fun saveSkipped()
+
+    fun isSkipped(): Boolean
+
     fun getGoal(): Int?
 
     fun getLevel(): Int?

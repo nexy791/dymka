@@ -3,13 +3,18 @@ package com.ribsky.data.repository
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.google.firebase.auth.FirebaseAuth
+import com.ribsky.billing.manager.SubManager
+import com.ribsky.common.utils.reminder.StreakReminderManager
+import com.ribsky.common.utils.widget.StreakWidgetManager
 import com.ribsky.data.service.file.FileService
 import com.ribsky.data.service.offline.active.ActiveLessonDao
 import com.ribsky.data.service.offline.article.ArticlesDao
 import com.ribsky.data.service.offline.best.BestWordDao
 import com.ribsky.data.service.offline.lesson.LessonsDao
 import com.ribsky.data.service.offline.paragraph.ParagraphDao
+import com.ribsky.data.service.offline.stars.StarsLessonDao
 import com.ribsky.data.service.offline.tests.TestsDao
+import com.ribsky.data.service.offline.top.TopDao
 import com.ribsky.domain.repository.ClearRepository
 
 class ClearRepositoryImpl(
@@ -22,6 +27,11 @@ class ClearRepositoryImpl(
     private val paragraphDao: ParagraphDao,
     private val activeLessonDao: ActiveLessonDao,
     private val articlesDao: ArticlesDao,
+    private val starsLessonDao: StarsLessonDao,
+    private val topDao: TopDao,
+    private val streakWidgetManager: StreakWidgetManager,
+    private val streakReminderManager: StreakReminderManager,
+    private val subManager: SubManager,
 ) : ClearRepository {
     override suspend fun clear() {
         firebaseAuth.signOut()
@@ -32,6 +42,13 @@ class ClearRepositoryImpl(
         paragraphDao.delete()
         activeLessonDao.delete()
         articlesDao.delete()
+        starsLessonDao.delete()
+        topDao.delete()
+        // The discount is given once, a new sign-in must not bring it back
+        val welcomeDiscountTime = subManager.welcomeDiscountTime
         sharedPreferences.edit { clear() }
+        subManager.welcomeDiscountTime = welcomeDiscountTime
+        streakWidgetManager.update()
+        streakReminderManager.update()
     }
 }

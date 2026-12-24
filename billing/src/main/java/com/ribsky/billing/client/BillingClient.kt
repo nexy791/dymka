@@ -7,7 +7,7 @@ interface BillingClient {
 
     fun setup(activity: Activity)
 
-    fun purchase(product: StoreProduct, callback: (Result<Unit>) -> Unit)
+    fun purchase(product: StoreProduct, callback: (Result<PurchaseState>) -> Unit)
 
     fun getPurchasesList(
         sku: List<String>,
@@ -19,7 +19,7 @@ interface BillingClient {
     fun destroy()
 
     fun syncPurchases(callback: (Result<Unit>) -> Unit)
-    fun restorePurchases(callback: (Result<Unit>) -> Unit)
+    fun restorePurchases(callback: (Result<PurchaseState>) -> Unit)
 
 
 }

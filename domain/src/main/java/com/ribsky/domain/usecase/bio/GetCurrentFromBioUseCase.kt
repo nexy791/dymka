@@ -1,7 +1,6 @@
 package com.ribsky.domain.usecase.bio
 
 import com.ribsky.domain.model.bio.BaseFromModel
-import com.ribsky.domain.model.bio.BaseGoalModel
 import com.ribsky.domain.repository.BioRepository
 
 interface GetCurrentFromBioUseCase {

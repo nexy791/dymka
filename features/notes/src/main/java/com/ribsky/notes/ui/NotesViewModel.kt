@@ -1,7 +1,6 @@
 package com.ribsky.notes.ui
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel

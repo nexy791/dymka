@@ -45,7 +45,14 @@ class ActiveRepositoryImpl(
     override suspend fun getStars(): Map<String, Int> =
         starsLessonDao.get().associate { it.id to it.stars }
 
+    override suspend fun getLastLesson(): String? = sharedPreferences.getString(LAST_LESSON, null)
+
+    override suspend fun setLastLesson(id: String) {
+        sharedPreferences.edit { putString(LAST_LESSON, id) }
+    }
+
     companion object {
         private const val ACTIVE_BOOKS = "active_books"
+        private const val LAST_LESSON = "last_lesson"
     }
 }

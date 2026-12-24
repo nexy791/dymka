@@ -4,6 +4,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.common.base.BaseFragment
+import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
 import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.core.Resource
@@ -75,7 +76,8 @@ abstract class BaseTopRecyclerFragment<T : BaseTopViewModel>() :
                 Resource.Status.LOADING -> {}
                 Resource.Status.SUCCESS -> {
                     adapterHeader?.submitList(listOf(it.data!!)) {
-                        showContent()
+                        // The list is compared in the background, the screen may be closed by then
+                        if (view != null) showContent()
                     }
                 }
 
@@ -98,7 +100,7 @@ abstract class BaseTopRecyclerFragment<T : BaseTopViewModel>() :
             stopShimmer()
             hide()
         }
-        binding.recyclerView.show()
+        binding.recyclerView.showInTurn()
     }
 
 

@@ -5,29 +5,31 @@ import kotlin.random.Random
 
 sealed class ChatModel : BaseItem {
 
+    open val text: String get() = ""
+
     class Text(
-        val text: String,
+        override val text: String,
         override val id: Int = Random.nextInt(),
     ) : ChatModel() {
         override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
     }
 
     class TextFromUser(
-        val text: String,
+        override val text: String,
         override val id: Int = Random.nextInt(),
     ) : ChatModel() {
         override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
     }
 
     class TranslateText(
-        val text: String,
+        override val text: String,
         override val id: Int = Random.nextInt(),
     ) : ChatModel() {
         override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
     }
 
     class Chips(
-        val text: String,
+        override val text: String,
         val chips: List<String>,
         override var isActive: Boolean = true,
         override val id: Int = Random.nextInt(),
@@ -37,7 +39,7 @@ sealed class ChatModel : BaseItem {
     }
 
     class Test(
-        val text: String,
+        override val text: String,
         val testModel: List<TestModel>,
         override var isActive: Boolean = true,
         override val id: Int = Random.nextInt(),
@@ -49,7 +51,7 @@ sealed class ChatModel : BaseItem {
     }
 
     class Mistake(
-        val text: String,
+        override val text: String,
         override var isActive: Boolean = true,
         override val id: Int = Random.nextInt(),
     ) :
@@ -62,10 +64,16 @@ sealed class ChatModel : BaseItem {
     }
 
     class Answer(
-        val text: String,
+        override val text: String,
         override val id: Int = Random.nextInt(),
         val isCorrect: Boolean,
     ) : ChatModel() {
+        override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
+    }
+
+    /** The cat is writing the next message. */
+    object Typing : ChatModel() {
+        override val id: Int = Random.nextInt()
         override fun type(typeFactory: TypeFactory): Int = typeFactory.type(this)
     }
 }

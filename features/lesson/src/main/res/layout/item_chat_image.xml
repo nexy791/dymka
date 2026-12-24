@@ -34,7 +34,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/MessageImage"
-            tools:src="@drawable/cat_book" />
+            tools:src="@drawable/cat_book"
+            android:contentDescription="Зображення" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -47,6 +48,7 @@
         android:src="@drawable/cat"
         app:layout_constraintBottom_toBottomOf="@+id/container"
         app:layout_constraintStart_toStartOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

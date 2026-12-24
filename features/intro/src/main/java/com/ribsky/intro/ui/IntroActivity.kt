@@ -1,8 +1,14 @@
 package com.ribsky.intro.ui
 
+import android.os.Bundle
+import androidx.activity.addCallback
+import androidx.core.view.isInvisible
+import androidx.viewpager2.widget.ViewPager2
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.intro.adapter.ViewPagerAdapter
 import com.ribsky.intro.databinding.ActivityIntroBinding
 import com.ribsky.intro.ui.fragments.from.IntroFromFragment
@@ -22,6 +28,8 @@ class IntroActivity :
     override fun initView() {
         Analytics.logEvent(Analytics.Event.INTRO_OPEN)
         initViewPager()
+        initSkip()
+        initBackPressed()
     }
 
     private fun initViewPager() {
@@ -34,6 +42,27 @@ class IntroActivity :
         binding.viewPager.apply {
             adapter = viewPagerAdapter
             isUserInputEnabled = false
+            registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) = showStep(position)
+            })
+        }
+    }
+
+    private fun showStep(position: Int) = with(binding) {
+        val count = viewPagerAdapter!!.itemCount
+        progressBar.setProgressCompat((position + 1) * 100 / count, true)
+        btnSkip.isInvisible = position == count - 1
+        speak("Крок ${position + 1} з $count")
+    }
+
+    private fun initSkip() = with(binding) {
+        btnSkip.onTap {
+            Analytics.logEvent(
+                Analytics.Event.INTRO_SKIP,
+                Bundle().apply { putInt("step", viewPager.currentItem) }
+            )
+            viewModel.skip()
+            finish()
         }
     }
 
@@ -45,11 +74,13 @@ class IntroActivity :
 
     }
 
-    override fun onBackPressed() {
-        showExitAlert(
-            positiveAction = { finish() },
-            negativeAction = { }
-        )
+    private fun initBackPressed() {
+        onBackPressedDispatcher.addCallback(this) {
+            showExitAlert(
+                positiveAction = { finish() },
+                negativeAction = { }
+            )
+        }
     }
 
     override fun next() {

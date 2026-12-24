@@ -1,7 +1,6 @@
 package com.ribsky.articles.ui
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ribsky.articles.model.CategoryModel
 import com.ribsky.billing.manager.SubManager
@@ -11,7 +10,6 @@ import com.ribsky.domain.model.article.BaseArticleModel
 import com.ribsky.domain.usecase.article.GetArticlesUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class ArticlesViewModel(
@@ -36,7 +34,6 @@ class ArticlesViewModel(
         viewModelScope.launch {
             _articles.value = Resource.loading()
             val articles = getArticlesUseCase.invoke().sortedByDescending { it.sort }
-            delay(500)
             getCategories(articles)
             _articles.value = Resource.success(articles)
             articlesList = articles
@@ -73,7 +70,7 @@ class ArticlesViewModel(
 
             }
             CategoryModel.Type.OTHER -> {
-                val filteredArticles = articlesList.filter { article -> article.categories.any { it in category.name } }
+                val filteredArticles = articlesList.filter { article -> category.name in article.categories }
                 _articles.value = Resource.success(filteredArticles)
             }
         }

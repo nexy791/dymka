@@ -10,6 +10,9 @@ interface SaveWordInteractor {
 
     fun deleteWord(word: String)
 
+    /** Returns true when the word is saved now. */
+    fun toggleWord(word: String): Boolean
+
     fun getWordsIds(): List<String>
 }
 
@@ -25,6 +28,12 @@ class SaveWordInteractorImpl(
 
     override fun deleteWord(word: String) {
         saveRepository.deleteWord(word)
+    }
+
+    override fun toggleWord(word: String): Boolean {
+        val isAdded = isWordAdded(word)
+        if (isAdded) deleteWord(word) else addWord(word)
+        return !isAdded
     }
 
     override fun getWordsIds(): List<String> = saveRepository.getWordsIds()

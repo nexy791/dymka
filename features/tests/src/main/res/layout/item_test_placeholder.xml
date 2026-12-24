@@ -17,10 +17,11 @@
             android:id="@+id/image"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
 
         <com.google.android.material.imageview.ShapeableImageView
@@ -28,11 +29,11 @@
             android:layout_width="0dp"
             android:layout_height="18dp"
             android:layout_marginTop="8dp"
-            android:background="#CCCCCC"
+            android:background="@color/placeholder"
             android:ellipsize="end"
             app:fontFamily="@font/e_ukraine_medium"
             android:maxLines="1"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="5:1"
             app:layout_constraintEnd_toEndOf="parent"
@@ -40,7 +41,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/image"
             app:shapeAppearanceOverlay="@style/CircleImage"
-            tools:text="1234 testing word" />
+            tools:text="1234 testing word"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/ic_next"
@@ -48,7 +50,8 @@
             android:layout_height="24dp"
             android:src="@drawable/ic_round_navigate_next_24"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:importantForAccessibility="no" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -27,12 +27,16 @@ data class UserApiModel(
     override var starsCount: Int = 0,
     override var stars: Map<String, Int> = HashMap(),
 
-    ) : BaseUserModel {
+    override var blitzRecord: Int = 0,
+    override var stressWords: List<String> = emptyList(),
+    override var stressCount: Int = 0,
+) : BaseUserModel {
 
     @JsonClass(generateAdapter = true)
+    // Every signed-in user can read "users" for the leaderboard, so the e-mail is not written there.
+    // The answers of the cat ("botTotalCount") are counted by the server: functions/index.js
     data class UserApiModelRequest(
         val name: String = "",
-        val email: String = "",
         val image: String = "",
         var score: Int = 0,
         var lessons: Map<String, String> = HashMap(),
@@ -40,7 +44,6 @@ data class UserApiModel(
         var saved: Map<String, String> = HashMap(),
         var version: Long = 0,
         var hasPrem: Boolean = false,
-        var botTotalCount: Long = 0,
         var streak: Int = 0,
         var streakLastDay: Long = 0,
         var bioLevel: Int = -1,
@@ -48,10 +51,12 @@ data class UserApiModel(
         var bioFrom: Int = -1,
         var starsCount: Int = 0,
         var stars: Map<String, Int> = HashMap(),
+        var blitzRecord: Int = 0,
+        var stressWords: List<String> = emptyList(),
+        var stressCount: Int = 0,
     ) {
         constructor(user: BaseUserModel) : this(
             name = user.name,
-            email = user.email,
             image = user.image,
             score = user.score,
             lessons = user.lessons,
@@ -59,7 +64,6 @@ data class UserApiModel(
             saved = user.saved,
             version = user.version,
             hasPrem = user.hasPrem,
-            botTotalCount = user.botTotalCount,
             streak = user.streak,
             streakLastDay = user.streakLastDay,
             bioLevel = user.bioLevel,
@@ -67,12 +71,16 @@ data class UserApiModel(
             bioFrom = user.bioFrom,
             starsCount = user.starsCount,
             stars = user.stars,
+            blitzRecord = user.blitzRecord,
+            stressWords = user.stressWords,
+            stressCount = user.stressCount,
         )
 
         fun toMap(): Map<String, Any?> {
             return mapOf(
                 "name" to name,
-                "email" to email,
+                // Versions up to 3.0.4 wrote the e-mail here, null removes it
+                "email" to null,
                 "image" to image,
                 "score" to score,
                 "lessons" to lessons,
@@ -80,7 +88,6 @@ data class UserApiModel(
                 "saved" to saved,
                 "version" to version,
                 "hasPrem" to hasPrem,
-                "botTotalCount" to botTotalCount,
                 "streak" to streak,
                 "streakLastDay" to streakLastDay,
                 "bioLevel" to bioLevel,
@@ -88,6 +95,9 @@ data class UserApiModel(
                 "bioFrom" to bioFrom,
                 "starsCount" to starsCount,
                 "stars" to stars,
+                "blitzRecord" to blitzRecord,
+                "stressWords" to stressWords,
+                "stressCount" to stressCount,
             )
         }
     }
@@ -110,5 +120,8 @@ data class UserApiModel(
         bioFrom = user.bioFrom,
         starsCount = user.starsCount,
         stars = user.stars,
+        blitzRecord = user.blitzRecord,
+        stressWords = user.stressWords,
+        stressCount = user.stressCount,
     )
 }

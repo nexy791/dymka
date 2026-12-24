@@ -1,25 +1,29 @@
 package com.ribsky.shop.ui
 
 import android.text.method.LinkMovementMethod
+import androidx.core.content.IntentCompat
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.transition.AutoTransition
-import androidx.transition.TransitionManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.revenuecat.purchases.models.StoreProduct
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.BillingState
+import com.ribsky.billing.client.PurchaseState
 import com.ribsky.billing.wrapper.BillingClientWrapper
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.ActionExt.Companion.openSubscriptions
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
+import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatHours
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.party.Party
+import com.ribsky.common.utils.party.celebrate
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.cats.CatsFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
@@ -43,7 +47,11 @@ class ShopActivity :
     private val loaderNavigation: LoaderNavigation by inject()
 
     private val analyticEventFrom: Analytics.Event by lazy {
-        intent.getParcelableExtra<ShopNavigation.Params>(ShopNavigation.PARAM)?.param
+        IntentCompat.getParcelableExtra(
+            intent,
+            ShopNavigation.PARAM,
+            ShopNavigation.Params::class.java
+        )?.param
             ?: Analytics.Event.PREMIUM_BUY_FROM_UNKNOWN
     }
 
@@ -76,7 +84,6 @@ class ShopActivity :
         initSubBtn()
         initRestoreBtn()
         initTexts()
-        initHeartAnimation()
         initTop()
     }
 
@@ -95,16 +102,6 @@ class ShopActivity :
         }
     }
 
-    private fun initHeartAnimation() {
-        binding.ivHeart.apply {
-            animate().scaleX(1.2f).scaleY(1.2f).setDuration(1000).withEndAction {
-                animate().scaleX(1f).scaleY(1f).setDuration(1000).withEndAction {
-                    initHeartAnimation()
-                }
-            }
-        }
-    }
-
     private fun initDiscount() = with(binding) {
         when (val state = viewModel.discount) {
             is BillingState.Discount -> {
@@ -118,6 +115,9 @@ class ShopActivity :
                 cardDiscount.isGone = true
                 cardWelcome.isGone = false
                 cardShare.isGone = true
+                tvTitleWelcome.text = "\uD83D\uDE3B Знижка назавжди!"
+                tvDescWelcome.text = "Вітаємо! Ти маєш знижку на підписку!"
+                chipWelcome.text = "\uD83C\uDF81 ${state.date}"
             }
 
             is BillingState.WelcomeDiscount -> {
@@ -128,23 +128,21 @@ class ShopActivity :
                 chipWelcome.text = "⏳ Залишилось: ${state.date.formatHours()}"
             }
 
-            is BillingState.NoDiscount -> {
+            is BillingState.NoDiscount, null -> {
                 cardDiscount.isGone = true
                 cardWelcome.isGone = true
                 cardShare.isGone = false
             }
-
-            null -> TODO()
         }
         if (viewModel.isSub) {
             cardShare.isGone = true
             cardDiscount.isGone = true
             cardWelcome.isGone = true
         }
-        btnSub23.setOnClickListener {
+        btnSub23.onTap {
             showBottomSheetDialog(SubDialog.newInstance(viewModel.discount, itemList, callback))
         }
-        btnWelcome.setOnClickListener {
+        btnWelcome.onTap {
             showBottomSheetDialog(SubDialog.newInstance(viewModel.discount, itemList, callback))
         }
 
@@ -157,25 +155,25 @@ class ShopActivity :
 
     private fun initState() = with(binding) {
         state = LoadingStateDelegate(container, circleCenter).apply {
-            TransitionManager.beginDelayedTransition(root, AutoTransition())
+            root.animateChanges()
             showLoading()
         }
     }
 
     private fun initToolbar() = with(binding) {
-        toolBar.setNavigationOnClickListener {
-            onBackPressed()
+        toolBar.onBackTap {
+            onBackPressedDispatcher.onBackPressed()
         }
     }
 
     private fun initShare() = with(binding) {
-        cardShare.setOnClickListener {
+        cardShare.onTap {
             shareNavigation.navigate(this@ShopActivity)
         }
     }
 
     private fun initSubBtn() = with(binding.btnSub) {
-        setOnClickListener {
+        onTap {
             if (viewModel.isSub) {
                 val weeklyList = listOf(
                     BillingClientWrapper.Product.WEEKLY,
@@ -212,7 +210,7 @@ class ShopActivity :
     }
 
     private fun initRestoreBtn() = with(binding.btnRestore) {
-        setOnClickListener {
+        onTap {
             showRestoreDialog()
         }
         isGone = viewModel.isSub
@@ -223,10 +221,10 @@ class ShopActivity :
             tvTitle.text = "Підписку оформлено"
             tvDescription.text = "У тебе є доступ до\nусього контенту"
             btnSub.text = "Скасувати підписку"
-            konfettiView.start(Party.rain)
+            konfettiView.celebrate(Party.rain)
         } else {
             tvTitle.text = "Оформити підписку"
-            tvDescription.text = "Підтримай українське \uD83C\uDDFA\uD83C\uDDE6"
+            tvDescription.text = "Підтримай українське \uD83C\uDDFA\uD83C\uDDE6\nЧастина уроків доступна й без підписки"
             btnSub.text = "Оформити підписку"
             konfettiView.stop(Party.rain)
         }
@@ -235,8 +233,8 @@ class ShopActivity :
             text = """
 Підписка поновлюється автоматично, поки її не скасувати у налаштуваннях або в магазині.<br>
 Скасування в будь-який момент<br>
-При покупці підписки «Назавжди» твої кошти списуються лише один раз<br><br>
-<a href="https://dymka.me/privacy.html">Політика конфіденційності</a><br><a href="https://dymka.me/rules.html">Правила користування</a>
+«Назавжди» оплачується один раз і не поновлюється<br><br>
+<a href="https://ribsky.com/dymka/privacy/?lang=uk">Політика конфіденційності</a><br><a href="https://ribsky.com/dymka/rules/?lang=uk">Правила користування</a>
             """.trimIndent().parseAsHtml()
         }
     }
@@ -248,29 +246,51 @@ class ShopActivity :
             positiveButton = "Відновити",
             negativeButton = "Підтримка",
             positiveAction = {
-                billingClientWrapper.restorePurchases {
-                    if (it.isSuccess) {
-                        loaderNavigation.navigate(this@ShopActivity)
-                    } else {
-                        showErrorDialog(
-                            message = it.exceptionOrNull()?.message ?: "Помилка відновлення покупок"
-                        )
-                    }
+                billingClientWrapper.restorePurchases { r ->
+                    r.fold(
+                        onSuccess = {
+                            if (it == PurchaseState.ACTIVE) {
+                                loaderNavigation.navigate(this@ShopActivity)
+                            } else {
+                                showPurchaseAlert(
+                                    title = "Покупок не знайдено",
+                                    message = "У цьому платіжному обліковому записі немає активного Преміуму. Перевір, чи той обліковий запис вибрано в магазині, або напиши в підтримку"
+                                )
+                            }
+                        },
+                        onFailure = {
+                            showErrorDialog(message = it.message ?: "Помилка відновлення покупок")
+                        }
+                    )
                 }
             },
             negativeAction = {
                 sendEmail(
                     subject = "Відновлення покупок dymka",
-                    text = "Відправлено з додатку dymka"
+                    text = "Надіслано із застосунку dymka"
                 )
             }
         )
     }
 
+    private fun showPurchaseAlert(title: String, message: String) = showAlert(
+        title = title,
+        message = message,
+        positiveButton = "Добре",
+        negativeButton = "Підтримка",
+        positiveAction = {},
+        negativeAction = {
+            sendEmail(
+                subject = "Покупка dymka",
+                text = "Надіслано із застосунку dymka"
+            )
+        }
+    )
+
     private fun showCancelDialogPermanent() {
         showAlert(
             title = "Підписка",
-            message = "У тебе оформлений одноразовий платіж, ти отримав Преміум-акаунт назавжди.\n\nТи не можеш скасувати підписку, тому що кошти не списуються",
+            message = "У тебе оформлений одноразовий платіж, тож Преміум твій назавжди.\n\nТи не можеш скасувати підписку, тому що кошти не списуються",
             positiveButton = "Закрити",
             negativeButton = "Підтримка",
             positiveAction = {},
@@ -286,7 +306,7 @@ class ShopActivity :
     private fun showCancelDialog(sku: String) {
         showAlert(
             title = "Ти впевнений?",
-            message = "Ти втратиш доступ до всього Преміум-контенту",
+            message = "Ти втратиш доступ до всього, що дає Преміум",
             positiveButton = "Скасувати",
             negativeButton = "Закрити",
             positiveAction = {
@@ -346,7 +366,8 @@ class ShopActivity :
             r.fold(
                 onSuccess = {
                     itemList.addAll(it)
-                    TransitionManager.beginDelayedTransition(binding.root, AutoTransition())
+                    viewModel.saveFullPriceSeen()
+                    binding.root.animateChanges()
                     state?.showContent()
                 },
                 onFailure = {
@@ -371,7 +392,18 @@ class ShopActivity :
         billingClientWrapper.purchase(product) { r ->
             r.fold(
                 onSuccess = {
-                    loaderNavigation.navigate(this)
+                    when (it) {
+                        PurchaseState.ACTIVE -> loaderNavigation.navigate(this)
+                        PurchaseState.PENDING -> showPurchaseAlert(
+                            title = "Очікуємо на оплату",
+                            message = "Преміум увімкнеться, щойно магазин підтвердить платіж. Купувати ще раз не потрібно"
+                        )
+
+                        PurchaseState.INACTIVE -> showPurchaseAlert(
+                            title = "Преміум ще не увімкнувся",
+                            message = "Магазин прийняв покупку, але Преміум поки не активний. Зачекай кілька хвилин і натисни «Відновити» або напиши в підтримку"
+                        )
+                    }
                 },
                 onFailure = {
                     showErrorDialog(it.localizedMessage) { finish() }

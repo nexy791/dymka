@@ -1,6 +1,8 @@
 package com.ribsky.article.ui
 
+import androidx.activity.addCallback
 import androidx.core.text.parseAsHtml
+import androidx.core.view.isGone
 import androidx.viewpager2.widget.ViewPager2
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
@@ -9,8 +11,10 @@ import com.ribsky.article.databinding.ActivityArticleBinding
 import com.ribsky.article.factory.ArticleFactory
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.Const
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.share.ShareImage
@@ -42,6 +46,7 @@ class ArticleActivity :
         initState()
         setupViewPager()
         setupListeners()
+        setupBackPressed()
 
         btnBack.applyInsetter { type(statusBars = true) { margin() } }
         indicator.applyInsetter { type(statusBars = true) { margin() } }
@@ -53,6 +58,8 @@ class ArticleActivity :
         state = LoadingStateDelegate(pager, circularProgressBar).apply {
             showLoading()
         }
+        // The menu shares and copies the content, so it waits for it
+        fabNav.isGone = true
     }
 
     private fun setupViewPager() = with(binding) {
@@ -62,8 +69,8 @@ class ArticleActivity :
     }
 
     private fun setupListeners() = with(binding) {
-        btnBack.setOnClickListener { finish() }
-        fabNav.setOnClickListener {
+        btnBack.onTap { finish() }
+        fabNav.onTap {
             showBottomSheetDialog(
                 MessageActionFactory(
                     listOf(
@@ -86,7 +93,7 @@ class ArticleActivity :
                 ).createDialog()
             )
         }
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             if (pager.currentItem < adapter!!.itemCount - 1) {
                 pager.setCurrentItem(pager.currentItem + 1, true)
             } else {
@@ -126,6 +133,7 @@ class ArticleActivity :
         binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
+                if (adapter!!.itemCount > 1) speak("Сторінка ${position + 1} з ${adapter!!.itemCount}")
                 if (position == adapter!!.itemCount - 1) {
                     binding.btnNext.text = "Завершити"
                 } else {
@@ -135,11 +143,13 @@ class ArticleActivity :
         })
     }
 
-    override fun onBackPressed() {
-        showExitAlert(
-            positiveAction = { finish() },
-            negativeAction = { }
-        )
+    private fun setupBackPressed() {
+        onBackPressedDispatcher.addCallback(this) {
+            showExitAlert(
+                positiveAction = { finish() },
+                negativeAction = { }
+            )
+        }
     }
 
     private fun updateStories(data: BaseSliderModel) {
@@ -147,6 +157,7 @@ class ArticleActivity :
         val fragments = content.mapNotNull { item -> ArticleFactory.createArticleFragment(item) }
         adapter?.setFragments(fragments)
         state?.showContent()
+        binding.fabNav.isGone = false
     }
 
     override fun clear() {

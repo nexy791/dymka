@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Share of the screen for the cat, small phones need the room for the answers -->
+    <item name="intro_image_height" format="float" type="dimen">0.3</item>
+</resources>

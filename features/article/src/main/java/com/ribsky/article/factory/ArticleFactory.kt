@@ -1,6 +1,5 @@
 package com.ribsky.article.factory
 
-import androidx.fragment.app.Fragment
 import com.ribsky.article.ui.fragments.ArticleBothFragment
 import com.ribsky.article.ui.fragments.ArticleImageFragment
 import com.ribsky.article.ui.fragments.ArticleTextFragment

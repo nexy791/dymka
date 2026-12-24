@@ -2,7 +2,7 @@ package com.ribsky.data.service.online.paragraph
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import com.google.firebase.firestore.ktx.toObject
+import com.google.firebase.firestore.toObject
 import com.ribsky.data.model.ParagraphApiModel
 import kotlinx.coroutines.tasks.await
 

@@ -3,12 +3,16 @@ package com.ribsky.tests.adapter.header
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import com.ribsky.tests.adapter.diff.DiffCallbackTestHeader
+import com.ribsky.tests.model.TestHeaderModel
 
 class TestHeaderAdapter(private val onClickListener: OnClickListener) :
-    ListAdapter<Int, TestHeaderViewHolder>(DiffCallbackTestHeader) {
+    ListAdapter<TestHeaderModel, TestHeaderViewHolder>(DiffCallbackTestHeader) {
 
     interface OnClickListener {
         fun onGameClick()
+        fun onBlitzClick()
+        fun onStressClick()
+        fun onFavoritesClick()
         fun onScoreInfoClick()
     }
 

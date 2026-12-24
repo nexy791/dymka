@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <id name="nav_host_fragment" type="id" />
-
+    <item name="speaker" type="id" />
+    <item name="count_animator" type="id" />
 </resources>

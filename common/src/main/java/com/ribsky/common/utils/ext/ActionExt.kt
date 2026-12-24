@@ -56,6 +56,25 @@ class ActionExt {
             }
         }
 
+        fun Context.openNotificationSettings() {
+            val appSettings = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null)
+            )
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                startActivity(appSettings)
+                return
+            }
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                )
+            } catch (e: ActivityNotFoundException) {
+                startActivity(appSettings)
+            }
+        }
+
         fun Fragment.openWifiSettings() {
             context?.openWifiSettings()
         }

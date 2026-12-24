@@ -1,33 +1,47 @@
 package com.ribsky.bot.ui
 
 import android.annotation.SuppressLint
-import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
-import android.text.method.LinkMovementMethod
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.IntentCompat
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
+import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
 import com.google.android.material.transition.MaterialSharedAxis
-import com.google.android.play.core.splitcompat.SplitCompat
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
 import com.ribsky.bot.adapter.chat.ChatAdapter
+import com.ribsky.bot.adapter.chat.decoration.AvatarDecoration
+import com.ribsky.bot.adapter.limit.LimitAdapter
+import com.ribsky.bot.adapter.notice.NoticeAdapter
 import com.ribsky.bot.adapter.reply.ReplyAdapter
 import com.ribsky.bot.databinding.ActivityBotBinding
-import com.ribsky.bot.di.botDi
 import com.ribsky.bot.model.ChatModel
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.ui.recycler.ChatLayoutManager
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showReportResult
+import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
+import com.ribsky.common.utils.ext.KeyboardExt.Companion.followKeyboard
 import com.ribsky.common.utils.ext.ResourceExt.Companion.drawable
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.hideKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.ViewExt.Companion.showKeyboard
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
@@ -35,15 +49,12 @@ import com.ribsky.dialogs.factory.bot.BotInfoFactory
 import com.ribsky.dialogs.factory.bot.BotLimitFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
-import com.ribsky.dialogs.factory.sub.SubPrompt
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
-import com.ribsky.dialogs.factory.sub.SubPromptFactory
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import org.koin.core.context.loadKoinModules
 import java.util.*
 
 @SuppressLint("ClickableViewAccessibility")
@@ -55,10 +66,12 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
 
     private var adapter: ChatAdapter? = null
     private var replyAdapter: ReplyAdapter? = null
+    private val limitAdapter = LimitAdapter { showLimitDialog() }
 
     private var state: LoadingStateDelegate? = null
 
-    private var messageQuestion: String? = null
+    private var messageQuestion: BotNavigation.Params? = null
+    private var spokenId: Int? = null
 
     private val activityResult = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -72,26 +85,23 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         }
     }
 
-    override fun attachBaseContext(newBase: Context?) {
-        super.attachBaseContext(newBase)
-        SplitCompat.install(this)
-        loadKoinModules(botDi)
-    }
-
     override fun initView(): Unit = with(binding) {
-        privacy.apply {
-            movementMethod = LinkMovementMethod.getInstance()
-            text = """
-            Може помилятись, перевіряйте інформацію<br><a href="https://dymka.me/privacy.html">Політика конфіденційності</a> та <a href="https://dymka.me/rules.html">правила</a>
-        """.trimIndent().parseAsHtml()
+        followKeyboard(root)
+        if (!viewModel.isFirstQuestionTaken) {
+            messageQuestion =
+                intent?.let {
+                    IntentCompat.getParcelableExtra(
+                        it,
+                        BotNavigation.PARAM,
+                        BotNavigation.Params::class.java
+                    )
+                }
         }
-        messageQuestion =
-            intent?.getParcelableExtra<BotNavigation.Params>(BotNavigation.PARAM)?.text
         Analytics.logEvent(Analytics.Event.BOT_OPEN)
-        state = LoadingStateDelegate(frame, btnMainLoading)
+        state = LoadingStateDelegate(btnMain, btnMainLoading)
         initEditText()
         btnPremium.apply {
-            setOnClickListener {
+            onTap {
                 Analytics.logEvent(Analytics.Event.PREMIUM_FROM_MENU)
                 shopNavigation.navigate(
                     this@BotActivity,
@@ -100,8 +110,8 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
             }
             setPremium(viewModel.isSub)
         }
-        ivBack.setOnClickListener { onBackPressed() }
-        ivInfo.setOnClickListener {
+        ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
+        ivInfo.onTap {
             showBottomSheetDialog(
                 BotInfoFactory(
                     positiveButtonCallback = {
@@ -117,19 +127,16 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
 
     private val isAudio get() = binding.etName.text.isNullOrBlank()
 
-    private fun initEditText() = with(binding.tilDescription) {
-        editText!!.doAfterTextChanged {
-            TransitionManager.beginDelayedTransition(
-                binding.root,
-                MaterialSharedAxis(MaterialSharedAxis.Y, true)
-            )
-            binding.btnMain.setImageDrawable(
-                if (editText!!.text.isBlank()) drawable(com.ribsky.bot.R.drawable.ic_round_mic_none_24)
-                else drawable(commonDrawable.ic_round_send_24)
-            )
+    private fun initEditText() = with(binding) {
+        etName.doAfterTextChanged {
+            // The suggestions leave the place to the question
+            if (recyclerViewReplies.isVisible == isAudio) return@doAfterTextChanged
+            updateField()
+            // Smaller, not bigger: the field cuts everything outside of the button
+            btnMain.pulse(0.85f)
         }
 
-        binding.btnMain.setOnClickListener {
+        binding.btnMain.onTap {
             if (isAudio) {
                 startAudio()
             } else {
@@ -138,35 +145,61 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         }
     }
 
+    private fun updateField() = with(binding) {
+        recyclerViewReplies.isVisible = isAudio
+        btnMain.setImageDrawable(
+            if (isAudio) drawable(com.ribsky.bot.R.drawable.ic_round_mic_none_24)
+            else drawable(commonDrawable.ic_round_send_24)
+        )
+        btnMain.contentDescription = if (isAudio) "Голосове введення" else "Надіслати"
+    }
+
     private fun tryToSendQuestion() {
         if (viewModel.isBotCanReply) {
             val text = binding.etName.text.toString()
             viewModel.sendQuestion(text)
             clearEditText()
         } else {
-            if (viewModel.isSub) {
-                Analytics.logEvent(Analytics.Event.BOT_LIMIT_PREM)
-            } else {
-                Analytics.logEvent(Analytics.Event.BOT_LIMIT_DEFAULT)
-            }
-            showLimitDialog()
+            showLimit()
         }
     }
 
     private fun tryToSendQuestionEarly() {
-        if (viewModel.isBotCanReply) {
-            messageQuestion?.let {
-                viewModel.sendQuestion(it)
-                messageQuestion = null
-            }
-        } else {
-            if (viewModel.isSub) {
-                Analytics.logEvent(Analytics.Event.BOT_LIMIT_PREM)
-            } else {
-                Analytics.logEvent(Analytics.Event.BOT_LIMIT_DEFAULT)
-            }
-            showLimitDialog()
+        val question = messageQuestion ?: return
+        messageQuestion = null
+        // The review was going on when the screen was recreated
+        if (viewModel.isFirstQuestionTaken) return
+        val review = question.review
+        val text = question.text
+        if (review != null && viewModel.isBotCanReply) {
+            viewModel.explainMistakes(review)
+            return
         }
+        viewModel.isFirstQuestionTaken = true
+        when {
+            review == null && text == null -> return
+            viewModel.isBotCanReply -> viewModel.sendQuestion(text.orEmpty(), question.isLesson)
+            else -> showLimit()
+        }
+    }
+
+    private fun showReviewError(error: String) = showAlert(
+        title = "Не вдалося розібрати помилки",
+        message = "Перевір підключення до інтернету та спробуй ще раз.\n\nПомилка: $error",
+        positiveButton = "Спробувати ще раз",
+        positiveAction = viewModel::retryReview,
+        negativeButton = "Закрити",
+        negativeAction = { finish() },
+        cancelable = false,
+    )
+
+    private fun showLimit() {
+        if (viewModel.isSub) {
+            Analytics.logEvent(Analytics.Event.BOT_LIMIT_PREM)
+        } else {
+            Analytics.logEvent(Analytics.Event.BOT_LIMIT_DEFAULT)
+        }
+        showLimitDialog()
     }
 
     private fun startAudio() {
@@ -179,7 +212,11 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
                 putExtra(RecognizerIntent.EXTRA_PROMPT, "Можна говорити")
             }
-        activityResult.launch(speechRecognizerIntent)
+        try {
+            activityResult.launch(speechRecognizerIntent)
+        } catch (e: ActivityNotFoundException) {
+            showErrorDialog("На цьому пристрої немає розпізнавання мовлення. Увімкни голосове введення в налаштуваннях пристрою чи напиши запитання")
+        }
     }
 
     private fun showLimitDialog() = showBottomSheetDialog(
@@ -200,8 +237,8 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         ).createDialog()
     )
 
-    private fun clearEditText() = with(binding.tilDescription) {
-        editText?.setText("")
+    private fun clearEditText() {
+        binding.etName.setText("")
         hideKeyboard(binding.root)
     }
 
@@ -212,42 +249,25 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                 Resource.Status.LOADING -> {}
                 Resource.Status.SUCCESS -> {
                     initAdapterAndRecycler(result.data!!.image)
-                    getBot()
+                    loadChat()
+                    getScore()
+                    binding.emptyView.isGone = true
                 }
 
                 Resource.Status.ERROR -> showErrorDialog(result.exception?.localizedMessage) { finish() }
             }
         }
-        botStatus.observe(this@BotActivity) {
-            when (it.status) {
-                Resource.Status.LOADING -> {}
-                Resource.Status.SUCCESS -> {
-                    getDefaultChat()
-                    getScore()
-                    binding.emptyView.isGone = true
-                }
-
-                Resource.Status.ERROR -> showErrorDialog(it.exception?.localizedMessage) { finish() }
-            }
-        }
         chatStatus.observe(this@BotActivity) {
             when (it.status) {
                 Resource.Status.LOADING -> {
-                    TransitionManager.beginDelayedTransition(
-                        binding.root,
-                        MaterialSharedAxis(MaterialSharedAxis.Y, false)
-                    )
+                    animateChanges(MaterialSharedAxis.Y, false)
                     state?.showLoading()
-                    adapter?.showLoading()
+                    adapter?.submitList(it.data.orEmpty() + ChatModel.Loading)
                 }
 
                 Resource.Status.SUCCESS -> {
-                    TransitionManager.beginDelayedTransition(
-                        binding.root,
-                        MaterialSharedAxis(MaterialSharedAxis.Y, true)
-                    )
+                    animateChanges(MaterialSharedAxis.Y, true)
                     state?.showContent()
-                    adapter?.hideLoading()
                     updateChat(it.data!!)
                     tryToSendQuestionEarly()
                 }
@@ -263,31 +283,69 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
             }
         }
         scoreStatus.observe(this@BotActivity) {
-            replyAdapter?.setScore(it)
+            limitAdapter.answersLeft = it.coerceAtLeast(0)
         }
-        syncStatus.observe(this@BotActivity) {
-            finish()
+        reportStatus.observe(this@BotActivity) { report ->
+            showReportResult(
+                isSent = report.isSent,
+                emailSubject = "dymka повідомити про проблему",
+                emailText = "«${report.text}»",
+                retry = { viewModel.reportAnswer(report.text) }
+            )
         }
+        reviewErrorEvent.observe(this@BotActivity) { showReviewError(it) }
     }
 
 
+    // The messages have their own movement
+    private fun animateChanges(axis: Int, isForward: Boolean) = TransitionManager.beginDelayedTransition(
+        binding.root,
+        MaterialSharedAxis(axis, isForward).apply {
+            excludeChildren(RecyclerView::class.java, true)
+            // A half hidden row of suggestions would hold its place under the keyboard animation
+            excludeTarget(RecyclerView::class.java, true)
+        }
+    )
+
     private fun updateReplies(list: List<String>) {
-        TransitionManager.beginDelayedTransition(
-            binding.root,
-            MaterialSharedAxis(MaterialSharedAxis.X, false)
-        )
-        val updatedList =
-            listOf("\uD83D\uDE3A ${viewModel.scoreStatus.value} відповідей") + list.ifEmpty {
+        animateChanges(MaterialSharedAxis.X, false)
+        replyAdapter?.submitList(
+            list.ifEmpty {
                 listOf("Як у тебе справи?", "Що таке …", "Знайди помилку в …", "Правила …")
             }
-        replyAdapter?.submitList(updatedList)
+        )
     }
 
     private fun updateChat(item: List<ChatModel>) {
+        val shownCount = adapter?.currentList.orEmpty().count { it !is ChatModel.Loading }
+        val newCount = item.size - shownCount
         adapter?.submitList(item) {
             playSound(commonRaw.sound_message)
-            binding.recyclerView.smoothScrollToPosition(item.size - 1)
+            // The notice is above the messages
+            if (shownCount > 0 && newCount > 1) {
+                // A review of mistakes is read from its beginning
+                binding.recyclerView.smoothScrollToTopOf(shownCount + 1)
+                spokenId = item.last().id
+                speak("Готово, нових повідомлень: $newCount")
+            } else {
+                binding.recyclerView.smoothScrollToPosition(item.size)
+                speakNewMessage(item.lastOrNull())
+            }
         }
+    }
+
+    private fun RecyclerView.smoothScrollToTopOf(position: Int) {
+        val scroller = object : LinearSmoothScroller(context) {
+            override fun getVerticalSnapPreference() = SNAP_TO_START
+        }
+        scroller.targetPosition = position
+        layoutManager?.startSmoothScroll(scroller)
+    }
+
+    private fun speakNewMessage(message: ChatModel?) {
+        if (message !is ChatModel.Bot || message.id == spokenId) return
+        spokenId = message.id
+        speak(message.message.parseAsHtml().withSpokenStress())
     }
 
     private fun initAdapterAndRecycler(photo: String) {
@@ -301,16 +359,23 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         ) { text, id ->
             showSmsDialog(text, id)
         }
-        replyAdapter = ReplyAdapter(object : ReplyAdapter.OnReplyClickListener {
-            override fun onReplyClick(text: String) {
-                Analytics.logEvent(Analytics.Event.BOT_HINT_CLICK)
-                binding.etName.setText(text)
-            }
+        replyAdapter = ReplyAdapter { text ->
+            Analytics.logEvent(Analytics.Event.BOT_HINT_CLICK)
+            fillField(text)
+        }
+    }
 
-            override fun onLimitClick() {
-                showLimitDialog()
-            }
-        })
+    // The dots are selected, so the user types the rest of the question instead of them
+    private fun fillField(text: String) = with(binding.etName) {
+        setText(text)
+        requestFocus()
+        val dots = text.indexOf('…')
+        if (dots == -1) {
+            setSelection(length())
+        } else {
+            setSelection(dots, dots + 1)
+            showKeyboard(this)
+        }
     }
 
     private fun showSmsDialog(text: String, id: Int) {
@@ -323,10 +388,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                 copy(text)
             },
             ListDialog.Item("\uD83D\uDC08 Поскаржитись") {
-                sendEmail(
-                    subject = "dymka повідомити про проблему",
-                    text = "«$text»"
-                )
+                viewModel.reportAnswer(text)
             })
 
         if (id !in 0..3) {
@@ -340,19 +402,16 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
 
     private fun initRecycler() = with(binding) {
         recyclerView.apply {
-            layoutManager = LinearLayoutManager(this@BotActivity)
-            adapter = this@BotActivity.adapter
+            layoutManager = ChatLayoutManager(this@BotActivity)
+            adapter = ConcatAdapter(NoticeAdapter(), this@BotActivity.adapter)
+            addItemDecoration(AvatarDecoration(context))
         }
         recyclerViewReplies.apply {
             layoutManager =
                 LinearLayoutManager(this@BotActivity, LinearLayoutManager.HORIZONTAL, false)
-            adapter = this@BotActivity.replyAdapter
+            adapter = ConcatAdapter(limitAdapter, this@BotActivity.replyAdapter)
         }
         updateReplies(listOf())
-    }
-
-    override fun onBackPressed() {
-        viewModel.sync()
     }
 
     override fun clear() {

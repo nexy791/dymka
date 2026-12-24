@@ -1,25 +1,30 @@
 package com.ribsky.lesson.ui
 
 import android.content.Intent
-import androidx.core.os.bundleOf
+import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.ui.recycler.ChatLayoutManager
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.KeyboardExt.Companion.followKeyboard
 import com.ribsky.common.utils.ext.ResourceExt.Companion.drawable
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
 import com.ribsky.common.utils.ext.ViewExt.Companion.hideKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.showKeyboard
 import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
-import com.ribsky.common.utils.ext.ViewExt.Companion.vibrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
@@ -29,7 +34,6 @@ import com.ribsky.dialogs.factory.notes.NoteAddFactory
 import com.ribsky.dialogs.factory.notes.NoteLimitFactory
 import com.ribsky.dialogs.factory.stars.StarsFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
-import com.ribsky.dialogs.factory.sub.SubPromptFactory
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.databinding.ActivityLessonBinding
 import com.ribsky.lesson.model.ChatModel
@@ -51,6 +55,7 @@ class LessonActivity :
     private var state: LoadingStateDelegate? = null
 
     private var adapter: ChatAdapter? = null
+    private var spokenCount = 0
 
     private val args by lazy { intent.extras!! }
 
@@ -58,8 +63,10 @@ class LessonActivity :
 
     override fun initView() {
         Analytics.logEvent(Analytics.Event.START_LESSON)
+        followKeyboard(binding.root)
         initState()
         initBtns()
+        initBackPressed()
         initEditText()
     }
 
@@ -70,17 +77,17 @@ class LessonActivity :
     }
 
     private fun initBtns() = with(binding) {
-        icHelp.setOnClickListener {
+        icHelp.onTap {
             sendEmail(
                 subject = "dymka повідомити про проблему",
                 text = "Урок #${lessonId}\n\n"
             )
         }
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             disableButton()
             viewModel.skipText()
         }
-        ratingBar.setOnClickListener {
+        ratingBar.onTap {
             showBottomSheetDialog(
                 StarsFactory(
                     viewModel.starsStatus.value?.toInt() ?: 0,
@@ -102,25 +109,25 @@ class LessonActivity :
                 ).createDialog()
             )
         }
-        ivBack.setOnClickListener { onBackPressed() }
+        ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
     }
 
     private fun initEditText() = with(binding.tilDescription) {
-        setEndIconOnClickListener {
-            val text = editText!!.text.toString()
-            viewModel.checkAnswer(text)
-            clearEditText()
-        }
-        editText!!.setOnEditorActionListener { _, _, _ ->
-            val text = editText!!.text.toString()
-            viewModel.checkAnswer(text)
-            clearEditText()
-            return@setOnEditorActionListener text.isNotBlank()
-        }
+        setEndIconOnClickListener { sendText() }
+        editText!!.setOnEditorActionListener { _, _, _ -> sendText() }
         editText!!.doAfterTextChanged {
             endIconDrawable = if (editText!!.text.isBlank()) null
             else drawable(commonDrawable.ic_round_send_24)
         }
+    }
+
+    private fun sendText(): Boolean {
+        val text = binding.etName.text.toString()
+        // The text stays in the field until the cat has finished its message
+        if (viewModel.isTyping) return true
+        viewModel.checkAnswer(text)
+        clearEditText()
+        return text.isNotBlank()
     }
 
     private fun initAdapter(photo: String) {
@@ -139,9 +146,7 @@ class LessonActivity :
                     viewModel.checkAnswer(test)
                 }
 
-                override fun onChipsClick(chips: List<String>) {
-                    viewModel.checkAnswer(chips)
-                }
+                override fun onChipsClick(chips: List<String>): Boolean = viewModel.checkAnswer(chips)
 
                 override fun onHintClick() {
                     Analytics.logEvent(Analytics.Event.LESSON_HINT_CLICK)
@@ -149,13 +154,8 @@ class LessonActivity :
                 }
 
                 override fun onGetCatHelpClick(text: String) {
-                    botNavigation.navigate(this@LessonActivity, BotNavigation.Params(text)) {
-                        if (it) {
-                            Analytics.logEvent(Analytics.Event.BOT_OPEN_FROM_LESSON)
-                        } else {
-                            showErrorDialog("Спочатку потрібно завантажити котика! Зайди в розділ «Кіт» на головному екрані")
-                        }
-                    }
+                    Analytics.logEvent(Analytics.Event.BOT_OPEN_FROM_LESSON)
+                    botNavigation.navigate(this@LessonActivity, BotNavigation.Params(text, isLesson = true))
                 }
             }
         )
@@ -163,7 +163,7 @@ class LessonActivity :
 
     private fun initRecycler() = with(binding) {
         recyclerView.apply {
-            layoutManager = LinearLayoutManager(this@LessonActivity)
+            layoutManager = ChatLayoutManager(this@LessonActivity)
             adapter = this@LessonActivity.adapter
         }
     }
@@ -226,6 +226,7 @@ class LessonActivity :
                 Resource.Status.LOADING -> {}
                 Resource.Status.SUCCESS -> {
                     initAdapterAndRecycler(result.data!!.image)
+                    chatStatus.value?.let(::restoreChat)
                     getLesson(lessonId)
                 }
 
@@ -260,22 +261,17 @@ class LessonActivity :
 
         successEvent.observe(this@LessonActivity) {
             if (it) {
-                playSound(commonRaw.sound_success)
+                binding.root.resultFeedback(isCorrect = true)
                 adapter?.disableActiveLastElement()
             }
         }
 
         errorEvent.observe(this@LessonActivity) {
-            if (it) {
-                playSound(commonRaw.sound_error)
-                vibrate()
-            }
+            if (it) binding.root.resultFeedback(isCorrect = false)
         }
 
         starsStatus.observe(this@LessonActivity) {
-            if (binding.ratingBar.getRating() != it) {
-                binding.ratingBar.setRating(it)
-            }
+            binding.ratingBar.stars = it.toInt()
         }
 
         actionStatus.observe(this@LessonActivity) { result ->
@@ -287,17 +283,38 @@ class LessonActivity :
         }
     }
 
+    // The screen was recreated in the middle of the lesson. The last message may be an answer or typing,
+    // they leave the button and the text field as the task before them has set
+    private fun restoreChat(chat: List<ChatModel>) {
+        chat.lastOrNull { it !is ChatModel.Answer && it !is ChatModel.TextFromUser && it !is ChatModel.Typing }
+            ?.let(::updateKeyBoardAndBtnVisibility)
+        updateChat(chat)
+    }
+
     private fun updateChat(item: List<ChatModel>) {
         val element = item.lastOrNull()
         if (element != null) {
             adapter?.submitList(item) {
-                playSound(commonRaw.sound_message)
+                if (element !is ChatModel.Typing) playSound(commonRaw.sound_message)
                 updateKeyBoardAndBtnVisibility(element)
                 scroll(item.size - 1)
             }
+            speakNewMessages(item)
         } else {
             endLesson()
         }
+    }
+
+    private fun speakNewMessages(chat: List<ChatModel>) {
+        val messages = chat.filter { it !is ChatModel.Typing }
+        // The chat is already long when the screen was recreated
+        val newMessages = if (spokenCount == 0) messages.takeLast(1) else messages.drop(spokenCount)
+        spokenCount = messages.size
+        speak(
+            newMessages.filter { it !is ChatModel.TextFromUser }.joinToString(". ") {
+                if (it is ChatModel.Image) "Зображення" else it.text.parseAsHtml().withSpokenStress()
+            }
+        )
     }
 
     private fun clearEditText() = with(binding.tilDescription) {
@@ -331,6 +348,7 @@ class LessonActivity :
                 disableButton()
             }
 
+            is ChatModel.Typing -> disableButton()
             is ChatModel.Answer -> {}
             is ChatModel.TextFromUser -> {}
         }
@@ -339,8 +357,8 @@ class LessonActivity :
     private fun showKeyBoard() = with(binding) {
         btnNext.isGone = true
         tilDescription.isGone = false
-        tilDescription.editText?.requestFocus()
-        showKeyboard(root)
+        etName.requestFocus()
+        showKeyboard(etName)
     }
 
     private fun showButton() = with(binding) {
@@ -385,6 +403,7 @@ class LessonActivity :
             Intent().apply {
                 putExtra(LessonNavigation.KEY_LESSON_RESULT, lessonId)
                 putExtra(LessonNavigation.KEY_STARS_RESULT, viewModel.starsStatus.value ?: 0f)
+                putExtra(LessonNavigation.KEY_REVIEW_RESULT, viewModel.getReview())
             }
         )
         finish()
@@ -394,19 +413,22 @@ class LessonActivity :
         binding.recyclerView.smoothScrollToPosition(position)
     }
 
-    override fun onBackPressed() {
-        showExitAlert(
-            positiveAction = {
-                Analytics.logEvent(
-                    Analytics.Event.END_LESSON_UNFINISHED, bundle = bundleOf(
-                        "lesson_id" to lessonId,
-                        "errors" to viewModel.errorCount
+    private fun initBackPressed() {
+        onBackPressedDispatcher.addCallback(this) {
+            showExitAlert(
+                positiveAction = {
+                    Analytics.logEvent(
+                        Analytics.Event.END_LESSON_UNFINISHED,
+                        bundle = Bundle().apply {
+                            putString("lesson_id", lessonId)
+                            putInt("errors", viewModel.errorCount)
+                        }
                     )
-                )
-                finish()
-            },
-            negativeAction = { }
-        )
+                    finish()
+                },
+                negativeAction = { }
+            )
+        }
     }
 
     override fun clear() {

@@ -1,14 +1,15 @@
 package com.ribsky.articles.dialogs.info
 
-import androidx.core.os.bundleOf
+import android.os.Bundle
+import android.view.View
 import com.google.firebase.storage.FirebaseStorage
 import com.ribsky.articles.databinding.DialogArticleInfoBinding
 import com.ribsky.common.R
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
-import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.domain.model.article.BaseArticleModel
@@ -16,7 +17,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.java.KoinJavaComponent.inject
 
 class ArticleInfoDialog(
-    private val callback: ((String) -> Unit)? = null,
+    private val callback: ((articleId: String, cover: View) -> Unit)? = null,
 ) : BaseSheet<DialogArticleInfoBinding>(DialogArticleInfoBinding::inflate) {
 
     private val articleId by lazy { requireArguments().getString(KEY_ARTICLE_ID) }
@@ -30,12 +31,11 @@ class ArticleInfoDialog(
     }
 
     private fun initBtns() = with(binding) {
-        btnCancel.setOnClickListener {
+        btnCancel.onTap {
             dismiss()
         }
-        btnNext.setOnClickListener {
-            playSound(commonRaw.sound_celebration)
-            callback?.invoke(articleId!!)
+        btnNext.onTap(commonRaw.sound_celebration) {
+            callback?.invoke(articleId!!, imageView)
             dismiss()
         }
     }
@@ -65,9 +65,9 @@ class ArticleInfoDialog(
 
     companion object {
         private const val KEY_ARTICLE_ID = "KEY_ARTICLE_ID"
-        fun newInstance(articleId: String, callback: (String) -> Unit) =
+        fun newInstance(articleId: String, callback: (String, View) -> Unit) =
             ArticleInfoDialog(callback).apply {
-                arguments = bundleOf(KEY_ARTICLE_ID to articleId)
+                arguments = Bundle().apply { putString(KEY_ARTICLE_ID, articleId) }
             }
     }
 }

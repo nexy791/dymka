@@ -11,8 +11,9 @@
         android:layout_width="120dp"
         android:layout_height="22sp"
         android:layout_marginTop="8dp"
-        android:background="#CCCCCC"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        android:background="@color/placeholder"
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/materialCardView"
@@ -36,7 +37,7 @@
                 android:layout_width="0dp"
                 android:layout_height="22dp"
                 android:layout_marginEnd="16dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 android:maxLines="2"
                 app:layout_constraintDimensionRatio="8:1"
                 app:layout_constraintEnd_toStartOf="@+id/imageView113"
@@ -44,7 +45,8 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:shapeAppearanceOverlay="@style/CircleImage"
-                tools:text="Слово" />
+                tools:text="Слово"
+                android:importantForAccessibility="no" />
 
 
             <com.google.android.material.imageview.ShapeableImageView
@@ -53,7 +55,7 @@
                 android:layout_height="14dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 android:ellipsize="end"
                 app:fontFamily="@font/e_ukraine_regular"
                 android:maxLines="2"
@@ -63,20 +65,22 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tv_title"
                 app:shapeAppearanceOverlay="@style/CircleImage"
-                tools:text="И тут что оно значит\nИ тут что оно зна" />
+                tools:text="Тлумачення слова"
+                android:importantForAccessibility="no" />
 
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imageView113"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 android:scaleType="centerCrop"
                 app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="@+id/guideline"
                 app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/guideline"
@@ -91,13 +95,14 @@
                 android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_marginTop="36dp"
-                android:background="#CCCCCC"
+                android:background="@color/placeholder"
                 app:layout_constraintDimensionRatio="2.5:1"
                 app:layout_constraintEnd_toStartOf="@+id/imageView113"
                 app:layout_constraintHorizontal_bias="0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tv_description"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

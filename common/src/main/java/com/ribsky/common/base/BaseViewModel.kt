@@ -21,7 +21,13 @@ abstract class BaseViewModel(
 
     protected val _discountStatus = MutableLiveData<Resource<BillingState>>()
     val discountStatus: LiveData<Resource<BillingState>> get() = _discountStatus
-    val discount get() = _discountStatus.value?.data
+
+    // The welcome discount can start or end while the screen is open
+    val discount: BillingState?
+        get() = when (val state = _discountStatus.value?.data) {
+            null, is BillingState.Infinite, is BillingState.Discount -> state
+            else -> getWelcomeDiscount()
+        }
 
     init {
         getIsFreeDiscountAvailable()
@@ -36,64 +42,61 @@ abstract class BaseViewModel(
                 return@launch
             }
 
-            val registerDate = (firebaseAuth.currentUser?.metadata?.creationTimestamp ?: 0) / 1000 / 60 / 60
-            val current = System.currentTimeMillis() / 1000 / 60 / 60
-            val needToWait = 36 // hours
-
-            val diff = needToWait - ((current - registerDate))
-
-
-            // if user registered less than 36 hours ago
-
-            if (diff in 1 until needToWait + 1) {
-                _discountStatus.value = Resource.success(BillingState.WelcomeDiscount((diff).toString()))
-                return@launch
-            }
-
+            // The discount for everyone comes first: a timer would promise that it ends sooner
             val result = getDiscountUseCase.invoke()
             result.fold(
                 onSuccess = { _discountStatus.value = Resource.success(BillingState.Discount(it)) },
-                onFailure = { _discountStatus.value = Resource.success(BillingState.NoDiscount) }
+                onFailure = { _discountStatus.value = Resource.success(getWelcomeDiscount()) }
             )
         }
     }
 
+    // Returns the date of the discount, an empty one means the full price
     fun isNeedToShowPayWall(callback: (Result<String>) -> Unit) {
         viewModelScope.launch {
-            val random = (0..2).random()
-            if (random == 0 || random == 1) {
-                callback.invoke(Result.failure(Throwable("Bad random")))
-                return@launch
-            }
-            if (subManager.isSub()) {
-                callback.invoke(Result.failure(Throwable("Bad Sub")))
-                return@launch
-            }
-
-            when (val discount = discount) {
-                is BillingState.Discount -> {
-                    callback.invoke(Result.success(discount.date))
-                    return@launch
-                }
-                is BillingState.Infinite -> {
-                    callback.invoke(Result.success(discount.date))
-                    return@launch
-                }
-                is BillingState.WelcomeDiscount -> {
-                    callback.invoke(Result.success(discount.date))
-                    return@launch
-                }
-                is BillingState.NoDiscount -> {
-                    callback.invoke(Result.failure(Throwable("Bad discount")))
-                    return@launch
-                }
-
-                null -> {
-                    callback.invoke(Result.failure(Throwable("Bad discount")))
-                    return@launch
-                }
-            }
+            callback.invoke(getPayWallDate()?.let { Result.success(it) }
+                ?: Result.failure(Throwable("No paywall")))
         }
+    }
+
+    private fun getPayWallDate(): String? {
+        val state = discount
+        if (subManager.isSub() || state == null) return null
+
+        // After the first finished lesson or test the paywall always comes with a discount
+        val isFirst = subManager.takeFirstPayWall()
+        if (isFirst && state is BillingState.NoDiscount) subManager.startWelcomeDiscount()
+
+        if (discount is BillingState.NoDiscount) {
+            if (!subManager.isPayWallAllowed()) return null
+            subManager.savePayWallShown()
+            subManager.saveFullPriceSeen(true)
+            return ""
+        }
+        return getDiscountDate()?.takeIf { isFirst || (0..2).random() == 2 }
+    }
+
+    // Shown on the next launch if the full price was seen and nothing was bought
+    protected fun takeReturnPayWallDate(): String? {
+        if (subManager.isSub() || !subManager.isFullPriceSeen()) return null
+        val state = discount ?: return null
+        subManager.saveFullPriceSeen(false)
+        if (state is BillingState.NoDiscount) subManager.startWelcomeDiscount()
+        return getDiscountDate()
+    }
+
+    private fun getWelcomeDiscount(): BillingState {
+        val registerTime = firebaseAuth.currentUser?.metadata?.creationTimestamp ?: 0
+        return subManager.getWelcomeDiscountHours(registerTime)
+            ?.let { BillingState.WelcomeDiscount(it.toString()) }
+            ?: BillingState.NoDiscount
+    }
+
+    private fun getDiscountDate(): String? = when (val state = discount) {
+        is BillingState.Discount -> state.date
+        is BillingState.Infinite -> state.date
+        is BillingState.WelcomeDiscount -> state.date
+        is BillingState.NoDiscount, null -> null
     }
 
     val isSub get() = subManager.isSub()

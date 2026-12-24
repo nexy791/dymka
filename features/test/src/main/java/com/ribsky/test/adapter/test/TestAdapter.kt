@@ -5,11 +5,14 @@ import androidx.recyclerview.widget.ListAdapter
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.test.adapter.diff.DiffCallbackTest
 
-class TestAdapter(private val onClickListener: OnClickListener) :
+class TestAdapter(
+    private val isLocked: () -> Boolean,
+    private val onClickListener: OnClickListener,
+) :
     ListAdapter<BaseWordModel.PickModel, TestViewHolder>(DiffCallbackTest) {
 
     fun interface OnClickListener {
-        fun onClick(isCorrect: Boolean, position: Int)
+        fun onClick(answer: BaseWordModel.PickModel, position: Int)
     }
 
     fun showAll(position: Int) {
@@ -25,6 +28,6 @@ class TestAdapter(private val onClickListener: OnClickListener) :
         TestViewHolder.create(parent)
 
     override fun onBindViewHolder(holder: TestViewHolder, position: Int) {
-        holder.bind(getItem(position), onClickListener)
+        holder.bind(getItem(position), isLocked, onClickListener)
     }
 }

@@ -25,6 +25,10 @@ class NotesRepositoryImpl(
         notesDao.delete(id)
     }
 
+    override suspend fun deleteAll() {
+        notesDao.deleteAll()
+    }
+
     companion object {
         private const val LIMIT_FOR_NOTES = 20
     }

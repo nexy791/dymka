@@ -26,7 +26,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/image_account" />
+                app:shapeAppearanceOverlay="@style/image_account"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iv_account"
@@ -39,7 +40,8 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/iv_header"
                 app:shapeAppearanceOverlay="@style/CircleImage"
-                tools:src="@drawable/cat" />
+                tools:src="@drawable/cat"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_email"
@@ -52,7 +54,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tv_name"
-                tools:text="example@example.com" />
+                tools:text="support@ribsky.com" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_name"
@@ -66,13 +68,16 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/iv_account"
-                tools:text="Кіт Думка" />
+                tools:text="Кіт Думка"
+                android:accessibilityHeading="true"
+                tools:targetApi="p" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_shop"
                 style="@style/Widget.Material3.CardView.Elevated"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:stateListAnimator="@animator/press_scale"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
@@ -124,7 +129,8 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
-                        app:shapeAppearanceOverlay="@style/CircleImage" />
+                        app:shapeAppearanceOverlay="@style/CircleImage"
+                        android:importantForAccessibility="no" />
 
                     <com.facebook.shimmer.ShimmerFrameLayout
                         android:id="@+id/shimmer_view_container"
@@ -150,7 +156,8 @@
                             app:layout_constraintEnd_toEndOf="@+id/image"
                             app:layout_constraintStart_toStartOf="@+id/image"
                             app:layout_constraintTop_toTopOf="@+id/image"
-                            app:tint="#f0be45" />
+                            app:tint="#f0be45"
+                            android:importantForAccessibility="no" />
 
                     </com.facebook.shimmer.ShimmerFrameLayout>
 
@@ -181,6 +188,7 @@
                 style="@style/Widget.Material3.CardView.Outlined"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:stateListAnimator="@animator/press_scale"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
@@ -220,7 +228,8 @@
                         android:layout_height="wrap_content"
                         android:src="@drawable/ic_round_navigate_next_24"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:importantForAccessibility="no" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -273,7 +282,7 @@
                         android:id="@+id/cpb_lessons"
                         android:layout_width="96dp"
                         android:layout_height="96dp"
-                        app:cpb_background_progressbar_color="#B4DEFF"
+                        app:cpb_background_progressbar_color="@color/track_strong"
                         app:cpb_background_progressbar_width="8dp"
                         app:cpb_progress="0"
                         app:cpb_progress_direction="to_right"
@@ -398,7 +407,8 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
-                        app:shapeAppearanceOverlay="@style/CircleImage" />
+                        app:shapeAppearanceOverlay="@style/CircleImage"
+                        android:importantForAccessibility="no" />
 
 
                     <com.google.android.material.textview.MaterialTextView
@@ -437,7 +447,8 @@
                         app:layout_constraintEnd_toEndOf="@+id/image_avatar"
                         app:layout_constraintStart_toStartOf="@+id/image_avatar"
                         app:layout_constraintTop_toTopOf="@+id/image_avatar"
-                        app:tint="#FF7043" />
+                        app:tint="#FF7043"
+                        android:importantForAccessibility="no" />
 
                     <ImageView
                         android:id="@+id/ic_next"
@@ -446,7 +457,8 @@
                         android:src="@drawable/ic_round_navigate_next_24"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
-                        app:tint="@color/white" />
+                        app:tint="@color/white"
+                        android:importantForAccessibility="no" />
 
                     <ImageView
                         android:id="@+id/checkbox"
@@ -515,7 +527,7 @@
                         app:fontFamily="@font/e_ukraine_medium"
                         android:text="214 / 341"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-                        android:textColor="#2D3047"
+                        android:textColor="@color/brand_text"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintHorizontal_bias="0.0"
                         app:layout_constraintStart_toStartOf="parent"
@@ -532,7 +544,8 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/tv_lesson_card"
-                        app:tint="@color/blue" />
+                        app:tint="@color/blue"
+                        android:importantForAccessibility="no" />
 
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
@@ -579,7 +592,7 @@
                         app:fontFamily="@font/e_ukraine_medium"
                         android:text="214 / 341"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-                        android:textColor="#2D3047"
+                        android:textColor="@color/brand_text"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintHorizontal_bias="0.0"
                         app:layout_constraintStart_toStartOf="parent"
@@ -596,7 +609,8 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/tv_test_card"
-                        app:tint="@color/blue" />
+                        app:tint="@color/blue"
+                        android:importantForAccessibility="no" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -642,7 +656,7 @@
                         app:fontFamily="@font/e_ukraine_medium"
                         android:text="0 / 160"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-                        android:textColor="#2D3047"
+                        android:textColor="@color/brand_text"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintHorizontal_bias="0.0"
                         app:layout_constraintStart_toStartOf="parent"
@@ -659,7 +673,8 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/tv_stars"
-                        app:tint="@color/blue" />
+                        app:tint="@color/blue"
+                        android:importantForAccessibility="no" />
 
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
@@ -674,7 +689,6 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                android:visibility="gone"
                 app:cardCornerRadius="16dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="@+id/guideline5"
@@ -692,7 +706,7 @@
                         android:layout_marginStart="16dp"
                         android:layout_marginTop="16dp"
                         app:fontFamily="@font/e_ukraine_regular"
-                        android:text="Рекорд тестів"
+                        android:text="Рекорд бліцу"
                         android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -707,7 +721,7 @@
                         app:fontFamily="@font/e_ukraine_medium"
                         android:text="323"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-                        android:textColor="#2D3047"
+                        android:textColor="@color/brand_text"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintHorizontal_bias="0.0"
                         app:layout_constraintStart_toStartOf="parent"
@@ -724,10 +738,83 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/tv_record"
-                        app:tint="@color/blue" />
+                        app:tint="@color/blue"
+                        android:importantForAccessibility="no" />
 
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_container_stress"
+                style="@style/Widget.Material3.CardView.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp"
+                app:cardCornerRadius="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/barrier3">
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Вивчено наголосів"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                            app:fontFamily="@font/e_ukraine_regular" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/tv_stress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textColor="@color/brand_text"
+                            app:fontFamily="@font/e_ukraine_medium"
+                            tools:text="34/185" />
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progress_stress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:importantForAccessibility="no"
+                            app:indicatorColor="@color/md_theme_light_primary"
+                            app:trackColor="@color/track"
+                            app:trackCornerRadius="4dp"
+                            app:trackThickness="8dp"
+                            tools:progress="18" />
+
+                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:includeFontPadding="false"
+                        android:text="Á"
+                        android:textColor="@color/blue"
+                        android:textSize="40dp"
+                        app:fontFamily="@font/e_ukraine_medium"
+                        tools:ignore="SpUsage" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
 
             </com.google.android.material.card.MaterialCardView>
 
@@ -737,10 +824,10 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_margin="16dp"
-                android:backgroundTint="#fff"
+                android:backgroundTint="?attr/colorSurface"
                 app:fontFamily="@font/e_ukraine_medium"
                 android:text=""
-                android:textColor="#2D3047"
+                android:textColor="@color/brand_text"
                 android:textSize="14sp"
                 android:visibility="gone"
                 app:icon="@drawable/ic_outline_history_edu_24"
@@ -758,10 +845,10 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                android:backgroundTint="#fff"
+                android:backgroundTint="?attr/colorSurface"
                 app:fontFamily="@font/e_ukraine_medium"
                 android:text="Налаштування"
-                android:textColor="#2D3047"
+                android:textColor="@color/brand_text"
                 android:textSize="14sp"
                 app:icon="@drawable/ic_outline_settings_24"
                 app:iconGravity="textEnd"
@@ -777,11 +864,18 @@
                 app:constraint_referenced_ids="card_container_lesson, card_container_tests" />
 
             <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrier3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="card_container_stars, card_container_record" />
+
+            <androidx.constraintlayout.widget.Barrier
                 android:id="@+id/barrier2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:barrierDirection="bottom"
-                app:constraint_referenced_ids="card_container_stars" />
+                app:constraint_referenced_ids="card_container_stars, card_container_record, card_container_stress" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

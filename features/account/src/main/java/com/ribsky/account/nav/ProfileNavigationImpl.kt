@@ -1,6 +1,6 @@
 package com.ribsky.account.nav
 
-import androidx.core.os.bundleOf
+import android.os.Bundle
 import androidx.navigation.NavController
 import com.ribsky.navigation.alias.navId
 import com.ribsky.navigation.features.ProfileNavigation
@@ -8,6 +8,9 @@ import com.ribsky.navigation.features.ProfileNavigation
 class ProfileNavigationImpl : ProfileNavigation {
 
     override fun navigate(navigation: NavController, params: ProfileNavigation.Params) {
-        navigation.navigate(navId.profileDialog, bundleOf(ProfileNavigation.KEY_ID to params.id))
+        navigation.navigate(
+            navId.profileDialog,
+            Bundle().apply { putInt(ProfileNavigation.KEY_ID, params.id) }
+        )
     }
 }

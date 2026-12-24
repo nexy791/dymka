@@ -5,7 +5,7 @@ import com.ribsky.domain.model.test.BaseTestModel
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-class TestModel(
+data class TestModel(
     override val id: String,
     override val sort: Int,
     override val title: String,

@@ -12,6 +12,9 @@ interface NotesDao {
     @Query("DELETE FROM noteapimodel WHERE id = :id")
     suspend fun delete(id: Int)
 
+    @Query("DELETE FROM noteapimodel")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM noteapimodel WHERE paragraphId = :paragraphId")
     suspend fun get(paragraphId: String): List<NoteApiModel>
 

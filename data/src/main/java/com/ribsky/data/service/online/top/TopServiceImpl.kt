@@ -13,6 +13,8 @@ class TopServiceImpl(
 
     override suspend fun loadUsers(): Result<List<TopApiModel>> {
         val user = userService.getUserFromCache()
+        val score = (user?.score ?: 0).toDouble()
+        val starsCount = (user?.starsCount ?: 0).toDouble()
         val users = mutableListOf<TopApiModel>()
         val type = object : GenericTypeIndicator<Map<String, TopApiModel>>() {}
         val usersResult = runCatching {
@@ -25,62 +27,71 @@ class TopServiceImpl(
             val usersStars =
                 db.reference.root.child("users").orderByChild("starsCount").limitToLast(50).get()
 
+            // Most profiles have no record yet, they are left out on the server
+            val usersBlitz =
+                db.reference.root.child("users").orderByChild("blitzRecord").startAt(1.0).limitToLast(50).get()
+
             val usersStarEnd = db.reference.root.child("users").orderByChild("starsCount")
-                .endBefore(firebaseFix(userService.getUserFromCache()?.starsCount, true))
+                .endBefore(starsCount)
                 .limitToLast(5).get()
 
             val usersStarStart = db.reference.root.child("users").orderByChild("starsCount")
-                .startAfter(firebaseFix(userService.getUserFromCache()?.starsCount, false))
+                .startAfter(starsCount)
                 .limitToFirst(50).get()
 
             val usersScoreEnd = db.reference.root.child("users").orderByChild("score")
-                .endBefore(firebaseFix(userService.getUserFromCache()?.score, true))
+                .endBefore(score)
                 .limitToLast(5).get()
 
             val usersScoreStart = db.reference.root.child("users").orderByChild("score")
-                .startAfter(firebaseFix(userService.getUserFromCache()?.score, false))
+                .startAfter(score)
                 .limitToFirst(50).get()
 
             users.addAll(
                 usersScore.await()
-                    .getValue(type)!!.values.map { it.copy(type = TopApiModel.Type.TEST) })
+                    .getValue(type).toUsers(TopApiModel.Type.TEST)
+            )
             users.addAll(
                 usersStreak.await()
-                    .getValue(type)!!.values.map { it.copy(type = TopApiModel.Type.STREAK) })
+                    .getValue(type).toUsers(TopApiModel.Type.STREAK)
+            )
             users.addAll(
                 usersHasPrem.await()
-                    .getValue(type)!!.values.map { it.copy(type = TopApiModel.Type.PREMIUM) })
+                    .getValue(type).toUsers(TopApiModel.Type.PREMIUM)
+            )
             users.addAll(
                 usersStars.await()
-                    .getValue(type)!!.values.map { it.copy(type = TopApiModel.Type.STAR) })
+                    .getValue(type).toUsers(TopApiModel.Type.STAR)
+            )
+
+            // The rules of the database need an index for this one, the other rankings must load without it too
+            runCatching { usersBlitz.await().getValue(type) }.onSuccess {
+                users.addAll(it.toUsers(TopApiModel.Type.BLITZ))
+            }
 
             users.addAll(
                 usersStarEnd.await()
-                    .getValue(type)?.values.orEmpty()
-                    .map { it.copy(type = TopApiModel.Type.NEAR_STARS) }
+                    .getValue(type).toUsers(TopApiModel.Type.NEAR_STARS)
                     .filter { it.name != user?.name && it.image != user?.image }
                     .distinctBy { it.starsCount }
             )
             users.addAll(
                 usersStarStart.await()
-                    .getValue(type)?.values.orEmpty()
-                    .map { it.copy(type = TopApiModel.Type.NEAR_STARS) }
+                    .getValue(type).toUsers(TopApiModel.Type.NEAR_STARS)
                     .filter { it.name != user?.name && it.image != user?.image }
                     .distinctBy { it.starsCount }
             )
 
             users.addAll(
                 usersScoreEnd.await()
-                    .getValue(type)?.values.orEmpty()
-                    .map { it.copy(type = TopApiModel.Type.NEAR_TEST) }
+                    .getValue(type).toUsers(TopApiModel.Type.NEAR_TEST)
                     .filter { it.name != user?.name && it.image != user?.image }
                     .distinctBy { it.score }
             )
 
             users.addAll(
                 usersScoreStart.await()
-                    .getValue(type)?.values.orEmpty()
-                    .map { it.copy(type = TopApiModel.Type.NEAR_TEST) }
+                    .getValue(type).toUsers(TopApiModel.Type.NEAR_TEST)
                     .filter { it.name != user?.name && it.image != user?.image }
                     .distinctBy { it.score }
             )
@@ -94,12 +105,6 @@ class TopServiceImpl(
         return usersResult
     }
 
-    private fun firebaseFix(score: Int?, isEnd: Boolean): Double {
-        return (if (score == null) {
-            if (isEnd) 0 else 1
-        } else {
-            if (isEnd) score - 1 else score + 1
-        }).toDouble()
-
-    }
+    private fun Map<String, TopApiModel>?.toUsers(type: TopApiModel.Type): List<TopApiModel> =
+        orEmpty().map { (uid, user) -> user.copy(type = type, uid = uid) }
 }

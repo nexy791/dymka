@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
@@ -20,6 +19,7 @@
             android:id="@+id/tool_bar"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            app:contentInsetStart="4dp"
             app:title="@string/app_name"
             app:titleCentered="true"
             app:titleTextAppearance="@style/ActionTitle">
@@ -27,39 +27,46 @@
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="16dp">
+                android:layout_marginEnd="4dp">
 
                 <ImageView
                     android:id="@+id/iv_back"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_round_arrow_back_24"
-                    app:tint="#000" />
+                    app:tint="?attr/colorOnSurface"
+                    android:scaleType="center"
+                    android:contentDescription="Назад" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginStart="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    android:gravity="start"
-                    android:text="dymka"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Думка"
                     android:textAppearance="@style/ActionTitle" />
-
 
                 <com.ribsky.common.ui.prem.PremiumButton
                     android:id="@+id/btn_premium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp" />
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginEnd="4dp" />
 
                 <ImageView
                     android:id="@+id/iv_info"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/outline_info_24" />
+                    android:src="@drawable/outline_info_24"
+                    app:tint="?attr/colorOnSurface"
+                    android:scaleType="center"
+                    android:contentDescription="Про кота" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -80,121 +87,96 @@
         app:layout_constraintTop_toBottomOf="@+id/app_bar_layout" />
 
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/frame"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/privacy"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:layout_marginBottom="8dp"
-            android:text="Може помилятись, перевіряйте інформацію\nПолітика конфіденційності та умови використання"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view_replies"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
             android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
             android:scrollbars="none"
-            app:layout_constraintBottom_toTopOf="@+id/til_description"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:itemCount="4"
             tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/item_reply" />
 
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/til_description"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="0dp"
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:hint=" "
-            app:boxBackgroundColor="#E8E8E8"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxStrokeWidth="0dp"
-            app:hintAnimationEnabled="false"
-            app:hintEnabled="false"
-            app:layout_constraintBottom_toTopOf="@+id/privacy"
-            app:layout_constraintEnd_toStartOf="@+id/btn_main"
-            app:layout_constraintStart_toStartOf="parent">
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/chat_field"
+            android:baselineAligned="false"
+            android:gravity="bottom"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:padding="4dp">
 
-            <com.google.android.material.textfield.TextInputEditText
+            <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/et_name"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:hint="Повідомлення..."
-                android:imeOptions="actionSend"
-                android:inputType="textCapSentences"
-                android:lines="1"
-                android:maxLength="150"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Запитай кота…"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="250"
+                android:maxLines="5"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?android:attr/textColorSecondary"
                 android:textSize="16sp"
-                android:textStyle="bold"
                 app:fontFamily="@font/e_ukraine_regular" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp">
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/btn_main"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:src="@drawable/ic_round_mic_none_24"
-            app:backgroundTint="@color/blue"
-            app:elevation="0dp"
-            app:layout_constraintBottom_toBottomOf="@+id/til_description"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/til_description" />
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/btn_main"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Голосове введення"
+                    android:src="@drawable/ic_round_mic_none_24"
+                    app:backgroundTint="@color/blue"
+                    app:elevation="0dp"
+                    app:fabCustomSize="48dp"
+                    app:shapeAppearanceOverlay="@style/CircleImage" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/btn_main_loading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:contentDescription="Кіт друкує"
+                    android:indeterminate="true"
+                    app:indicatorColor="@color/blue"
+                    app:indicatorSize="28dp"
+                    app:trackCornerRadius="24dp" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/btn_main_loading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        app:backgroundTint="@color/blue"
-        app:elevation="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/recycler_view" />
+            </FrameLayout>
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:indeterminate="true"
-        android:progress="57"
-        app:trackCornerRadius="24dp"
-        app:indicatorColor="@color/white"
-        app:indicatorSize="21dp"
-        app:layout_constraintBottom_toBottomOf="@+id/btn_main_loading"
-        app:layout_constraintEnd_toEndOf="@+id/btn_main_loading"
-        app:layout_constraintStart_toStartOf="@+id/btn_main_loading"
-        app:layout_constraintTop_toTopOf="@+id/btn_main_loading" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
 
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/empty_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
         tools:visibility="gone"
-        android:background="@color/white"
+        android:background="?android:attr/colorBackground"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -205,13 +187,14 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_margin="36dp"
-            android:scaleType="centerInside"
+            android:scaleType="fitCenter"
             android:src="@drawable/cat_time"
             app:layout_constraintBottom_toTopOf="@+id/circularProgressIndicator2"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/materialTextView2"
@@ -219,10 +202,10 @@
             android:layout_height="wrap_content"
             app:fontFamily="@font/e_ukraine_medium"
             android:gravity="center"
-            android:text="Загружаємо..."
+            android:text="Завантажуємо..."
             android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/imageView6" />
@@ -250,7 +233,8 @@
             android:indeterminate="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            android:contentDescription="Завантаження" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

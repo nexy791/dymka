@@ -2,8 +2,6 @@ package com.ribsky.domain.repository
 
 import com.ribsky.domain.model.article.BaseArticleModel
 import com.ribsky.domain.model.article.slider.BaseSliderModel
-import com.ribsky.domain.model.content.BaseContentModel
-import com.ribsky.domain.model.lesson.BaseLessonModel
 
 interface ArticleRepository {
 

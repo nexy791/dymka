@@ -8,11 +8,11 @@ object DiffCallbackFeed : DiffUtil.ItemCallback<BaseParagraphModel>() {
         oldItem: BaseParagraphModel,
         newItem: BaseParagraphModel,
     ): Boolean =
-        oldItem == newItem
+        oldItem.id == newItem.id
 
     override fun areContentsTheSame(
         oldItem: BaseParagraphModel,
         newItem: BaseParagraphModel,
     ): Boolean =
-        oldItem.percent == newItem.percent
+        oldItem == newItem
 }

@@ -28,7 +28,8 @@
             android:src="@drawable/cat"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_name"
@@ -37,7 +38,7 @@
             android:layout_marginStart="8dp"
             android:layout_marginEnd="16dp"
             app:fontFamily="@font/e_ukraine_medium"
-            android:text="Имя"
+            android:text="Ім'я"
             android:maxLines="2"
             android:ellipsize="end"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
@@ -64,7 +65,9 @@
             app:layout_constraintBottom_toBottomOf="@+id/iv_account"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/iv_account"
-            app:strokeWidth="0dp" />
+            app:strokeWidth="0dp"
+            android:clickable="false"
+            android:focusable="false" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

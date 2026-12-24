@@ -6,20 +6,25 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import androidx.activity.ComponentActivity
 import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.*
 
 @SuppressLint("StaticFieldLeak")
-class ShareImage(private val builder: Builder) {
+class ShareImage {
 
     companion object Builder {
 
         private var description: String? = null
         private var view: View? = null
-        private var context: Context? = null
+        private var context: ComponentActivity? = null
 
-        private var file: File? = null
+        private var image: Bitmap? = null
 
         fun addDescription(description: String) = apply {
             Builder.description = description
@@ -29,35 +34,29 @@ class ShareImage(private val builder: Builder) {
             Builder.view = view
         }
 
-        fun addContext(context: Context) = apply {
+        fun addContext(context: ComponentActivity) = apply {
             Builder.context = context
         }
 
         fun build(): ShareImage {
             if (view != null) buildImage()
-            return ShareImage(this)
+            return ShareImage()
         }
 
         private fun buildImage() {
+            if (view!!.width == 0 || view!!.height == 0) return
 
-            val image =
-                Bitmap.createBitmap(view!!.width, view!!.height, Bitmap.Config.ARGB_8888)
-
-            view!!.draw(Canvas(image))
-
-            runCatching {
-                val file = File(context?.cacheDir, UUID.randomUUID().toString() + ".png")
-
-                file.outputStream().use { out ->
-                    image.compress(Bitmap.CompressFormat.PNG, 100, out)
-                    out.flush()
-                }
-
-                Builder.file = file
-            }
+            image = Bitmap.createBitmap(view!!.width, view!!.height, Bitmap.Config.ARGB_8888)
+                .also { view!!.draw(Canvas(it)) }
         }
 
-        private fun createShareIntent(context: Context, file: File? = null) {
+        private fun saveImage(context: Context, image: Bitmap): File? = runCatching {
+            File(context.cacheDir, UUID.randomUUID().toString() + ".png").apply {
+                outputStream().use { out -> image.compress(Bitmap.CompressFormat.PNG, 100, out) }
+            }
+        }.getOrNull()
+
+        private fun createShareIntent(context: Context, description: String?, file: File?) {
 
             val stickerAssetUri =
                 file?.let { FileProvider.getUriForFile(context, context.packageName, it) }
@@ -74,12 +73,21 @@ class ShareImage(private val builder: Builder) {
         }
     }
 
-    fun share() = createShareIntent(context!!, file)
+    // Packing the picture into a file takes too long for the main thread
+    fun share() {
+        val context = context!!
+        val description = description
+        val image = image
+        context.lifecycleScope.launch {
+            val file = withContext(Dispatchers.IO) { image?.let { saveImage(context, it) } }
+            createShareIntent(context, description, file)
+        }
+    }
 
     fun clear() {
         description = null
         view = null
-        file = null
+        image = null
         context = null
     }
 }

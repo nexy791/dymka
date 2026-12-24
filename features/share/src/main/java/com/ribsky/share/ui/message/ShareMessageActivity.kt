@@ -2,6 +2,8 @@ package com.ribsky.share.ui.message
 
 import androidx.core.text.parseAsHtml
 import com.ribsky.analytics.Analytics
+import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.share.databinding.ActivityShareMessageBinding
 import com.ribsky.share.ui.base.BaseShareActivity
@@ -25,8 +27,8 @@ class ShareMessageActivity :
     }
 
     private fun initToolbar() = with(binding) {
-        toolBar.setNavigationOnClickListener {
-            onBackPressed()
+        toolBar.onBackTap {
+            onBackPressedDispatcher.onBackPressed()
         }
     }
 
@@ -35,7 +37,7 @@ class ShareMessageActivity :
     }
 
     private fun initBtns() = with(binding) {
-        btnNext.setOnClickListener {
+        btnNext.onTap {
             share(imageContainer, Analytics.Event.SHARE_SMS)
         }
     }

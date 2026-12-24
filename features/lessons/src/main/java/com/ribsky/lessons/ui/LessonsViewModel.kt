@@ -2,24 +2,26 @@ package com.ribsky.lessons.ui
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
 import com.ribsky.domain.model.lesson.BaseLessonModel
+import com.ribsky.domain.model.lesson.NextLesson
 import com.ribsky.domain.model.paragraph.BaseParagraphModel
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.usecase.active.AddActiveLessonUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
+import com.ribsky.domain.usecase.lesson.NextLessonInteractor
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
 import com.ribsky.domain.usecase.stars.AddStarsToLessonUseCase
+import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
 import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.SetTodayStreakUseCase
+import com.ribsky.domain.usecase.streak.StreakReminderInteractor
 import com.ribsky.domain.usecase.top.TopInteractor
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class LessonsViewModel(
@@ -30,9 +32,12 @@ class LessonsViewModel(
     private val isContentExistsUseCase: IsContentExistsUseCase,
     private val setTodayStreakUseCase: SetTodayStreakUseCase,
     private val isTodayStreakUseCase: IsTodayStreakUseCase,
+    private val getCurrentStreakUseCase: GetCurrentStreakUseCase,
     private val getDiscountUseCase: GetDiscountUseCase,
     private val addStarsToLessonUseCase: AddStarsToLessonUseCase,
     private val topInteractor: TopInteractor,
+    private val nextLessonInteractor: NextLessonInteractor,
+    private val streakReminderInteractor: StreakReminderInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
     private val _lessonsStatus: MutableLiveData<Resource<List<BaseLessonModel>>> =
@@ -55,7 +60,6 @@ class LessonsViewModel(
         viewModelScope.launch {
             _lessonsStatus.value = Resource.loading()
             val lessons = lessonInteractor.getLessons(id)
-            delay(500)
             _lessonsStatus.value = Resource.success(lessons.sortedBy { it.sort })
             getParagraph(id)
         }
@@ -70,12 +74,24 @@ class LessonsViewModel(
     }
 
 
-    fun updateLesson(paragraphId: String, id: String, stars: Float) {
+    fun saveLastLesson(id: String) {
+        viewModelScope.launch { nextLessonInteractor.saveLastLesson(id) }
+    }
+
+    fun takeReminderOffer(): Boolean = streakReminderInteractor.takeOffer()
+
+    fun updateLesson(
+        paragraphId: String,
+        id: String,
+        stars: Float,
+        onSaved: (NextLesson?) -> Unit,
+    ) {
         viewModelScope.launch {
             _lessonsStatus.value = Resource.loading()
             addActiveLessonUseCase.invoke(id)
             addStarsToLessonUseCase.invoke(id, stars.toInt())
             getLessons(paragraphId)
+            onSaved(nextLessonInteractor.getNextLesson(isSub))
         }
     }
 
@@ -97,4 +113,6 @@ class LessonsViewModel(
     }
 
     val isTodayStreak get() = isTodayStreakUseCase.invoke()
+
+    val currentStreak get() = getCurrentStreakUseCase.invoke()
 }

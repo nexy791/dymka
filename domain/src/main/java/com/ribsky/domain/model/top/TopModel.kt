@@ -11,4 +11,7 @@ data class TopModel(
     override var bioLevel: Int,
     override var bioGoal: Int,
     override var starsCount: Int,
+    override val uid: String = "",
+    override val blitzRecord: Int = 0,
+    override val stressCount: Int = 0,
 ) : BaseTopModel

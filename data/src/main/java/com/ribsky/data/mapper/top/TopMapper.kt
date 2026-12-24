@@ -19,6 +19,9 @@ class TopMapperImpl : TopMapper {
             bioLevel = input.bioLevel,
             bioGoal = input.bioGoal,
             starsCount = input.starsCount,
+            uid = input.uid,
+            blitzRecord = input.blitzRecord,
+            stressCount = input.stressCount,
         )
     }
 }

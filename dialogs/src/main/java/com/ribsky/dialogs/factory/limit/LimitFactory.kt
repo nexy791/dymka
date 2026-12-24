@@ -1,7 +1,6 @@
 package com.ribsky.dialogs.factory.limit
 
 import com.ribsky.common.alias.commonDrawable
-import com.ribsky.common.utils.ext.ViewExt.Companion.formatStars
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatStarsV2
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.SimpleDialog
@@ -21,7 +20,7 @@ class LimitFactory(
         val starsCount = needStars - stars
         title = "$stars/$needStars зірок ⭐"
         description =
-            "Набери ще ${starsCount.formatStarsV2()} в минулій темі, щоб отримати доступ до нової! Або розблокуй усі теми з Преміум"
+            "Набери ще ${starsCount.formatStarsV2()} у минулій темі, щоб отримати доступ до нової! Або розблокуй усі теми з Преміумом"
         icon {
             icon = commonDrawable.ic_round_star_24
         }

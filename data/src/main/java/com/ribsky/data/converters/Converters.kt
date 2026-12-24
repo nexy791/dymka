@@ -2,11 +2,10 @@ package com.ribsky.data.converters
 
 import androidx.room.TypeConverter
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 
 class Converters {
 
-    private val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
+    private val moshi = Moshi.Builder().build()
     private val mapAdapter = moshi.adapter<Map<String, String>>(Map::class.java)
     private val listStringAdapter = moshi.adapter<List<String>>(List::class.java)
 

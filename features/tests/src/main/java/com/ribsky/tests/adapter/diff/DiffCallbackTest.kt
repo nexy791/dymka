@@ -5,8 +5,8 @@ import com.ribsky.tests.model.TestModel
 
 object DiffCallbackTest : DiffUtil.ItemCallback<TestModel>() {
     override fun areItemsTheSame(oldItem: TestModel, newItem: TestModel): Boolean =
-        oldItem == newItem
+        oldItem.id == newItem.id
 
     override fun areContentsTheSame(oldItem: TestModel, newItem: TestModel): Boolean =
-        oldItem.id == newItem.id
+        oldItem == newItem
 }

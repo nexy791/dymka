@@ -4,7 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.ribsky.data.model.TopApiModel
 
-@Database(entities = [TopApiModel::class], version = 7, exportSchema = false)
+@Database(entities = [TopApiModel::class], version = 9, exportSchema = false)
 abstract class TopDatabase : RoomDatabase() {
     abstract val dao: TopDao
 

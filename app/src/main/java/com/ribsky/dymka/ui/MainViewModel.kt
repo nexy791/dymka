@@ -1,22 +1,19 @@
 package com.ribsky.dymka.ui
 
-import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.play.core.splitinstall.SplitInstallStateUpdatedListener
-import com.google.android.play.core.splitinstall.model.SplitInstallSessionStatus
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
-import com.ribsky.common.utils.dynamic.DynamicModule
 import com.ribsky.core.Resource
 import com.ribsky.core.mapper.ResultMapper.Companion.asResource
+import com.ribsky.domain.model.streak.StreakFreeze
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.usecase.bio.IsNeedToFillBioUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.sp.GetRateDialogStatusUseCase
+import com.ribsky.domain.usecase.streak.StreakFreezeInteractor
 import com.ribsky.domain.usecase.top.TopInteractor
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import kotlinx.coroutines.launch
@@ -25,94 +22,41 @@ class MainViewModel(
     private val getUserUseCase: GetUserUseCase,
     private val subManager: SubManager,
     private val getRateDialogStatusUseCase: GetRateDialogStatusUseCase,
-    private val dynamicModule: DynamicModule,
     private val getDiscountUseCase: GetDiscountUseCase,
     private val isNeedToFillBioUseCase: IsNeedToFillBioUseCase,
     private val topInteractor: TopInteractor,
+    private val streakFreezeInteractor: StreakFreezeInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
     private val _userStatus: MutableLiveData<Resource<BaseUserModel>> =
         MutableLiveData()
     val userStatus: LiveData<Resource<BaseUserModel>> get() = _userStatus
 
-    private val _dynamicModuleStatus: MutableLiveData<DynamicModule.State> =
-        MutableLiveData(DynamicModule.State.NONE)
-    val dynamicModuleStatus: LiveData<DynamicModule.State> get() = _dynamicModuleStatus
-
-    val mDynamicModule = dynamicModule
-
-    private val listener: SplitInstallStateUpdatedListener by lazy {
-        SplitInstallStateUpdatedListener { state ->
-            if (state.sessionId() == dynamicModule.sessionId) {
-                when (state.status()) {
-                    SplitInstallSessionStatus.DOWNLOADING ->
-                        _dynamicModuleStatus.value = DynamicModule.State.DOWNLOADING
-
-                    SplitInstallSessionStatus.INSTALLED -> {
-                        dynamicModule.unregisterListener(listener)
-                        _dynamicModuleStatus.value = DynamicModule.State.INSTALL_FINISHED
-                    }
-
-                    SplitInstallSessionStatus.REQUIRES_USER_CONFIRMATION -> _dynamicModuleStatus.value =
-                        DynamicModule.State.REQUIRES_USER_CONFIRMATION(state)
-
-
-                    SplitInstallSessionStatus.FAILED -> {
-                        dynamicModule.unregisterListener(listener)
-                        _dynamicModuleStatus.value = DynamicModule.State.FAILED(Exception())
-                    }
-
-                    SplitInstallSessionStatus.CANCELED -> {
-                        dynamicModule.unregisterListener(listener)
-                        _dynamicModuleStatus.value = DynamicModule.State.NONE
-                    }
-
-                    SplitInstallSessionStatus.CANCELING -> _dynamicModuleStatus.value =
-                        DynamicModule.State.NONE
-
-
-                    SplitInstallSessionStatus.DOWNLOADED -> {
-                    }
-
-                    SplitInstallSessionStatus.INSTALLING -> _dynamicModuleStatus.value =
-                        DynamicModule.State.DOWNLOADING
-
-                    SplitInstallSessionStatus.PENDING -> {
-                    }
-
-                    SplitInstallSessionStatus.UNKNOWN -> _dynamicModuleStatus.value =
-                        DynamicModule.State.NONE
-
-                }
-            }
-        }
-    }
-
     val isShouldShowRateDialog: Boolean get() = getRateDialogStatusUseCase.isShouldShowRateDialog()
 
     val isNeedToFillBio get() = isNeedToFillBioUseCase.invoke()
+
+    // Decided once at the start, the full price seen later waits for the next launch
+    val isReturnPayWall = subManager.isFullPriceSeen() && !subManager.isSub() && !isNeedToFillBio
+
+    private var isStarted = false
+
+    /** False when the screen is recreated: the dialogs of the start come only once. */
+    fun takeStart(): Boolean = !isStarted.also { isStarted = true }
+
+    private var isFreezeShown = false
+
+    fun takeFreeze(): StreakFreeze? =
+        streakFreezeInteractor.takeFreeze()?.also { isFreezeShown = true }
+
+    // The explanation of the freeze is more important, the paywall waits for the next launch
+    fun getReturnPayWallDate(): String? =
+        if (isReturnPayWall && !isFreezeShown) takeReturnPayWallDate() else null
 
     fun getProfile() {
         viewModelScope.launch {
             _userStatus.value = Resource.loading()
             _userStatus.value = getUserUseCase.invoke().asResource()
-        }
-    }
-
-    fun initDynamicModule(context: Context) {
-        dynamicModule.initSplitInstallManager(context)
-        if (dynamicModule.isModuleInstalled()) {
-            _dynamicModuleStatus.value = DynamicModule.State.INSTALLED
-        } else {
-            dynamicModule.startInstallModule(
-                listener,
-                callbackOnError = {
-                    _dynamicModuleStatus.value = DynamicModule.State.FAILED(it)
-                },
-                callbackOnSuccess = {
-                    _dynamicModuleStatus.value = DynamicModule.State.DOWNLOADING
-                }
-            )
         }
     }
 
@@ -131,6 +75,4 @@ class MainViewModel(
             else callback.invoke(Result.failure(Throwable("Bad result")))
         }
     }
-
-
 }

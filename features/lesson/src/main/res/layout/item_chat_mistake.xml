@@ -23,7 +23,7 @@
         android:paddingBottom="10dp"
         android:text="Message Message Message Message Message Message Message "
         android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-        android:textColor="#000000"
+        android:textColor="?attr/colorOnSurface"
         app:layout_constraintStart_toEndOf="@+id/shapeableImageView"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintWidth_max="wrap"
@@ -47,7 +47,7 @@
         android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
         android:textColor="@color/md_theme_light_primary"
         android:textSize="11sp"
-        app:backgroundTint="#ffffff"
+        app:backgroundTint="?attr/colorSurface"
         app:layout_constraintEnd_toEndOf="@+id/text"
         app:layout_constraintStart_toStartOf="@+id/text"
         app:layout_constraintTop_toBottomOf="@+id/text"
@@ -63,6 +63,7 @@
         android:src="@drawable/cat"
         app:layout_constraintBottom_toBottomOf="@+id/text"
         app:layout_constraintStart_toStartOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

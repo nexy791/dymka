@@ -3,6 +3,9 @@ package com.ribsky.lesson.adapter.chat.holder
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.text.parseAsHtml
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenAction
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.updateSpokenStress
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
 import com.ribsky.lesson.databinding.ItemChatTranslateTextBinding
@@ -15,7 +18,9 @@ class ChatTranslateViewHolder(private val binding: ItemChatTranslateTextBinding)
         callback: ChatAdapter.OnChatClickListener,
     ) = with(binding) {
         text.text = item.text.parseAsHtml()
-        root.setOnClickListener {
+        text.updateSpokenStress()
+        root.setSpokenAction("відкрити дії")
+        root.onTap {
             callback.onTextClick(item.text)
         }
     }

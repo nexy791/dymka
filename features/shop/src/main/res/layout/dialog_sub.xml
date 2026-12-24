@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -29,7 +30,8 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            android:importantForAccessibility="no" />
 
         <ImageView
             android:id="@+id/imageView"
@@ -40,7 +42,8 @@
             app:layout_constraintEnd_toEndOf="@+id/image"
             app:layout_constraintStart_toStartOf="@+id/image"
             app:layout_constraintTop_toTopOf="@+id/image"
-            app:tint="#f0be45" />
+            app:tint="#f0be45"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_title"
@@ -54,12 +57,14 @@
             android:text="Оформити підписку"
             android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/image"
-            app:layout_constraintVertical_chainStyle="packed" />
+            app:layout_constraintVertical_chainStyle="packed"
+            android:accessibilityHeading="true"
+            tools:targetApi="p" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_description"
@@ -70,10 +75,10 @@
             android:layout_marginEnd="16dp"
             android:fontFamily="@font/e_ukraine_regular"
             android:gravity="center"
-            android:text="Підтримай українське 🇺🇦"
+            android:text="Підписка на тиждень, місяць або рік поновлюється автоматично, скасувати її можна будь-коли. Частина уроків доступна й без підписки"
             android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
@@ -85,6 +90,7 @@
             style="@style/Widget.Material3.CardView.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:stateListAnimator="@animator/press_scale"
             android:layout_marginStart="16dp"
             android:layout_marginTop="36dp"
             android:layout_marginEnd="16dp"
@@ -107,7 +113,8 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/CircleImage" />
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/materialTextView85"
@@ -126,7 +133,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16sp"
                     android:fontFamily="@font/e_ukraine_medium"
-                    android:text="0 грн в неделю"
+                    android:text="0 грн на тиждень"
                     android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
                     app:layout_constraintEnd_toStartOf="@+id/imageView10"
                     app:layout_constraintStart_toEndOf="@+id/imageView4"
@@ -139,7 +146,8 @@
                     android:layout_margin="8dp"
                     android:src="@drawable/ic_round_navigate_next_24"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:importantForAccessibility="no" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -150,6 +158,7 @@
             style="@style/Widget.Material3.CardView.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:stateListAnimator="@animator/press_scale"
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
@@ -169,7 +178,8 @@
                     android:layout_margin="8dp"
                     android:src="@drawable/ic_round_navigate_next_24"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imageView5"
@@ -181,7 +191,8 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/CircleImage" />
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/materialTextView81"
@@ -200,7 +211,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16sp"
                     android:fontFamily="@font/e_ukraine_medium"
-                    android:text="0 грн в месяц"
+                    android:text="0 грн на місяць"
                     android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
                     app:layout_constraintEnd_toStartOf="@+id/imageView9"
                     app:layout_constraintStart_toEndOf="@+id/imageView5"
@@ -217,6 +228,7 @@
             style="@style/Widget.Material3.CardView.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:stateListAnimator="@animator/press_scale"
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
@@ -236,7 +248,8 @@
                     android:layout_margin="8dp"
                     android:src="@drawable/ic_round_navigate_next_24"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imageView6"
@@ -248,7 +261,8 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/CircleImage" />
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/materialTextView84"
@@ -267,7 +281,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16sp"
                     android:fontFamily="@font/e_ukraine_medium"
-                    android:text="0 грн навсегда"
+                    android:text="0 грн на рік"
                     android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
                     app:layout_constraintEnd_toStartOf="@+id/imageView8"
                     app:layout_constraintStart_toEndOf="@+id/imageView6"
@@ -294,6 +308,7 @@
             style="@style/Widget.Material3.CardView.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:stateListAnimator="@animator/press_scale"
             android:layout_marginStart="16dp"
             android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
@@ -313,7 +328,8 @@
                     android:layout_margin="8dp"
                     android:src="@drawable/ic_round_navigate_next_24"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imageView61"
@@ -325,7 +341,8 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/CircleImage" />
+                    app:shapeAppearanceOverlay="@style/CircleImage"
+                    android:importantForAccessibility="no" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/materialTextView841"
@@ -344,7 +361,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16sp"
                     android:fontFamily="@font/e_ukraine_medium"
-                    android:text="0 грн навсегда"
+                    android:text="0 грн назавжди"
                     android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
                     app:layout_constraintEnd_toStartOf="@+id/imageView81"
                     app:layout_constraintStart_toEndOf="@+id/imageView61"
@@ -364,7 +381,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="8sp"
             android:layout_marginEnd="16dp"
-            android:backgroundTint="#2c3377"
+            android:backgroundTint="@color/md_theme_light_primary"
             android:fontFamily="@font/e_ukraine_medium"
             android:text="Отримати знижку"
             android:textSize="16sp"

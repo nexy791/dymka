@@ -1,52 +1,54 @@
 package com.ribsky.data.repository
 
 import android.content.SharedPreferences
-import android.os.SystemClock
+import androidx.core.content.edit
 import com.ribsky.billing.manager.SubManager
+import com.ribsky.core.utils.DateUtils.Companion.getCurrentDayInMillis
 import com.ribsky.domain.repository.BotRepository
+import java.util.TimeZone
 
 class BotRepositoryImpl(
     private val sharedPreferences: SharedPreferences,
     private val subManager: SubManager,
 ) : BotRepository {
 
-    private var totalAnswers: Int = 0
-    private var dailyAnswers: Int = 0
-    private var lastUpdateDayOfYear: Long = 0
+    // The server starts a new day at midnight in Kyiv too. Old phones do not know the name "Europe/Kyiv"
+    private val today: Long get() = getCurrentDayInMillis(TimeZone.getTimeZone("Europe/Kiev"))
 
-    init {
-        loadDataFromSharedPreferences()
-        checkAndUpdateDataForNewDay()
-    }
+    // Read every time: after a sign-out the next user must not get the answers of the last one
+    private val dailyAnswers: Int
+        get() = if (sharedPreferences.getLong(KEY_LAST_UPDATE_DAY, 0) == today) {
+            sharedPreferences.getInt(KEY_DAILY_ANSWERS, 0)
+        } else {
+            0
+        }
 
-    override fun getTotalAnswers(): Int = totalAnswers
-
-    override fun getDailyAnswers(): Int = dailyAnswers
+    override fun getTotalAnswers(): Int = sharedPreferences.getInt(KEY_TOTAL_ANSWERS, 0)
 
     override fun getAvailableAnswers(): Int {
-        return if (subManager.isSub()) {
-            MAX_PREMIUM_ANSWERS - dailyAnswers
-        } else {
-            MAX_REGULAR_ANSWERS - totalAnswers
+        val dailyAnswers = dailyAnswers
+        val limit = when {
+            subManager.isSub() -> MAX_PREMIUM_ANSWERS
+            // All the answers were today, so it is the first day with the bot
+            getTotalAnswers() == dailyAnswers -> MAX_FIRST_DAY_ANSWERS
+            else -> MAX_REGULAR_ANSWERS
         }
+        // After the end of a subscription more answers may be used than the free limit has
+        return (limit - dailyAnswers).coerceAtLeast(0)
     }
 
     override fun incrementAnswers() {
-        totalAnswers++
-        if (subManager.isSub()) {
-            dailyAnswers++
+        val totalAnswers = getTotalAnswers() + 1
+        val dailyAnswers = dailyAnswers + 1
+        sharedPreferences.edit {
+            putInt(KEY_TOTAL_ANSWERS, totalAnswers)
+            putInt(KEY_DAILY_ANSWERS, dailyAnswers)
+            putLong(KEY_LAST_UPDATE_DAY, today)
         }
-        saveDataToSharedPreferences()
     }
 
     override fun setDefaultTotalAnswers(defaultTotalAnswers: Int) {
-        totalAnswers = defaultTotalAnswers
-        saveDataToSharedPreferences()
-    }
-
-    override fun setDefaultDailyAnswers(defaultDailyAnswers: Int) {
-        dailyAnswers = defaultDailyAnswers
-        saveDataToSharedPreferences()
+        sharedPreferences.edit { putInt(KEY_TOTAL_ANSWERS, defaultTotalAnswers) }
     }
 
     override fun canBotAnswer(): Boolean {
@@ -54,36 +56,11 @@ class BotRepositoryImpl(
         return availableAnswers > 0
     }
 
-    private fun loadDataFromSharedPreferences() {
-        totalAnswers = sharedPreferences.getInt(KEY_TOTAL_ANSWERS, 0)
-        dailyAnswers = sharedPreferences.getInt(KEY_DAILY_ANSWERS, 0)
-        lastUpdateDayOfYear =
-            sharedPreferences.getLong(KEY_LAST_UPDATE_DAY, SystemClock.elapsedRealtime())
-    }
-
-    private fun saveDataToSharedPreferences() {
-        sharedPreferences.edit().apply {
-            putInt(KEY_TOTAL_ANSWERS, totalAnswers)
-            putInt(KEY_DAILY_ANSWERS, dailyAnswers)
-            if (dailyAnswers <= 1) {
-                putLong(KEY_LAST_UPDATE_DAY, lastUpdateDayOfYear)
-            }
-            apply()
-        }
-    }
-
-    private fun checkAndUpdateDataForNewDay() {
-        val currentDate = SystemClock.elapsedRealtime()
-        if (currentDate - lastUpdateDayOfYear >= 24 * 60 * 60 * 1000 || currentDate - lastUpdateDayOfYear < 0) {
-            dailyAnswers = 0
-            lastUpdateDayOfYear = currentDate
-            saveDataToSharedPreferences()
-        }
-    }
-
     companion object {
-        const val MAX_REGULAR_ANSWERS = 20
-        const val MAX_PREMIUM_ANSWERS = 50
+        // Answers a day, the server has the same limits: functions/index.js
+        const val MAX_FIRST_DAY_ANSWERS = 20
+        const val MAX_REGULAR_ANSWERS = 5
+        const val MAX_PREMIUM_ANSWERS = 500
 
         const val KEY_TOTAL_ANSWERS = "total_answers"
         const val KEY_DAILY_ANSWERS = "daily_answers"

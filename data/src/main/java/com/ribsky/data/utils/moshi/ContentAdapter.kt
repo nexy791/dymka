@@ -4,7 +4,6 @@ import com.ribsky.data.model.ContentApiModel
 import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.adapters.PolymorphicJsonAdapterFactory
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 
 object ContentAdapter {
 
@@ -24,7 +23,6 @@ object ContentAdapter {
                 .withSubtype(ContentApiModel.ContentType.FindMistakes::class.java, "find_mistake")
                 .withSubtype(ContentApiModel.ContentType.Image::class.java, "image")
         )
-        .addLast(KotlinJsonAdapterFactory())
         .build()
 
     val moshi get() = _moshi

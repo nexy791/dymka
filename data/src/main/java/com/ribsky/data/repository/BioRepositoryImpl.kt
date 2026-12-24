@@ -42,6 +42,12 @@ class BioRepositoryImpl(
         sharedPreferences.edit { putInt(PREF_FROM, id) }
     }
 
+    override fun saveSkipped() {
+        sharedPreferences.edit { putBoolean(PREF_SKIPPED, true) }
+    }
+
+    override fun isSkipped(): Boolean = sharedPreferences.getBoolean(PREF_SKIPPED, false)
+
     override fun getGoal(): Int? {
         val goal = sharedPreferences.getInt(PREF_GOAL, -1)
         return if (goal == -1) null else goal
@@ -68,7 +74,7 @@ class BioRepositoryImpl(
 
     private val goalsList: List<GoalApiModel> = listOf(
         GoalApiModel(0, "\uD83C\uDDFA\uD83C\uDDE6 Перейти на українську"),
-        GoalApiModel(1, "\uD83D\uDCDD Здати ЗНО/ДПА"),
+        GoalApiModel(1, "\uD83D\uDCDD Скласти ЗНО/НМТ"),
         GoalApiModel(2, "\uD83D\uDCDA Підготуватись до школи"),
         GoalApiModel(3, "\uD83C\uDF89 Підняти рівень знань"),
         GoalApiModel(4, "\uD83D\uDCC8 Для розвитку кар'єри"),
@@ -95,5 +101,6 @@ class BioRepositoryImpl(
         private const val PREF_GOAL = "goal"
         private const val PREF_LEVEL = "level"
         private const val PREF_FROM = "from"
+        private const val PREF_SKIPPED = "bio_skipped"
     }
 }

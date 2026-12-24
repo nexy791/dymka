@@ -12,5 +12,8 @@ abstract class BaseViewHolder<in Model>(binding: ViewBinding) :
         this.photoUrl = photoUrl
     }
 
+    /** The first message after the message of the other side. */
+    var isGroupStart = true
+
     abstract fun bind(item: Model, callback: ChatAdapter.OnChatClickListener)
 }

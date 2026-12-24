@@ -1,5 +1,6 @@
 package com.ribsky.articles.ui
 
+import android.os.Bundle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.analytics.Analytics
@@ -7,14 +8,14 @@ import com.ribsky.articles.adapter.articles.ArticlesAdapter
 import com.ribsky.articles.adapter.categories.CategoriesAdapter
 import com.ribsky.articles.databinding.FragmentArticlesBinding
 import com.ribsky.articles.dialogs.info.ArticleInfoDialog
-import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseFragment
 import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
+import com.ribsky.common.utils.ext.AnimExt.Companion.setTabMotion
+import com.ribsky.common.utils.ext.AnimExt.Companion.showInTurn
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
 import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.internet.InternetManager
-import com.ribsky.common.utils.sound.SoundHelper
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
@@ -41,6 +42,11 @@ class ArticlesFragment :
 
     private val internetManager: InternetManager by inject()
 
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setTabMotion()
+    }
 
     override fun initView() {
         initAdapter()
@@ -70,7 +76,6 @@ class ArticlesFragment :
     }
 
     private fun processArticleClick(model: BaseArticleModel) {
-        SoundHelper.playSound(commonRaw.sound_tap)
         if (internetManager.isOnline() || viewModel.isFileExists(model.content)) {
             val dialog = if (model.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
@@ -83,10 +88,10 @@ class ArticlesFragment :
                     )
                 }
             } else {
-                ArticleInfoDialog.newInstance(model.id) { articleId ->
+                ArticleInfoDialog.newInstance(model.id) { articleId, cover ->
                     articleNavigation.navigate(
                         requireContext(),
-                        ArticleNavigation.Params(articleId)
+                        ArticleNavigation.Params(articleId, cover)
                     )
                 }
             }
@@ -103,6 +108,8 @@ class ArticlesFragment :
                 Resource.Status.LOADING -> loadContent()
                 Resource.Status.SUCCESS -> {
                     adapter?.submitList(result.data) {
+                        // The list is compared in the background, the screen may be closed by then
+                        if (view == null) return@submitList
                         showContent()
                         binding.recyclerView.scrollToPosition(0)
                     }
@@ -139,7 +146,7 @@ class ArticlesFragment :
             stopShimmer()
             hide()
         }
-        recyclerView.show()
+        recyclerView.showInTurn()
         rvCategories.show()
     }
 

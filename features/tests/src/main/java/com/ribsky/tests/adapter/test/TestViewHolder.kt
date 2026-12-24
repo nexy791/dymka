@@ -5,8 +5,12 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.storage.FirebaseStorage
+import com.ribsky.common.alias.commonColor
 import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenState
+import com.ribsky.common.utils.ext.ResourceExt.Companion.color
 import com.ribsky.common.utils.ext.ResourceExt.Companion.toColor
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.tests.databinding.ItemTestBinding
 import com.ribsky.tests.model.TestModel
@@ -20,10 +24,17 @@ class TestViewHolder(private val binding: ItemTestBinding) :
         item: TestModel,
         onClickListener: TestAdapter.OnClickListener,
     ) = with(binding) {
-        root.setOnClickListener {
+        root.onTap {
             onClickListener.onClick(item)
         }
         tvTitle.text = item.title
+        root.setSpokenState(
+            when {
+                item.isInProgress() -> "У розробці"
+                !item.isActive -> "Заблоковано"
+                else -> null
+            }
+        )
         if (!item.isInProgress()) {
             icNext.loadImage(
                 when (item.isActive) {
@@ -49,7 +60,7 @@ class TestViewHolder(private val binding: ItemTestBinding) :
                 "#989898".toColor(),
                 PorterDuff.Mode.SRC_IN
             )
-            image.setBackgroundColor("#CCCCCC".toColor())
+            image.setBackgroundColor(root.context.color(commonColor.placeholder))
         }
     }
 

@@ -16,7 +16,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmer_view_container2"
@@ -40,7 +41,8 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:src="@drawable/ic_round_hotel_class_24"
-        app:tint="#f0be45" />
+        app:tint="#f0be45"
+        android:importantForAccessibility="no" />
 
     </com.facebook.shimmer.ShimmerFrameLayout>
 
@@ -51,15 +53,17 @@
         android:layout_marginTop="24dp"
         app:fontFamily="@font/e_ukraine_medium"
         android:gravity="center"
-        android:text="Преміум контент"
+        android:text="Потрібен Преміум"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        android:textColor="#000"
+        android:textColor="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/image"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintVertical_chainStyle="packed"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_description"
@@ -68,10 +72,10 @@
         android:layout_marginTop="8dp"
         app:fontFamily="@font/e_ukraine_regular"
         android:gravity="center"
-        android:text="Це як репетитор, тільки краще.\nДолучайся до нас!"
+        android:text="Це як репетитор, тільки краще.\nЧастина уроків доступна й без підписки"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        android:textColor="#000"
+        android:textColor="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -118,7 +122,8 @@
                 android:src="@drawable/ic_round_navigate_next_24"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -163,7 +168,8 @@
                 <ImageView
                     android:background="#2c3377"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
 
             </com.facebook.shimmer.ShimmerFrameLayout>
 
@@ -192,7 +198,8 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/white" />
+                app:tint="@color/white"
+                android:importantForAccessibility="no" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

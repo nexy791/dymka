@@ -6,6 +6,7 @@ import androidx.core.view.isGone
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.getInitials
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.lessons.adapter.lessons.item.LessonsAdapter
@@ -15,7 +16,7 @@ class LessonViewHolder(private val binding: ItemLessonBinding) :
     RecyclerView.ViewHolder(binding.root) {
     fun bind(item: BaseLessonModel, onClickListener: LessonsAdapter.OnClickListener) =
         with(binding) {
-            root.setOnClickListener {
+            root.onTap {
                 onClickListener.onClick(item)
             }
 
@@ -30,7 +31,7 @@ class LessonViewHolder(private val binding: ItemLessonBinding) :
             btnDev.isGone = !item.isInProgress()
 
             ratingBar.apply {
-                setRating(item.stars.toFloat())
+                stars = item.stars
                 isGone = item.isInProgress()
             }
         }

@@ -1,19 +1,14 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    id("kotlin-parcelize")
     id("org.jlleitschuh.gradle.ktlint")
 }
 
 android {
     namespace = "com.ribsky.game"
-    compileSdk = 34
+    compileSdk = AppConfig.compileSdk
 
     defaultConfig {
-        minSdk = 21
-        targetSdk = 34
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        minSdk = AppConfig.minSdk
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -30,9 +25,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         viewBinding = true
     }
@@ -46,7 +38,4 @@ dependencies {
     implementation(project(":analytics"))
 
     implementation(project(":dialogs"))
-
-    implementation(Deps.nearby)
-    implementation(Deps.rippleView)
 }

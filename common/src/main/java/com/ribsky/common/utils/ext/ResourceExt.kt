@@ -12,8 +12,6 @@ class ResourceExt {
 
         fun String.toColor(): Int = Color.parseColor(this)
 
-        fun String.toColorState(): ColorStateList = Color.parseColor(this).toStateList()
-
         fun Context.color(color: Int): Int = ContextCompat.getColor(this, color)
 
         fun Int.toStateList() = ColorStateList.valueOf(this)

@@ -48,6 +48,10 @@ class ParagraphInteractorImpl(
 
         val list = paragraphsSorted.mapIndexed { index, baseParagraphModel ->
 
+            val paragraphLessons = lessons.filter { it.paragraphId == baseParagraphModel.id }
+            baseParagraphModel.ownStars = paragraphLessons.sumOf { stars[it.id] ?: 0 }
+            baseParagraphModel.ownStarsTotal = paragraphLessons.size * STARS_PER_LESSON
+
             val previousParagraphLessons =
                 lessons.filter { it.paragraphId == previousParagraph.id }
 
@@ -102,5 +106,9 @@ class ParagraphInteractorImpl(
     private fun calculatePercent(activeLessons: Int, lessons: Int): Float {
         return if (lessons != 0) (activeLessons * 100 / lessons).toFloat()
         else 0f
+    }
+
+    private companion object {
+        const val STARS_PER_LESSON = 3
     }
 }

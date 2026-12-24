@@ -14,5 +14,8 @@ object DiffCallbackSettings : DiffUtil.ItemCallback<Settings>() {
         oldItem: Settings,
         newItem: Settings,
     ): Boolean =
-        oldItem.id == newItem.id
+        oldItem == newItem
+
+    // The row stays the same, so the switch moves smoothly
+    override fun getChangePayload(oldItem: Settings, newItem: Settings): Any = Unit
 }

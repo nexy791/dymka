@@ -8,11 +8,16 @@ object DiffCallbackStreak : DiffUtil.ItemCallback<StreakAdapter.StreakModel>() {
     override fun areItemsTheSame(
         oldItem: StreakAdapter.StreakModel,
         newItem: StreakAdapter.StreakModel,
-    ): Boolean = oldItem.streak == newItem.streak && oldItem.isToday == newItem.isToday
+    ): Boolean = true
 
     override fun areContentsTheSame(
         oldItem: StreakAdapter.StreakModel,
         newItem: StreakAdapter.StreakModel,
-    ): Boolean =
-        oldItem.streak == newItem.streak && oldItem.isToday == newItem.isToday
+    ): Boolean = oldItem == newItem
+
+    // The card shows how the day was counted
+    override fun getChangePayload(
+        oldItem: StreakAdapter.StreakModel,
+        newItem: StreakAdapter.StreakModel,
+    ): Any? = Unit.takeIf { newItem.isToday && !oldItem.isToday }
 }

@@ -5,6 +5,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -12,6 +13,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.ribsky.auth.utils.auth.helpers.base.AuthHelper
 import com.ribsky.common.alias.commonString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AuthHelperCreditsImpl(
@@ -38,11 +40,20 @@ class AuthHelperCreditsImpl(
                     context = activity,
                 )
                 handleSignIn(result)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: GetCredentialCancellationException) {
+                if (e.isReauthFailure()) callback.onError(e) else callback.onCancel()
             } catch (t: Throwable) {
-                callback.onError(t, AuthHelper.AuthType.CREDENTIALS)
+                callback.onError(t)
             }
         }
     }
+
+    // Play services reports "[16] Account reauth failed" (wrong SHA-1, no network)
+    // as a cancellation, although the user has not cancelled anything.
+    private fun GetCredentialCancellationException.isReauthFailure(): Boolean =
+        message?.contains("reauth", ignoreCase = true) == true
 
     private fun handleSignIn(result: GetCredentialResponse) {
         when (val credential = result.credential) {
@@ -54,22 +65,14 @@ class AuthHelperCreditsImpl(
                         val idToken = googleIdTokenCredential.idToken
                         callback.onSuccess(idToken)
                     } catch (t: Throwable) {
-                        callback.onError(t, AuthHelper.AuthType.CREDENTIALS)
+                        callback.onError(t)
                     }
-                } else  {
-                    callback.onError(
-                        Throwable("Unexpected type of credential"),
-                        AuthHelper.AuthType.CREDENTIALS
-                    )
+                } else {
+                    callback.onError(Throwable("Unexpected type of credential"))
                 }
             }
 
-            else -> {
-                callback.onError(
-                    Throwable("Unexpected type of credential"),
-                    AuthHelper.AuthType.CREDENTIALS
-                )
-            }
+            else -> callback.onError(Throwable("Unexpected type of credential"))
         }
     }
 

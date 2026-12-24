@@ -17,7 +17,7 @@ class StarsFactory(
     override fun createDialog(): SimpleDialog = SimpleDialog.create {
         title = "${stars}/${starsAll} зірок ⭐"
         description =
-            "Проходь уроки без помилок, щоб отримати зірочки та відкрити нові теми, або розблокуй усі теми з Преміум"
+            "Проходь уроки без помилок, щоб отримати зірочки та відкрити нові теми, або розблокуй усі теми з Преміумом"
         icon {
             icon = commonDrawable.ic_round_star_24
         }

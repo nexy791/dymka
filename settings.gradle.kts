@@ -4,7 +4,6 @@ pluginManagement {
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
-        jcenter()
     }
 }
 dependencyResolutionManagement {
@@ -13,7 +12,6 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
-        jcenter()
     }
 }
 rootProject.name = "dymka"
@@ -22,7 +20,6 @@ include(
     ":domain",
     ":data",
     ":common",
-    ":features",
     ":features:settings",
     ":features:account",
     ":features:loader",
@@ -49,8 +46,6 @@ include(":features:bot")
 include(":features:intro")
 include(":core")
 include(":features:paywall")
-include(":libs")
-include(":libs:AnimationRatingBar")
 include(":features:notes")
 include(":features:articles")
 include(":features:article")

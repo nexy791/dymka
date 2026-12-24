@@ -12,8 +12,6 @@ data class Resource<out T>(val status: Status, val data: T?, val exception: Thro
 
     val isSuccess: Boolean get() = status == Status.SUCCESS
 
-    val isError: Boolean get() = status == Status.ERROR
-
     companion object {
         fun <T> success(data: T?): Resource<T> {
             return Resource(Status.SUCCESS, data, null)

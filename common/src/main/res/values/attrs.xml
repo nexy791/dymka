@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="StarsView">
+        <attr name="starSize" format="dimension" />
+        <attr name="starColor" format="color" />
+        <attr name="starMotion" format="enum">
+            <enum name="grow" value="0" />
+            <enum name="jump" value="1" />
+            <enum name="cheer" value="2" />
+        </attr>
+    </declare-styleable>
+</resources>

@@ -27,7 +27,7 @@
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="16dp">
+                android:layout_marginEnd="10dp">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="wrap_content"
@@ -41,19 +41,21 @@
                 <com.ribsky.common.ui.prem.PremiumButton
                     android:id="@+id/btn_premium"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical" />
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/iv_avatar"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_vertical"
-                    android:layout_marginStart="8dp"
-                    android:padding="1dp"
+                    android:layout_marginStart="2dp"
+                    android:padding="7dp"
                     android:src="@drawable/cat"
                     app:shapeAppearanceOverlay="@style/CircleImage"
-                    app:strokeColor="#2D3047"
-                    app:strokeWidth="1dp" />
+                    app:strokeColor="@color/brand_text"
+                    app:strokeWidth="1dp"
+                    android:contentDescription="Профіль" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -84,7 +86,7 @@
         android:layout_height="wrap_content"
         app:itemActiveIndicatorStyle="@style/ItemActiveIndicator"
         app:itemIconTint="@color/bnv_tab_item_foreground"
-        app:itemBackground="@color/white"
+        app:itemBackground="?attr/colorSurface"
         app:itemTextAppearanceActive="@style/TextAppearance.BottomBar"
         app:itemTextAppearanceInactive="@style/TextAppearance.BottomBar"
         app:itemTextColor="@color/bnv_tab_item_foreground_text"

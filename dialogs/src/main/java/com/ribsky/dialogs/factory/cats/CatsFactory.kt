@@ -11,7 +11,7 @@ class CatsFactory : DialogFactory {
     override fun createDialog(): SimpleDialog = SimpleDialog.create {
         title = "Няв! Наші котики! \uD83D\uDE3B"
         description =
-            "Завдяки нашим підписникам, dymka постійно стає краще. Дякуємо вам!"
+            "Завдяки нашим підписникам dymka постійно стає кращою. Дякуємо вам!"
         icon {
             icon = commonDrawable.ic_round_pets_24
         }

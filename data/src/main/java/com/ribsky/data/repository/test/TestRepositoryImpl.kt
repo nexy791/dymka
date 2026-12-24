@@ -9,6 +9,8 @@ import com.ribsky.data.utils.moshi.Adapters
 import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.domain.repository.TestRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class TestRepositoryImpl(
     private val fileService: FileService,
@@ -29,7 +31,11 @@ class TestRepositoryImpl(
     override suspend fun getTests(): List<BaseTestModel> =
         testsDao.get().map { mapper.map(it) } + AdditionTests.additionTests
 
-    override suspend fun getContent(content: String): Result<List<BaseWordModel>> {
+    // Decryption and parsing are too slow for the main thread
+    override suspend fun getContent(content: String): Result<List<BaseWordModel>> =
+        withContext(Dispatchers.IO) { readContent(content) }
+
+    private suspend fun readContent(content: String): Result<List<BaseWordModel>> {
         val resultFile = fileService.downloadAndGetFile(content)
         resultFile.fold(
             onSuccess = { file ->

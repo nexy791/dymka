@@ -5,6 +5,7 @@
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:stateListAnimator="@animator/press_scale"
     android:layout_margin="8dp"
     app:cardCornerRadius="16dp">
 
@@ -20,7 +21,8 @@
             android:layout_margin="16dp"
             android:src="@drawable/ic_round_navigate_next_24"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:importantForAccessibility="no" />
 
         <io.getstream.avatarview.AvatarView
             android:id="@+id/image_view"
@@ -32,7 +34,8 @@
             app:avatarViewInitialsTextStyle="bold"
             app:avatarViewShape="circle"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tv_title" />
+            app:layout_constraintTop_toTopOf="@+id/tv_title"
+            android:importantForAccessibility="no" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_description"
@@ -64,25 +67,16 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Урок 1\n33" />
 
-        <studio.zewei.willy.animationratingbar.AnimationRatingBar
+        <com.ribsky.common.ui.stars.StarsView
             android:id="@+id/rating_bar"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_marginEnd="8dp"
-            app:emptyIcon="@drawable/ic_round_rating_star_border_24"
-            app:filledIcon="@drawable/ic_round_rating_star_24"
-            app:iconAnimationMode="turnRoundZoom"
-            app:iconSize="24dp"
-            app:iconSpacingBottom="0dp"
-            app:iconSpacingEnd="0dp"
-            app:iconSpacingStart="0sp"
-            app:iconSpacingTop="0dp"
-            app:isIndicatorBar="true"
+            app:starMotion="grow"
+            app:starSize="24dp"
             app:layout_constraintBottom_toBottomOf="@+id/btn_checked"
             app:layout_constraintEnd_toStartOf="@+id/btn_dev"
-            app:layout_constraintTop_toTopOf="@+id/btn_checked"
-            app:numStars="3"
-            app:rating="0" />
+            app:layout_constraintTop_toTopOf="@+id/btn_checked" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_dev"
@@ -99,7 +93,10 @@
             app:layout_constraintBottom_toBottomOf="@+id/btn_checked"
             app:layout_constraintEnd_toStartOf="@+id/btn_prem"
             app:layout_constraintTop_toTopOf="@+id/btn_checked"
-            app:layout_constraintVertical_bias="1.0" />
+            app:layout_constraintVertical_bias="1.0"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="У розробці" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_prem"
@@ -117,7 +114,10 @@
             app:iconTint="#f0be45"
             app:layout_constraintBottom_toBottomOf="@+id/btn_checked"
             app:layout_constraintEnd_toStartOf="@+id/btn_checked"
-            app:layout_constraintTop_toTopOf="@+id/btn_checked" />
+            app:layout_constraintTop_toTopOf="@+id/btn_checked"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="Преміум" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_checked"
@@ -128,7 +128,7 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="8dp"
             app:fontFamily="@font/e_ukraine_medium"
-            android:textColor="#000"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="11sp"
             app:cornerRadius="16dp"
             app:iconGravity="end"
@@ -136,7 +136,9 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_description"
-            tools:text="Не пройдено" />
+            tools:text="Не пройдено"
+            android:clickable="false"
+            android:focusable="false" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

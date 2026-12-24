@@ -2,49 +2,187 @@ package com.ribsky.data.repository
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.ribsky.billing.manager.SubManager
+import com.ribsky.common.utils.reminder.StreakReminderManager
+import com.ribsky.common.utils.widget.StreakWidgetManager
 import com.ribsky.core.utils.DateUtils.Companion.getCurrentDayInMillis
+import com.ribsky.domain.model.streak.StreakHistory
 import com.ribsky.domain.repository.StreakRepository
+import java.util.Calendar
+import kotlin.math.roundToLong
 
 class StreakRepositoryImpl(
     private val sharedPreferences: SharedPreferences,
+    private val streakWidgetManager: StreakWidgetManager,
+    private val streakReminderManager: StreakReminderManager,
+    private val subManager: SubManager,
 ) : StreakRepository {
 
     override fun isTodayStreak(): Boolean =
-        sharedPreferences.getLong(PREF_STREAK_TODAY, 0) == getCurrentDayInMillis()
+        getDaysSinceStreak() == 0L
 
+    // Only reads: the widget may ask between setCurrentStreak and setStreakLastDay
+    override fun getCurrentStreak(): Int =
+        if (isAlive()) sharedPreferences.getInt(PREF_STREAK, 0) else 0
 
-    override fun getCurrentStreak(): Int {
-        if (getCurrentDayInMillis() - sharedPreferences.getLong(PREF_STREAK_TODAY, 0) > 86400000 ||
-            getCurrentDayInMillis() - sharedPreferences.getLong(PREF_STREAK_TODAY, 0) < 0
-        ) {
-            sharedPreferences.edit { putInt(PREF_STREAK, 0) }
-        }
-        return sharedPreferences.getInt(PREF_STREAK, 0)
+    override fun isFrozen(): Boolean = getMissedDays() > 0 && getCurrentStreak() > 0
+
+    override fun getFreezesLeft(): Int {
+        // The next day that can be missed is today, or tomorrow when today is done
+        val nextDay = if (isTodayStreak()) 1 else 0
+        val missedDays = if (isAlive()) getMissedDays().toInt() else 0
+        return (getFreezesLimit() - getFrozenDays(nextDay).size - missedDays).coerceAtLeast(0)
     }
 
     override fun setTodayStreak() {
         if (!isTodayStreak()) {
+            val streak = getCurrentStreak()
+            val doneDays = getDoneDays() + getCurrentDayInMillis()
+            val frozenDays = getAllFrozenDays()
             sharedPreferences.edit {
                 putLong(PREF_STREAK_TODAY, getCurrentDayInMillis())
-                putInt(PREF_STREAK, getCurrentStreak() + 1)
+                putInt(PREF_STREAK, streak + 1)
+                putString(PREF_STREAK_DONE, doneDays.joinToString(SEPARATOR))
+                putString(PREF_STREAK_FROZEN, frozenDays.joinToString(SEPARATOR))
+                putInt(PREF_REMINDER_TIME, getMinutesOfDay())
             }
+            onStreakChanged()
         }
     }
+
+    override fun addRightAnswers(count: Int): Boolean {
+        if (isTodayStreak()) return false
+        val today = getCurrentDayInMillis()
+        val isSameDay = sharedPreferences.getLong(PREF_RIGHT_ANSWERS_DAY, 0) == today
+        val answers = count + if (isSameDay) sharedPreferences.getInt(PREF_RIGHT_ANSWERS, 0) else 0
+        sharedPreferences.edit {
+            putLong(PREF_RIGHT_ANSWERS_DAY, today)
+            putInt(PREF_RIGHT_ANSWERS, answers)
+        }
+        if (answers < StreakRepository.RIGHT_ANSWERS) return false
+        setTodayStreak()
+        return true
+    }
+
+    // A negative number of days means that the clock was set back
+    private fun isAlive(): Boolean =
+        getDaysSinceStreak() >= 0 &&
+            getMissedDays() <= getFreezesLimit() - getFrozenDays(YESTERDAY).size
+
+    override fun getFreezesLimit(): Int =
+        if (subManager.isSub()) StreakRepository.PREMIUM_FREEZES else StreakRepository.FREEZES
+
+    override fun takeFreeze(): Boolean {
+        val shownDay = sharedPreferences.getLong(PREF_STREAK_FREEZE_SHOWN, 0)
+        if (!isFrozen() || getDaysSince(shownDay) == 0L) return false
+        sharedPreferences.edit { putLong(PREF_STREAK_FREEZE_SHOWN, getCurrentDayInMillis()) }
+        return true
+    }
+
+    override fun getHistory(): StreakHistory = StreakHistory(
+        done = getDoneDays().map { getDaysSince(it).toInt() }.toSet(),
+        frozen = getAllFrozenDays().map { getDaysSince(it).toInt() }.toSet()
+    )
+
+    // The days of the last streak follow from its length, so they are known without the saved list too
+    private fun getDoneDays(): List<Long> {
+        val savedDays = readDays(PREF_STREAK_DONE)
+        if (getStreakLastDay() == 0L) return savedDays
+        val streak = sharedPreferences.getInt(PREF_STREAK, 0).coerceIn(1, DAYS_IN_HISTORY)
+        val frozenDays = readDays(PREF_STREAK_FROZEN).map { getDaysSince(it) }
+        val streakDays = generateSequence(getDaysSinceStreak()) { it + 1 }
+            .filter { it !in frozenDays }
+            .take(streak)
+            .map { getCurrentDayInMillis() - (it * MILLIS_IN_DAY).toLong() }
+        return (savedDays + streakDays).distinctBy { getDaysSince(it) }
+    }
+
+    private fun getAllFrozenDays(): List<Long> =
+        readDays(PREF_STREAK_FROZEN) + if (isFrozen()) getMissedDates() else emptyList()
+
+    private fun readDays(key: String): List<Long> =
+        sharedPreferences.getString(key, null).orEmpty()
+            .split(SEPARATOR)
+            .mapNotNull { it.toLongOrNull() }
+            .filter { getDaysSince(it) < DAYS_IN_HISTORY }
+
+    // The whole days between the last done day and today
+    private fun getMissedDays(): Long = (getDaysSinceStreak() - 1).coerceAtLeast(0)
+
+    private fun getMissedDates(): List<Long> =
+        (1..getMissedDays()).map { getCurrentDayInMillis() - (it * MILLIS_IN_DAY).toLong() }
+
+    // Frozen days in the week that ends with the given day, counted from today
+    private fun getFrozenDays(lastDay: Int = 0): List<Long> =
+        readDays(PREF_STREAK_FROZEN).filter { getDaysSince(it) + lastDay < DAYS_IN_WEEK }
+
+    private fun getDaysSinceStreak(): Long = getDaysSince(getStreakLastDay())
+
+    // Rounded, because a day lasts 23 or 25 hours when the clocks change, and a trip shifts the midnight
+    private fun getDaysSince(day: Long): Long =
+        ((getCurrentDayInMillis() - day) / MILLIS_IN_DAY).roundToLong()
 
     override fun getStreakLastDay(): Long = sharedPreferences.getLong(PREF_STREAK_TODAY, 0)
 
     override fun setCurrentStreak(streak: Int) {
-        sharedPreferences.edit { putInt(PREF_STREAK, streak) }
+        // A lost streak becomes zero here, its days stay in the calendar
+        val doneDays = getDoneDays()
+        sharedPreferences.edit {
+            putString(PREF_STREAK_DONE, doneDays.joinToString(SEPARATOR))
+            putInt(PREF_STREAK, streak)
+        }
     }
 
     override fun setStreakLastDay(streakLastDay: Long) {
         sharedPreferences.edit { putLong(PREF_STREAK_TODAY, streakLastDay) }
+        onStreakChanged()
+    }
+
+    private fun onStreakChanged() {
+        streakWidgetManager.update()
+        streakReminderManager.update()
+    }
+
+    // People learn at about the same time every day, but nobody needs a reminder at night
+    override fun getReminderTime(): Int =
+        sharedPreferences.getInt(PREF_REMINDER_TIME, DEFAULT_REMINDER_TIME)
+            .coerceIn(MIN_REMINDER_TIME, MAX_REMINDER_TIME)
+
+    private fun getMinutesOfDay(): Int = Calendar.getInstance().let {
+        it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE)
+    }
+
+    override fun getReminderOfferTime(): Long =
+        sharedPreferences.getLong(PREF_REMINDER_OFFER_TIME, 0)
+
+    override fun setReminderOfferTime(time: Long) {
+        sharedPreferences.edit { putLong(PREF_REMINDER_OFFER_TIME, time) }
     }
 
 
     companion object {
+        private const val MILLIS_IN_DAY = 86_400_000.0
         private const val PREF_STREAK = "streak"
         private const val PREF_STREAK_TODAY = "streak_today"
+
+        // Only on this phone: after a new sign-in the freezes are full again
+        private const val PREF_STREAK_FROZEN = "streak_frozen"
+        private const val PREF_STREAK_DONE = "streak_done"
+        private const val PREF_STREAK_FREEZE_SHOWN = "streak_freeze_shown"
+        private const val PREF_RIGHT_ANSWERS = "right_answers"
+        private const val PREF_RIGHT_ANSWERS_DAY = "right_answers_day"
+        private const val PREF_REMINDER_TIME = "reminder_time"
+        private const val PREF_REMINDER_OFFER_TIME = "reminder_offer_time"
+
+        // Minutes from midnight: 10:00, 19:00 and 20:00
+        private const val MIN_REMINDER_TIME = 600
+        private const val DEFAULT_REMINDER_TIME = 1140
+        private const val MAX_REMINDER_TIME = 1200
+
+        private const val SEPARATOR = ","
+        private const val DAYS_IN_WEEK = 7
+        private const val DAYS_IN_HISTORY = 366
+        private const val YESTERDAY = -1
     }
 
 

@@ -33,7 +33,7 @@
             android:paddingEnd="15dp"
             android:paddingBottom="10dp"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            android:textColor="#000000"
+            android:textColor="?attr/colorOnSurface"
             tools:text="Message" />
 
 
@@ -57,7 +57,7 @@
         android:textColor="@color/md_theme_light_primary"
         android:textSize="11sp"
         android:visibility="gone"
-        app:backgroundTint="#ffffff"
+        app:backgroundTint="?attr/colorSurface"
         app:layout_constraintStart_toStartOf="@+id/container"
         app:layout_constraintTop_toBottomOf="@+id/container"
         app:strokeColor="@color/md_theme_light_primary"
@@ -73,6 +73,7 @@
         android:src="@drawable/cat"
         app:layout_constraintBottom_toBottomOf="@+id/container"
         app:layout_constraintStart_toStartOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

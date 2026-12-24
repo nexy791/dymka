@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="?android:attr/colorBackground"
     android:fitsSystemWindows="true">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -21,7 +21,8 @@
             app:navigationIcon="@drawable/ic_round_arrow_back_24"
             app:title="Налаштування"
             app:titleCentered="true"
-            app:titleTextAppearance="@style/ActionTitle" />
+            app:titleTextAppearance="@style/ActionTitle"
+            app:navigationContentDescription="Назад" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

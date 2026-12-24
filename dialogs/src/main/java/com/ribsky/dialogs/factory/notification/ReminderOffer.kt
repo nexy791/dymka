@@ -1,0 +1,59 @@
+package com.ribsky.dialogs.factory.notification
+
+import android.Manifest
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import com.ribsky.analytics.Analytics
+import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.permission.manager.PermissionManager
+import com.ribsky.permission.manager.PermissionManagerImpl
+import com.ribsky.permission.permissions.NotificationPermissionChecker
+
+/** Asks to allow notifications when the daily goal is done: then it is clear what they are for. */
+class ReminderOffer private constructor(private val activity: AppCompatActivity) {
+
+    private val permissionManager = PermissionManagerImpl(activity, NotificationPermissionChecker())
+
+    private fun show(onDone: () -> Unit) = activity.showBottomSheetDialog(
+        NotificationPermissionFactory { isConfirmed ->
+            if (isConfirmed) request(onDone) else onDone()
+        }.createDialog()
+    )
+
+    private fun request(onDone: () -> Unit) {
+        val isRationaleShown =
+            activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        permissionManager.requestPermission(object : PermissionManager.PermissionCallback {
+            override fun onPermissionGranted() {
+                Analytics.logEvent(Analytics.Event.NOTIFICATION_PERMISSION_GRANTED)
+                onDone()
+            }
+
+            override fun onPermissionDenied() {
+                Analytics.logEvent(Analytics.Event.NOTIFICATION_PERMISSION_DENIED)
+                // The system showed no dialog, so only the settings can help
+                if (!isRationaleShown && permissionManager.hasBlockedPermissions()) {
+                    permissionManager.openAppSettings()
+                }
+                onDone()
+            }
+        })
+    }
+
+    companion object {
+
+        /** [takeOffer] is asked only when the offer can really be shown. */
+        fun Fragment.offerReminders(takeOffer: () -> Boolean, onDone: (isShown: Boolean) -> Unit) {
+            // The dialog before this one also closes when the screen itself is closed
+            val activity = activity as? AppCompatActivity ?: return
+            if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+            val offer = ReminderOffer(activity)
+            if (!offer.permissionManager.hasPermissions() && takeOffer()) {
+                offer.show { onDone(true) }
+            } else {
+                onDone(false)
+            }
+        }
+    }
+}

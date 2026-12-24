@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -14,16 +15,19 @@
         app:fontFamily="@font/e_ukraine_medium"
         android:paddingBottom="8dp"
         android:text="Інфо"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_game"
         style="@style/Widget.Material3.CardView.Outlined"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:stateListAnimator="@animator/press_scale"
         android:layout_marginHorizontal="8dp"
         android:layout_marginTop="8dp"
-        app:cardBackgroundColor="@color/white"
+        app:cardBackgroundColor="?attr/colorSurface"
         app:cardCornerRadius="16sp"
         app:cardElevation="0dp">
 
@@ -42,7 +46,8 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
 
 
             <com.google.android.material.textview.MaterialTextView
@@ -65,7 +70,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 app:fontFamily="@font/e_ukraine_regular"
-                android:text="Натисні сюди щоб почати гру з друзями"
+                android:text="Змагайтеся вдвох на одному пристрої"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -81,14 +86,16 @@
                 app:layout_constraintEnd_toEndOf="@+id/image_avatar"
                 app:layout_constraintStart_toStartOf="@+id/image_avatar"
                 app:layout_constraintTop_toTopOf="@+id/image_avatar"
-                app:tint="@color/white" />
+                app:tint="@color/white"
+                android:importantForAccessibility="no" />
 
             <ImageView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_round_navigate_next_24"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -97,12 +104,218 @@
     </com.google.android.material.card.MaterialCardView>
 
 
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_blitz"
+            style="@style/Widget.Material3.CardView.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:stateListAnimator="@animator/press_scale"
+            android:layout_margin="8dp"
+            android:layout_weight="1"
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/rounded_card"
+                    android:backgroundTint="#FFF59D"
+                    android:gravity="center"
+                    android:padding="0dp"
+                    android:text="⚡"
+                    android:textColor="@color/white"
+                    android:textSize="20dp"
+                    tools:ignore="SpUsage" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Бліц"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                    app:fontFamily="@font/e_ukraine_bold" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/tv_blitz"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    app:fontFamily="@font/e_ukraine_regular"
+                    tools:text="Твій рекорд: 12" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_stress"
+            style="@style/Widget.Material3.CardView.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:stateListAnimator="@animator/press_scale"
+            android:layout_margin="8dp"
+            android:layout_weight="1"
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/rounded_card"
+                    android:backgroundTint="#FF7043"
+                    android:gravity="center"
+                    android:padding="0dp"
+                    android:text="Á"
+                    android:textColor="@color/white"
+                    android:textSize="20dp"
+                    tools:ignore="SpUsage" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Наголоси"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                    app:fontFamily="@font/e_ukraine_bold" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/tv_stress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    app:fontFamily="@font/e_ukraine_regular"
+                    tools:text="Вивчено 34 з 185 слів" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress_stress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:importantForAccessibility="no"
+                    app:indicatorColor="#FF7043"
+                    app:trackColor="@color/field"
+                    app:trackCornerRadius="3dp"
+                    app:trackThickness="6dp" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_favorites"
+        style="@style/Widget.Material3.CardView.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stateListAnimator="@animator/press_scale"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="8dp"
+        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardCornerRadius="16sp"
+        app:cardElevation="0dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/image_favorites"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="16dp"
+                android:background="#F171A0"
+                android:textAlignment="center"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                android:importantForAccessibility="no" />
+
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_favorites_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                app:fontFamily="@font/e_ukraine_bold"
+                android:text="Обране"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                app:layout_constraintBottom_toTopOf="@+id/tv_favorites"
+                app:layout_constraintStart_toEndOf="@+id/image_favorites"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_favorites"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                app:fontFamily="@font/e_ukraine_regular"
+                android:text="Слова з тестів: 12 · Наголоси: 3"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/image_favorites"
+                app:layout_constraintTop_toBottomOf="@+id/tv_favorites_title" />
+
+            <ImageView
+                android:id="@+id/iv_favorites"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_round_favorite_24"
+                app:layout_constraintBottom_toBottomOf="@+id/image_favorites"
+                app:layout_constraintEnd_toEndOf="@+id/image_favorites"
+                app:layout_constraintStart_toStartOf="@+id/image_favorites"
+                app:layout_constraintTop_toTopOf="@+id/image_favorites"
+                app:tint="@color/white"
+                android:importantForAccessibility="no" />
+
+            <ImageView
+                android:id="@+id/iv_favorites_next"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/ic_round_navigate_next_24"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:importantForAccessibility="no" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    </com.google.android.material.card.MaterialCardView>
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_score"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:stateListAnimator="@animator/press_scale"
         android:layout_marginHorizontal="8dp"
-        android:layout_marginTop="8dp"
         app:cardBackgroundColor="@color/md_theme_light_primary"
         app:cardCornerRadius="16sp"
         app:cardElevation="0dp"
@@ -173,7 +386,9 @@
         app:fontFamily="@font/e_ukraine_medium"
         android:paddingBottom="8dp"
         android:text="Тести"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
 
 </androidx.appcompat.widget.LinearLayoutCompat>

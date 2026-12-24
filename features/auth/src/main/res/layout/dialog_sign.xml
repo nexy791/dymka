@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -12,9 +13,11 @@
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="24dp"
         app:fontFamily="@font/e_ukraine_bold"
-        android:text="Увійти через…"
+        android:text="Вхід"
         android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
-        android:textColor="#323232" />
+        android:textColor="?android:attr/textColorPrimary"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
     <com.google.android.material.textview.MaterialTextView
         android:layout_width="match_parent"
@@ -22,9 +25,9 @@
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp"
         app:fontFamily="@font/e_ukraine_thin"
-        android:text="Для створення акаунта нам необхідно твоє ім'я, фото профілю та email 😺"
+        android:text="Для акаунта нам потрібні твоє ім'я, фото профілю та пошта 😺"
         android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-        android:textColor="#323232" />
+        android:textColor="?android:attr/textColorPrimary" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/login_button_google"
@@ -37,7 +40,7 @@
         android:gravity="start|center_vertical"
         android:insetTop="0dp"
         android:insetBottom="0dp"
-        android:text="  Google"
+        android:text="  Продовжити з Google"
         android:textColor="#575757"
         android:textSize="16sp"
         app:backgroundTint="#FFFFFF"
@@ -47,5 +50,71 @@
         app:iconTint="@null"
         app:strokeColor="#575757"
         app:strokeWidth="1dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/login_button_guest"
+        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        app:fontFamily="@font/e_ukraine_medium"
+        android:gravity="start|center_vertical"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="  Увійти як гість"
+        android:textColor="#575757"
+        android:textSize="16sp"
+        app:backgroundTint="#FFFFFF"
+        app:cornerRadius="36dp"
+        app:elevation="0dp"
+        app:icon="@drawable/ic_outline_account_circle_24"
+        app:iconTint="#575757"
+        app:strokeColor="#575757"
+        app:strokeWidth="1dp" />
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/container_terms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cb_terms"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            app:buttonTint="@color/md_theme_light_primary" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_terms"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingVertical="4dp"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textColorLink="@color/md_theme_light_primary"
+            app:fontFamily="@font/e_ukraine_regular"
+            tools:text="Мені є 16 років або більше і я приймаю Правила та Політику конфіденційності" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tv_terms_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
+        android:accessibilityLiveRegion="polite"
+        android:text="Щоб увійти, спершу постав галочку ☝️"
+        android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+        android:textColor="@color/md_theme_light_error"
+        android:visibility="gone"
+        app:fontFamily="@font/e_ukraine_medium" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

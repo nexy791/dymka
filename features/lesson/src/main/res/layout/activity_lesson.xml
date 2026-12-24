@@ -2,8 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/circularProgressIndicator"
@@ -16,7 +15,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/appBarLayout" />
+        app:layout_constraintTop_toBottomOf="@+id/appBarLayout"
+        android:contentDescription="Завантаження" />
 
 
     <com.google.android.material.appbar.AppBarLayout
@@ -33,6 +33,7 @@
             android:id="@+id/tool_bar"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            app:contentInsetStart="4dp"
             app:title="@string/app_name"
             app:titleCentered="true"
             app:titleTextAppearance="@style/ActionTitle">
@@ -40,51 +41,48 @@
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="16dp">
+                android:layout_marginEnd="4dp">
 
                 <ImageView
                     android:id="@+id/iv_back"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_round_arrow_back_24"
-                    app:tint="#000" />
+                    app:tint="?attr/colorOnSurface"
+                    android:scaleType="center"
+                    android:contentDescription="Назад" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/tv_title"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:gravity="start"
+                    android:maxLines="2"
                     android:text="Урок"
                     android:textAppearance="@style/ActionTitle" />
 
-                <studio.zewei.willy.animationratingbar.AnimationRatingBar
+                <com.ribsky.common.ui.stars.StarsView
                     android:id="@+id/rating_bar"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="8dp"
-                    app:emptyIcon="@drawable/ic_round_rating_star_border_24"
-                    app:filledIcon="@drawable/ic_round_rating_star_24"
-                    app:iconAnimationMode="turnRound"
-                    app:iconSize="24dp"
-                    app:iconSpacingBottom="0dp"
-                    app:iconSpacingEnd="0dp"
-                    app:iconSpacingStart="0sp"
-                    app:iconSpacingTop="0dp"
-                    app:isIndicatorBar="true"
-                    app:numStars="3"
-                    app:rating="0" />
+                    android:layout_marginEnd="-4dp"
+                    app:starMotion="jump"
+                    app:starSize="24dp" />
 
                 <ImageView
                     android:id="@+id/ic_help"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_vertical"
                     android:src="@drawable/ic_round_help_outline_24"
-                    app:tint="@color/md_theme_light_primary" />
+                    app:tint="@color/md_theme_light_primary"
+                    android:scaleType="center"
+                    android:contentDescription="Повідомити про проблему" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -144,7 +142,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             android:visibility="gone"
-            app:boxBackgroundColor="#ffffff"
+            app:boxBackgroundColor="?attr/colorSurface"
             app:boxCornerRadiusBottomEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
@@ -153,7 +151,8 @@
             app:endIconTint="@color/md_theme_light_primary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            app:layout_constraintStart_toStartOf="parent"
+            app:endIconContentDescription="Надіслати">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_name"

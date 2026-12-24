@@ -1,16 +1,18 @@
 package com.ribsky.dymka.di
 
+import android.content.Context
 import com.ribsky.data.repository.ActiveRepositoryImpl
 import com.ribsky.data.repository.ArticleRepositoryImpl
-import com.ribsky.data.repository.auth.AuthRepositoryImpl
 import com.ribsky.data.repository.BestWordRepositoryImpl
 import com.ribsky.data.repository.BioRepositoryImpl
+import com.ribsky.data.repository.BlitzRepositoryImpl
 import com.ribsky.data.repository.BotRepositoryImpl
 import com.ribsky.data.repository.ClearRepositoryImpl
 import com.ribsky.data.repository.ConfigRepositoryImpl
 import com.ribsky.data.repository.DataRepositoryImpl
 import com.ribsky.data.repository.FileRepositoryImpl
 import com.ribsky.data.repository.LessonRepositoryImpl
+import com.ribsky.data.repository.ModerationRepositoryImpl
 import com.ribsky.data.repository.NotesRepositoryImpl
 import com.ribsky.data.repository.ParagraphRepositoryImpl
 import com.ribsky.data.repository.SaveRepositoryImpl
@@ -18,6 +20,8 @@ import com.ribsky.data.repository.SettingsRepositoryImpl
 import com.ribsky.data.repository.StreakRepositoryImpl
 import com.ribsky.data.repository.TopRepositoryImpl
 import com.ribsky.data.repository.UserRepositoryImpl
+import com.ribsky.data.repository.auth.AuthRepositoryImpl
+import com.ribsky.data.repository.stress.StressRepositoryImpl
 import com.ribsky.data.repository.test.TestRepositoryImpl
 import com.ribsky.data.service.config.ConfigService
 import com.ribsky.data.service.config.ConfigServiceImpl
@@ -46,20 +50,24 @@ import com.ribsky.domain.repository.ArticleRepository
 import com.ribsky.domain.repository.AuthRepository
 import com.ribsky.domain.repository.BestWordRepository
 import com.ribsky.domain.repository.BioRepository
+import com.ribsky.domain.repository.BlitzRepository
 import com.ribsky.domain.repository.BotRepository
 import com.ribsky.domain.repository.ClearRepository
 import com.ribsky.domain.repository.ConfigRepository
 import com.ribsky.domain.repository.DataRepository
 import com.ribsky.domain.repository.FileRepository
 import com.ribsky.domain.repository.LessonRepository
+import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.NotesRepository
 import com.ribsky.domain.repository.ParagraphRepository
 import com.ribsky.domain.repository.SaveRepository
 import com.ribsky.domain.repository.SettingsRepository
 import com.ribsky.domain.repository.StreakRepository
+import com.ribsky.domain.repository.StressRepository
 import com.ribsky.domain.repository.TestRepository
 import com.ribsky.domain.repository.TopRepository
 import com.ribsky.domain.repository.UserRepository
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 // TODO: data layer need to be refactored
@@ -74,6 +82,7 @@ val dataDi = module {
     single<UserService> {
         UserServiceImpl(
             database = get(),
+            auth = get(),
             sharedPreferences = get(),
             activeRepository = get(),
             saveRepository = get(),
@@ -82,6 +91,8 @@ val dataDi = module {
             botRepository = get(),
             streakRepository = get(),
             bioRepository = get(),
+            blitzRepository = get(),
+            stressRepository = get(),
         )
     }
 
@@ -89,6 +100,7 @@ val dataDi = module {
         AuthRepositoryImpl(
             auth = get(),
             userService = get(),
+            functions = get(),
         )
     }
 
@@ -140,7 +152,7 @@ val dataDi = module {
         )
     }
 
-    factory<CryptoManager> {
+    single<CryptoManager> {
         CryptoManagerImpl(context = get())
     }
 
@@ -165,7 +177,8 @@ val dataDi = module {
             topDao = get(),
             topService = get(),
             topMapper = get(),
-            userService = get()
+            userService = get(),
+            moderationRepository = get(),
         )
     }
 
@@ -215,6 +228,19 @@ val dataDi = module {
             paragraphDao = get(),
             activeLessonDao = get(),
             articlesDao = get(),
+            starsLessonDao = get(),
+            topDao = get(),
+            streakWidgetManager = get(),
+            streakReminderManager = get(),
+            subManager = get(),
+        )
+    }
+
+    single<ModerationRepository> {
+        ModerationRepositoryImpl(
+            database = get(),
+            auth = get(),
+            blockedPreferences = androidContext().getSharedPreferences("blocked_users", Context.MODE_PRIVATE),
         )
     }
 
@@ -255,18 +281,35 @@ val dataDi = module {
     single<ConfigRepository> {
         ConfigRepositoryImpl(
             configService = get(),
-            promoMapper = get()
+            promoMapper = get(),
+            subManager = get()
         )
     }
 
     single<ConfigService> {
         ConfigServiceImpl(
-            remoteConfig = get()
+            remoteConfig = get(),
+            subManager = get()
         )
     }
 
     single<StreakRepository> {
         StreakRepositoryImpl(
+            sharedPreferences = get(),
+            streakWidgetManager = get(),
+            streakReminderManager = get(),
+            subManager = get()
+        )
+    }
+
+    single<BlitzRepository> {
+        BlitzRepositoryImpl(
+            sharedPreferences = get()
+        )
+    }
+
+    single<StressRepository> {
+        StressRepositoryImpl(
             sharedPreferences = get()
         )
     }

@@ -8,4 +8,6 @@
     android:layout_margin="8dp"
     app:fontFamily="@font/e_ukraine_medium"
     android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-    tools:text="Поділитись" />
+    tools:text="Поділитись"
+    android:accessibilityHeading="true"
+    tools:targetApi="p" />

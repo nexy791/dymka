@@ -11,6 +11,7 @@
         android:id="@+id/materialCardView2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:stateListAnimator="@animator/press_scale"
         android:layout_marginTop="8dp"
         app:cardBackgroundColor="@color/md_theme_light_primary"
         app:cardCornerRadius="16sp"
@@ -32,7 +33,8 @@
                 app:layout_constraintBottom_toBottomOf="@+id/tv_coins"
                 app:layout_constraintStart_toEndOf="@+id/tv_coins"
                 app:layout_constraintTop_toTopOf="@+id/tv_coins"
-                app:tint="@color/white" />
+                app:tint="@color/white"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/materialTextView"

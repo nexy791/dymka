@@ -16,4 +16,22 @@ class WordModel(
         translatedWords = id.translatedWords,
         isSaved = false
     )
+
+    /**
+     * Every question gets its own answers: the cards store in them that the result is already shown,
+     * so a word that comes up again would otherwise open with its answers revealed.
+     */
+    fun toQuestion(isSaved: Boolean) = WordModel(
+        id = id,
+        originalWord = originalWord,
+        question = question,
+        translatedWords = translatedWords.map { PickModel(it.name, it.correct) }.shuffled(),
+        isSaved = isSaved
+    )
+
+    private class PickModel(
+        override val name: String,
+        override val correct: Boolean,
+        override var isShown: Boolean = false,
+    ) : BaseWordModel.PickModel
 }

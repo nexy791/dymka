@@ -5,8 +5,8 @@ import com.ribsky.domain.model.lesson.BaseLessonModel
 
 object DiffCallbackLesson : DiffUtil.ItemCallback<BaseLessonModel>() {
     override fun areItemsTheSame(oldItem: BaseLessonModel, newItem: BaseLessonModel): Boolean =
-        oldItem == newItem
+        oldItem.id == newItem.id
 
     override fun areContentsTheSame(oldItem: BaseLessonModel, newItem: BaseLessonModel): Boolean =
-        oldItem.isDone == newItem.isDone && oldItem.stars == newItem.stars
+        oldItem == newItem
 }

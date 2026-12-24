@@ -6,12 +6,12 @@ import com.ribsky.paywall.adapter.more.diff.MoreCallback
 
 class CatsMoreAdapter(
     private val onMoreClick: () -> Unit,
-) : ListAdapter<Unit, СatsViewHolderMore>(MoreCallback) {
+) : ListAdapter<Unit, CatsViewHolderMore>(MoreCallback) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): СatsViewHolderMore =
-        СatsViewHolderMore.create(parent)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CatsViewHolderMore =
+        CatsViewHolderMore.create(parent)
 
-    override fun onBindViewHolder(holder: СatsViewHolderMore, position: Int) {
+    override fun onBindViewHolder(holder: CatsViewHolderMore, position: Int) {
         holder.bind(getItem(position), onMoreClick)
     }
 }

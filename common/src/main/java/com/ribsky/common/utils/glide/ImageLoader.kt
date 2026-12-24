@@ -3,10 +3,12 @@ package com.ribsky.common.utils.glide
 import android.graphics.Bitmap
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
+import com.bumptech.glide.Glide
 import com.bumptech.glide.load.Transformation
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade
 import com.bumptech.glide.request.RequestOptions
 import com.google.firebase.storage.StorageReference
+import com.ribsky.common.alias.commonDrawable
 
 class ImageLoader {
 
@@ -16,11 +18,11 @@ class ImageLoader {
             url: String,
             requestOptions: RequestOptions.() -> Unit = {}
         ) {
-            GlideApp.with(this)
-                .load(url)
+            Glide.with(this)
+                .load(GuestAvatar.getDrawable(url) ?: url)
                 .transition(withCrossFade())
                 .centerCrop()
-                .apply(RequestOptions().apply(requestOptions))
+                .apply(RequestOptions().error(commonDrawable.cat).apply(requestOptions))
                 .into(this)
         }
 
@@ -29,7 +31,7 @@ class ImageLoader {
             transformation: Transformation<Bitmap>? = null,
             requestOptions: RequestOptions.() -> Unit = {},
         ) {
-            GlideApp.with(this)
+            Glide.with(this)
                 .load(storageReference)
                 .transition(withCrossFade())
                 .centerCrop()
@@ -42,7 +44,7 @@ class ImageLoader {
             @DrawableRes drawable: Int,
             requestOptions: RequestOptions.() -> Unit = {}
         ) {
-            GlideApp.with(this)
+            Glide.with(this)
                 .load(drawable)
                 .transition(withCrossFade())
                 .centerCrop()

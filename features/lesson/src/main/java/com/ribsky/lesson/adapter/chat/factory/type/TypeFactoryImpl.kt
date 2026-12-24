@@ -1,5 +1,6 @@
 package com.ribsky.lesson.adapter.chat.factory.type
 
+import com.ribsky.common.R.layout as commonLayout
 import com.ribsky.lesson.R
 import com.ribsky.lesson.model.ChatModel
 
@@ -20,4 +21,6 @@ class TypeFactoryImpl : TypeFactory {
     override fun type(item: ChatModel.Image): Int = R.layout.item_chat_image
 
     override fun type(item: ChatModel.Answer): Int = R.layout.item_chat_answer
+
+    override fun type(item: ChatModel.Typing): Int = commonLayout.item_chat_typing
 }

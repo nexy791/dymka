@@ -1,10 +1,10 @@
 package com.ribsky.lessons.dialogs.info
 
-import androidx.core.os.bundleOf
+import android.os.Bundle
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseSheet
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.getInitials
-import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.domain.model.lesson.BaseLessonModel
@@ -24,11 +24,10 @@ class LessonInfoDialog(
     }
 
     private fun initBtns() = with(binding) {
-        btnCancel.setOnClickListener {
+        btnCancel.onTap {
             dismiss()
         }
-        btnNext.setOnClickListener {
-            playSound(commonRaw.sound_celebration)
+        btnNext.onTap(commonRaw.sound_celebration) {
             callback?.invoke(lessonId!!)
             dismiss()
         }
@@ -58,7 +57,7 @@ class LessonInfoDialog(
         private const val KEY_LESSON_ID = "KEY_LESSON_ID"
         fun newInstance(lessonId: String, callback: (String) -> Unit) =
             LessonInfoDialog(callback).apply {
-                arguments = bundleOf(KEY_LESSON_ID to lessonId)
+                arguments = Bundle().apply { putString(KEY_LESSON_ID, lessonId) }
             }
     }
 }

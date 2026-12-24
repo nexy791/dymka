@@ -1,8 +1,10 @@
 package com.ribsky.lesson.adapter.chat.factory.viewholder
 
 import android.view.ViewGroup
+import com.ribsky.common.R.layout as commonLayout
 import com.ribsky.lesson.R
 import com.ribsky.lesson.adapter.chat.holder.*
+import com.ribsky.lesson.adapter.chat.holder.ChatTypingViewHolder
 import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
 import com.ribsky.lesson.model.ChatModel
 
@@ -18,6 +20,7 @@ class ViewHolderFactoryImpl : ViewHolderFactory {
             R.layout.item_chat_mistake -> ChatMistakeViewHolder.create(parent)
             R.layout.item_chat_image -> ChatImageHolderView.create(parent)
             R.layout.item_chat_answer -> ChatAnswerViewHolder.create(parent)
+            commonLayout.item_chat_typing -> ChatTypingViewHolder.create(parent)
             else -> throw IllegalArgumentException("Unknown view type")
         } as BaseViewHolder<ChatModel>
     }

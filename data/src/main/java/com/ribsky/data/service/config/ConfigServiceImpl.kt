@@ -1,6 +1,7 @@
 package com.ribsky.data.service.config
 
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.ribsky.billing.manager.SubManager
 import com.ribsky.core.utils.DateUtils.Companion.formatDateDDMMMMYYYY
 import com.ribsky.data.model.PromoApiModel
 import com.ribsky.data.utils.moshi.Adapters
@@ -9,82 +10,58 @@ import java.util.Date
 
 class ConfigServiceImpl(
     private val remoteConfig: FirebaseRemoteConfig,
+    private val subManager: SubManager,
 ) : ConfigService {
 
     private var isActivated = false
 
-    private var token: String? = null
     private var discount: Long? = null
     private var promo: PromoApiModel? = null
 
-    override suspend fun getBotToken(): Result<String> {
-        val result = activate()
-        return if (isActivated) {
-            Result.success(token!!)
-        } else {
-            Result.failure(
-                result.exceptionOrNull()
-                    ?: Throwable("Помилка отримання токену\nЯкщо помилка повторюється, спробуй перевстановити застосунок")
-            )
-        }
-    }
-
     override suspend fun getDiscount(): Result<String> {
         val result = activate()
-        return if (isActivated) {
-            val time = formatDateDDMMMMYYYY(discount!!)
-            if (time != null) {
-                if (discount!! >= Date().time) {
-                    Result.success(time)
-                } else {
-                    Result.failure(Throwable("Помилка"))
-                }
-            } else {
-                Result.failure(Throwable("Помилка"))
-            }
-        } else {
-            Result.failure(
-                result.exceptionOrNull()
-                    ?: Throwable("Помилка отримання знижки\nЯкщо помилка повторюється, спробуй перевстановити застосунок")
-            )
-        }
+        return discount?.takeIf { it >= Date().time }
+            ?.let { formatDateDDMMMMYYYY(it) }
+            ?.let { Result.success(it) }
+            ?: result.toFailure("Помилка отримання знижки")
     }
 
     override suspend fun getPromo(): Result<PromoApiModel> {
         val result = activate()
-        return if (isActivated) {
-            if (promo != null) {
-                Result.success(promo!!)
-            } else {
-                Result.failure(Throwable("Помилка"))
-            }
-        } else {
-            Result.failure(
-                result.exceptionOrNull()
-                    ?: Throwable("Помилка отримання promo\nЯкщо помилка повторюється, спробуй перевстановити застосунок")
-            )
-        }
+        return promo?.let { Result.success(it) } ?: result.toFailure("Помилка отримання promo")
     }
 
-    private suspend fun activate() = runCatching {
+    // The code may be a minute old, so the values saved on the phone are not enough
+    override suspend fun getReviewCodeHash(): Result<String> {
+        val fetch = runCatching {
+            remoteConfig.fetch(0).await()
+            remoteConfig.activate().await()
+        }
+        val hash = readReviewCodeHash()
+        return if (hash.isEmpty()) fetch.map { hash } else Result.success(hash)
+    }
+
+    private fun readReviewCodeHash() = remoteConfig.getString(KEY_REVIEW_CODE).trim().lowercase()
+
+    private fun <T> Result<Unit>.toFailure(message: String): Result<T> = Result.failure(
+        exceptionOrNull()
+            ?: Throwable("$message\nЯкщо помилка повторюється, спробуй перевстановити застосунок")
+    )
+
+    private suspend fun activate(): Result<Unit> = runCatching {
         if (isActivated) return@runCatching
-        remoteConfig.fetchAndActivate().await()
-        token = remoteConfig.getString(KEY_BOT)
+        val fetch = runCatching { remoteConfig.fetchAndActivate().await() }
+        // Without a connection the last values received are used
         discount = remoteConfig.getLong(KEY_DISCOUNT)
         promo = runCatching { Adapters.promo.fromJson(remoteConfig.getString(KEY_PROMO)) }.getOrNull()
-
-        if (token?.isNotEmpty() == true && (discount ?: 0) > 0) {
-            isActivated = true
-        } else {
-            remoteConfig.reset().await()
-            error("Помилка отримання конфігурації\nЯкщо помилка повторюється, спробуйте перевстановити застосунок")
-        }
+        isActivated = fetch.isSuccess
+        if (fetch.isSuccess) subManager.checkReviewCode(readReviewCodeHash())
+        fetch.getOrThrow()
     }
 
-
     companion object {
-        const val KEY_BOT = "api_key"
         const val KEY_DISCOUNT = "discount"
         const val KEY_PROMO = "promo"
+        const val KEY_REVIEW_CODE = "review_code_sha256"
     }
 }

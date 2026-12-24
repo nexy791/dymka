@@ -26,7 +26,31 @@
     <color name="md_theme_light_inverseSurface">#0B0B0B</color>
     <color name="md_theme_light_primaryInverse">#FFFFFF</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="white_secondary">#CBFFFFFF</color>
     <color name="indigo">#0f1547</color>
+    <color name="indigo_card">#2c3377</color>
+    <color name="indigo_stroke">#4DFFFFFF</color>
     <color name="blue">#64B5F6</color>
     <color name="black">#0B0B0B</color>
+
+    <!-- Colors that differ in the dark theme, see values-night -->
+    <color name="outline">#ACACAC</color>
+    <color name="placeholder">#CCCCCC</color>
+    <color name="bubble">#DBEFFF</color>
+    <color name="field">#E8E8E8</color>
+    <color name="track">#E3F2FD</color>
+    <color name="track_strong">#B4DEFF</color>
+    <color name="brand_text">#2D3047</color>
+    <color name="time_over">#E53935</color>
+    <color name="answer_correct">#A5D6A7</color>
+    <color name="answer_wrong">#EF9A9A</color>
+    <color name="right_answer_text">#2E7D32</color>
+    <color name="stars_background">#FFF3D6</color>
+    <!-- On the pictures of the topics -->
+    <color name="stars_pill">#99000000</color>
+    <color name="widget_offer">#FFF6E0</color>
+    <color name="streak">#EFBD46</color>
+    <color name="frozen">#4A9BD9</color>
+    <color name="frozen_background">#E3F2FD</color>
+    <color name="widget_offer_text">#B23C17</color>
 </resources>

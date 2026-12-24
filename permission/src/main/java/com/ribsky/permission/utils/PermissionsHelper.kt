@@ -1,8 +1,9 @@
 package com.ribsky.permission.utils
 
 import androidx.appcompat.app.AppCompatActivity
+import com.fondesa.kpermissions.PermissionStatus
 import com.fondesa.kpermissions.allGranted
-import com.fondesa.kpermissions.anyPermanentlyDenied
+import com.fondesa.kpermissions.extension.checkPermissionsStatus
 import com.fondesa.kpermissions.extension.permissionsBuilder
 import com.fondesa.kpermissions.extension.send
 
@@ -10,33 +11,14 @@ class PermissionsHelper {
 
     companion object {
 
-        fun AppCompatActivity.hasPermissions(vararg permission: String): Boolean {
-            val builder = permissionsBuilder(
-                permission.first(),
-                *permission.drop(1).toTypedArray()
-            ).build()
-            return builder.checkStatus().allGranted()
-        }
-
-        fun AppCompatActivity.hasBlockedPermissions(vararg permission: String): Boolean {
-            val builder = permissionsBuilder(
-                permission.first(),
-                *permission.drop(1).toTypedArray()
-            ).build()
-            return builder.checkStatus().anyPermanentlyDenied()
-        }
+        fun AppCompatActivity.hasPermissions(permissions: List<String>): Boolean =
+            checkPermissionsStatus(permissions).allGranted()
 
         fun AppCompatActivity.requestPermissions(
-            vararg permission: String,
-            callback: (Boolean) -> Unit,
+            permissions: List<String>,
+            callback: (List<PermissionStatus>) -> Unit,
         ) {
-            val builder = permissionsBuilder(
-                permission.first(),
-                *permission.drop(1).toTypedArray()
-            ).build()
-            builder.send {
-                callback(it.allGranted())
-            }
+            permissionsBuilder(permissions).build().send { callback(it) }
         }
     }
 }

@@ -1,0 +1,116 @@
+package com.ribsky.dymka.reminder
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.ribsky.analytics.Analytics
+import com.ribsky.common.alias.commonDrawable
+import com.ribsky.common.utils.ext.ViewExt.Companion.formatDays
+import com.ribsky.domain.model.streak.StreakReminder
+import com.ribsky.domain.usecase.streak.StreakReminderInteractor
+import com.ribsky.dymka.R
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+
+/** Shows the daily reminder. Alarms do not survive a restart of the phone, so they are set again here. */
+class StreakReminderReceiver : BroadcastReceiver(), KoinComponent {
+
+    private val streakReminderInteractor: StreakReminderInteractor by inject()
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val reminder = streakReminderInteractor.getReminder()
+        when {
+            reminder == null -> NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            intent.action == ACTION_REMIND -> show(context, reminder)
+        }
+        scheduleNext(context)
+    }
+
+    // Inexact: the time does not matter to the minute, and an exact alarm needs a permission
+    private fun scheduleNext(context: Context) {
+        val time = streakReminderInteractor.getNextTime() ?: return
+        val intent = Intent(context, StreakReminderReceiver::class.java).setAction(ACTION_REMIND)
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            time,
+            PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        )
+    }
+
+    // Checked in isAllowed
+    @SuppressLint("MissingPermission")
+    private fun show(context: Context, reminder: StreakReminder) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!isAllowed(context) || !manager.areNotificationsEnabled()) return
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(context.getString(R.string.reminder_channel_name))
+                .setDescription(context.getString(R.string.reminder_channel_description))
+                .build()
+        )
+        val (title, text) = getTexts(reminder)
+        manager.notify(
+            NOTIFICATION_ID,
+            NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(commonDrawable.ic_round_pets_24)
+                .setColor(ContextCompat.getColor(context, com.ribsky.common.R.color.blue))
+                .setContentTitle(title)
+                .setContentText(text)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setContentIntent(getOpenIntent(context))
+                .setAutoCancel(true)
+                .build()
+        )
+        Analytics.logEvent(Analytics.Event.REMINDER_SHOW)
+    }
+
+    private fun isAllowed(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+    private fun getTexts(reminder: StreakReminder): Pair<String, String> = when (reminder) {
+        is StreakReminder.Waiting ->
+            "Серія ${reminder.streak.formatDays()} чекає на тебе 🔥" to
+                "Пройди урок або тест, і буде вже ${(reminder.streak + 1).formatDays()}"
+
+        is StreakReminder.LastDay ->
+            "Серія ${reminder.streak.formatDays()} згорить сьогодні ⏰" to
+                "Пройди урок або тест до кінця дня, щоб зберегти її"
+
+        StreakReminder.Lost ->
+            "Почни нову серію ✨" to "Достатньо одного уроку або тесту"
+    }
+
+    // The same intent as the app icon sends, so an open app comes back instead of starting again
+    private fun getOpenIntent(context: Context): PendingIntent? =
+        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            it.setPackage(null)
+            it.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            it.putExtra(Analytics.Event.REMINDER_OPEN.param, true)
+            PendingIntent.getActivity(
+                context,
+                NOTIFICATION_ID,
+                it,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+        }
+
+    private companion object {
+        const val ACTION_REMIND = "com.ribsky.dymka.reminder.REMIND"
+        const val CHANNEL_ID = "streak_reminder"
+        const val NOTIFICATION_ID = 1
+    }
+}

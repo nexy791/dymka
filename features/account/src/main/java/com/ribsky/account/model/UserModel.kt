@@ -10,6 +10,9 @@ data class UserModel(
     val books: Int,
     val stars: StarsModel,
     val bio: List<String>,
+    /** Null when the version of the user does not send it yet. */
+    val blitzRecord: Int?,
+    val stress: StressModel?,
 ) {
 
     data class StreakModel(val day: Int, val isStreak: Boolean)
@@ -18,5 +21,6 @@ data class UserModel(
     }
 
     data class StarsModel(val count: Int, val stars: Int)
+    data class StressModel(val count: Int, val words: Int)
 
 }

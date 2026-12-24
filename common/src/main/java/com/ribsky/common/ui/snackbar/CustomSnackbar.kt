@@ -9,6 +9,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.snackbar.Snackbar
 import com.ribsky.common.R
 import com.ribsky.common.databinding.LayoutSnackbarBinding
+import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 
 class CustomSnackbar private constructor(
     val title: String,
@@ -58,6 +59,7 @@ class CustomSnackbar private constructor(
             val snackBar = Snackbar.make(view, "", Snackbar.LENGTH_SHORT)
 
             snackBar.view.apply {
+                layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
                 setBackgroundColor(Color.WHITE)
                 background =
                     ResourcesCompat.getDrawable(
@@ -71,13 +73,12 @@ class CustomSnackbar private constructor(
                 tvDesc.text = customSnackbar.description
                 tvTitle.text = customSnackbar.title
                 imageView.setImageResource(customSnackbar.image)
-                root.setOnClickListener {
+                root.onTap {
                     snackBar.dismiss()
                 }
             }
 
-            val snackBarView = snackBar.view as Snackbar.SnackbarLayout
-            snackBarView.addView(binding.root, 0)
+            (snackBar.view as ViewGroup).addView(binding.root, 0)
             return snackBar
         }
     }

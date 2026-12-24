@@ -2,10 +2,12 @@ package com.ribsky.data.service.user
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.data.model.UserApiModel
+import com.ribsky.data.utils.ext.accountEmail
 import com.ribsky.data.utils.moshi.Adapters
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.repository.*
@@ -15,6 +17,7 @@ import java.util.*
 // todo refactor
 class UserServiceImpl(
     private val database: FirebaseDatabase,
+    private val auth: FirebaseAuth,
     private val sharedPreferences: SharedPreferences,
     private val activeRepository: ActiveRepository,
     private val saveRepository: SaveRepository,
@@ -23,13 +26,15 @@ class UserServiceImpl(
     private var botRepository: BotRepository,
     private val streakRepository: StreakRepository,
     private val bioRepository: BioRepository,
+    private val blitzRepository: BlitzRepository,
+    private val stressRepository: StressRepository,
 ) : UserService {
 
     override suspend fun getUserOnline(token: String?): Result<UserApiModel?> = runCatching {
         if (internetManager.isOnline()) {
-            val user = database.reference.root.child("users").child(token!!).get().await()
+            database.reference.root.child("users").child(token!!).get().await()
                 .getValue(UserApiModel::class.java)
-            user
+                ?.copy(email = auth.currentUser?.accountEmail.orEmpty())
         } else {
             throw Throwable("Offline get")
         }
@@ -50,34 +55,40 @@ class UserServiceImpl(
             bioLevel = bioRepository.getLevel() ?: -1
             bioGoal = bioRepository.getGoal() ?: -1
             bioFrom = bioRepository.getFrom() ?: -1
-            starsCount = activeRepository.getStars().values.sum()
             stars = activeRepository.getStars()
+            starsCount = stars.values.sum()
+            blitzRecord = blitzRepository.getRecord()
+            stressWords = getStressWords()
+            stressCount = stressWords.size
         }
     }.getOrNull()
 
     override suspend fun setUserOnline(token: String?, user: BaseUserModel): Result<Unit> =
         runCatching {
-            if (internetManager.isOnline()) {
-                database.reference.root.child("users").child(token!!)
-                    .updateChildren(
-                        UserApiModel.UserApiModelRequest(user).apply {
-                            hasPrem = subManager.isSub()
-                            version += 1
-                            botTotalCount = botRepository.getTotalAnswers().toLong()
-                            streak = streakRepository.getCurrentStreak()
-                            streakLastDay = streakRepository.getStreakLastDay()
-                            bioLevel = bioRepository.getLevel() ?: -1
-                            bioGoal = bioRepository.getGoal() ?: -1
-                            bioFrom = bioRepository.getFrom() ?: -1
-                            starsCount = activeRepository.getStars().values.sum()
-                            stars = activeRepository.getStars()
-                        }.toMap()
-                    ).await()
-                setUserToCache(user.apply { version += 1 })
-            } else {
-                throw Throwable("Offline set")
-            }
+            sendUser(token, user)
+            setUserToCache(user.apply { version += 1 })
         }
+
+    private suspend fun sendUser(token: String?, user: BaseUserModel) {
+        if (!internetManager.isOnline()) throw Throwable("Offline set")
+        database.reference.root.child("users").child(token!!)
+            .updateChildren(
+                UserApiModel.UserApiModelRequest(user).apply {
+                    hasPrem = subManager.isSub()
+                    version += 1
+                    streak = streakRepository.getCurrentStreak()
+                    streakLastDay = streakRepository.getStreakLastDay()
+                    bioLevel = bioRepository.getLevel() ?: -1
+                    bioGoal = bioRepository.getGoal() ?: -1
+                    bioFrom = bioRepository.getFrom() ?: -1
+                    stars = activeRepository.getStars()
+                    starsCount = stars.values.sum()
+                    blitzRecord = blitzRepository.getRecord()
+                    stressWords = getStressWords()
+                    stressCount = stressWords.size
+                }.toMap()
+            ).await()
+    }
 
     override suspend fun setUserToCache(user: BaseUserModel) {
         sharedPreferences.edit {
@@ -102,6 +113,10 @@ class UserServiceImpl(
         activeRepository.setActiveLessons(user.lessons.transformToListString())
         activeRepository.setStars(user.stars)
 
+        // Older versions did not write these two, so the ones of the phone are kept
+        blitzRepository.setRecord(maxOf(user.blitzRecord, blitzRepository.getRecord()))
+        stressRepository.setLearnedWords(stressRepository.getLearnedWords() + user.stressWords)
+
         saveRepository.setWordsList(user.saved.transformToListString())
     }
 
@@ -114,13 +129,21 @@ class UserServiceImpl(
                 setUserToCache(userOnline)
                 userOnline
             } else {
-                setUserOnline(token, user)
-                setUserToCache(user.apply { version += 1 })
+                // Otherwise a sign-out would delete the progress that was not saved
+                sendUser(token, user)
+                // This phone stays one version ahead of the server
+                setUserToCache(user.apply { version += 2 })
                 user.apply { version += 1 }
             }
         } else {
             throw Throwable("Offline sync")
         }
+    }
+
+    // Words can leave the list in a new version of the app
+    private fun getStressWords(): List<String> {
+        val learnedWords = stressRepository.getLearnedWords()
+        return stressRepository.getWords().map { it.word }.filter { it in learnedWords }
     }
 
     private fun List<String>.transformToHashMapString(): Map<String, String> {

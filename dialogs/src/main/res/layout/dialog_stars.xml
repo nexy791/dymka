@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,33 +11,25 @@
         android:layout_width="196dp"
         android:layout_height="96dp"
         android:layout_marginTop="8dp"
-        android:background="#90CAF9"
+        android:background="@color/stars_background"
         android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:shapeAppearanceOverlay="@style/CircleImage" />
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        android:importantForAccessibility="no" />
 
-    <studio.zewei.willy.animationratingbar.AnimationRatingBar
+    <com.ribsky.common.ui.stars.StarsView
         android:id="@+id/rating_bar"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
-        app:emptyIcon="@drawable/ic_round_rating_star_border_24"
-        app:filledIcon="@drawable/ic_round_rating_star_24"
-        app:iconAnimationMode="shakeZoomDownUp"
-        app:iconSize="48dp"
-        app:iconSpacingBottom="0dp"
-        app:iconSpacingEnd="0dp"
-        app:iconSpacingStart="0sp"
-        app:iconSpacingTop="0dp"
-        app:isIndicatorBar="true"
+        app:starMotion="cheer"
+        app:starSize="48dp"
         app:layout_constraintBottom_toBottomOf="@+id/image"
         app:layout_constraintEnd_toEndOf="@+id/image"
         app:layout_constraintStart_toStartOf="@+id/image"
         app:layout_constraintTop_toTopOf="@+id/image"
-        app:numStars="3"
-        app:rating="0"
-        app:starsTint="@color/white" />
+        app:starColor="#FFA000" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_title"
@@ -48,12 +41,14 @@
         android:text="Ще більше зірок! ⭐"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        android:textColor="#000"
+        android:textColor="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/image"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintVertical_chainStyle="packed"
+        android:accessibilityHeading="true"
+        tools:targetApi="p" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tv_description"
@@ -65,7 +60,7 @@
         android:text="Ти пройшов цей урок на 4 зірки!"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        android:textColor="#000"
+        android:textColor="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -89,5 +84,13 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_description" />
 
+    <nl.dionsegijn.konfetti.xml.KonfettiView
+        android:id="@+id/konfettiView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

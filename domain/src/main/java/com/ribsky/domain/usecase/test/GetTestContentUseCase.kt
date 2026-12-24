@@ -2,6 +2,9 @@ package com.ribsky.domain.usecase.test
 
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.domain.repository.TestRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 interface GetTestContentUseCase {
 
@@ -18,10 +21,10 @@ class GetTestContentUseCaseImpl(
 
     override suspend fun getContentAll(): Result<List<BaseWordModel>> {
         val tests = testRepository.getTests()
-        val result = mutableListOf<BaseWordModel>()
-        tests.forEach {
-            testRepository.getContent(it.content).getOrNull()?.let { r -> result.addAll(r) }
+        // Every file may wait for its update, so they are read at the same time
+        val contents = coroutineScope {
+            tests.map { async { testRepository.getContent(it.content).getOrNull().orEmpty() } }.awaitAll()
         }
-        return Result.success(result)
+        return Result.success(contents.flatten())
     }
 }

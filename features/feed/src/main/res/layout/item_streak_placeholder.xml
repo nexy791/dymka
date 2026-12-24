@@ -1,70 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/materialCardView2"
-    style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="8dp"
-    android:layout_marginTop="8dp"
-    app:cardCornerRadius="16sp"
-    app:cardElevation="0dp">
+    android:baselineAligned="false"
+    android:orientation="horizontal">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp">
+    <com.ribsky.feed.view.SquareCardView
+        style="@style/Widget.Material3.CardView.Outlined"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/image_avatar"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_marginEnd="16dp"
-            android:background="#CCCCCC"
-            android:textAlignment="center"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp">
 
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@color/placeholder"
+                android:importantForAccessibility="no"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/tv_day"
-            android:layout_width="126dp"
-            android:layout_height="22dp"
-            android:layout_marginStart="16dp"
-            android:background="#CCCCCC"
-            app:fontFamily="@font/e_ukraine_bold"
-            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-            app:layout_constraintBottom_toTopOf="@+id/materialTextView"
-            app:layout_constraintStart_toEndOf="@+id/image_avatar"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/materialTextView"
-            android:layout_width="96dp"
-            android:layout_height="12dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
-            android:background="#CCCCCC"
-            app:fontFamily="@font/e_ukraine_regular"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="@color/white"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/image_avatar"
-            app:layout_constraintTop_toBottomOf="@+id/tv_day"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="96dp"
+                android:layout_height="22dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/placeholder"
+                android:importantForAccessibility="no"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
 
-        <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/ic_round_navigate_next_24"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="72dp"
+                android:layout_height="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/placeholder"
+                android:importantForAccessibility="no"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
 
+        </LinearLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.ribsky.feed.view.SquareCardView>
 
-</com.google.android.material.card.MaterialCardView>
+    <com.ribsky.feed.view.SquareCardView
+        style="@style/Widget.Material3.CardView.Outlined"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@color/placeholder"
+                android:importantForAccessibility="no"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="96dp"
+                android:layout_height="22dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/placeholder"
+                android:importantForAccessibility="no"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="72dp"
+                android:layout_height="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/placeholder"
+                android:importantForAccessibility="no"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
+
+        </LinearLayout>
+
+    </com.ribsky.feed.view.SquareCardView>
+
+</LinearLayout>

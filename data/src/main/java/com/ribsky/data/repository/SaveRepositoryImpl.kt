@@ -1,12 +1,14 @@
 package com.ribsky.data.repository
 
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ribsky.billing.manager.SubManager
 import com.ribsky.core.storage.Storage
 import com.ribsky.data.utils.moshi.Adapters
 import com.ribsky.domain.repository.SaveRepository
 
 class SaveRepositoryImpl(
     private val storage: Storage,
+    private val subManager: SubManager,
 ) : SaveRepository {
 
     override fun isWordAdded(wordId: String): Boolean = wordId in getWordsList()
@@ -33,6 +35,8 @@ class SaveRepositoryImpl(
 
     override fun getWordsIds(): List<String> = getWordsList()
 
+    override fun getLimit(): Int? = if (subManager.isSub()) null else FREE_WORDS
+
     private fun addWordShared(wordId: String) {
         val list = getWordsList().toMutableList()
         list.add(wordId)
@@ -51,5 +55,6 @@ class SaveRepositoryImpl(
 
     companion object {
         private val KEY_WORDS = stringPreferencesKey("WORDS")
+        private const val FREE_WORDS = 5
     }
 }

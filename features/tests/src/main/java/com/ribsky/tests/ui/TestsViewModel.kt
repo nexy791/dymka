@@ -11,6 +11,7 @@ import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.usecase.blitz.BlitzInteractor
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
+import com.ribsky.domain.usecase.review.StoreReviewInteractor
 import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.GetTestScoreUseCase
 import com.ribsky.domain.usecase.streak.GetCurrentStreakUseCase
@@ -18,10 +19,13 @@ import com.ribsky.domain.usecase.streak.IsTodayStreakUseCase
 import com.ribsky.domain.usecase.streak.StreakReminderInteractor
 import com.ribsky.domain.usecase.stress.StressInteractor
 import com.ribsky.domain.usecase.test.TestInteractor
+import com.ribsky.domain.usecase.test.TestProgressInteractor
 import com.ribsky.domain.usecase.top.TopInteractor
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.tests.model.TestHeaderModel
 import com.ribsky.tests.model.TestModel
+import com.ribsky.tests.model.TestShelf
+import com.ribsky.tests.model.TestsItem
 import kotlinx.coroutines.launch
 
 class TestsViewModel(
@@ -37,11 +41,13 @@ class TestsViewModel(
     private val stressInteractor: StressInteractor,
     private val streakReminderInteractor: StreakReminderInteractor,
     private val saveWordInteractor: SaveWordInteractor,
+    private val testProgressInteractor: TestProgressInteractor,
+    private val storeReviewInteractor: StoreReviewInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
-    private val _testStatus: MutableLiveData<Resource<List<TestModel>>> =
+    private val _testStatus: MutableLiveData<Resource<List<TestsItem>>> =
         MutableLiveData()
-    val testStatus: LiveData<Resource<List<TestModel>>> get() = _testStatus
+    val testStatus: LiveData<Resource<List<TestsItem>>> get() = _testStatus
 
     private val _headerStatus: MutableLiveData<Resource<TestHeaderModel>> =
         MutableLiveData()
@@ -73,8 +79,7 @@ class TestsViewModel(
                     learnedStressCount = stressInteractor.getLearnedCount(),
                     totalStressCount = stressInteractor.getTotalCount(),
                     savedWordsCount = words.size,
-                    savedStressCount = stresses.size,
-                    isSavedOpen = isSub
+                    savedStressCount = stresses.size
                 )
             )
         }
@@ -88,9 +93,43 @@ class TestsViewModel(
             val generatedList = list.map { test ->
                 TestModel(test, isTestActive(test.hasPrem))
             }
-            _testStatus.value = Resource.success(generatedList.sortedBy { it.sort })
+            _testStatus.value = Resource.success(getItems(generatedList.sortedBy { it.sort }))
         }
     }
+
+    private fun getItems(tests: List<TestModel>): List<TestsItem> {
+        val shelves = tests.groupBy(TestShelf::of).toSortedMap()
+        // The free try is named once, above the first shelf where it can be used
+        val trialShelf = if (testProgressInteractor.isTrialAvailable()) {
+            shelves.keys.find { shelves.getValue(it).any(::hasTrial) }
+        } else {
+            null
+        }
+        return shelves.flatMap { (shelf, shelfTests) ->
+            listOfNotNull(
+                TestsItem.Trial.takeIf { shelf == trialShelf },
+                TestsItem.Shelf(shelf, shelfTests.size)
+            ) + shelfTests.map { TestsItem.Test(it, testProgressInteractor.getAnswers(it.id).share) }
+        }
+    }
+
+    /** One closed test of the person's choice has free questions, the collection of all the tests has not. */
+    fun hasTrial(test: TestModel): Boolean =
+        !test.isActive && test.id != TestNavigation.ALL_ID && testProgressInteractor.getTrialLeft(test.id) > 0
+
+    /** The wrong answers with a heart for each word. */
+    fun isWordSaved(id: String): Boolean = saveWordInteractor.isWordAdded(id)
+
+    fun canToggleWord(id: String): Boolean = saveWordInteractor.canToggleWord(id)
+
+    fun toggleWord(id: String) {
+        saveWordInteractor.toggleWord(id)
+    }
+
+    fun isStoreReviewNeeded(result: TestNavigation.Result): Boolean =
+        storeReviewInteractor.isNeeded(result.score, result.total)
+
+    fun onStoreReviewAsked() = storeReviewInteractor.setAsked()
 
     private fun isTestActive(isTestActive: Boolean): Boolean {
         if (!isTestActive) return true

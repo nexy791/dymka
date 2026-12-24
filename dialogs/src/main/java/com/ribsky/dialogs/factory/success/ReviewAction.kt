@@ -14,6 +14,9 @@ class ReviewAction(
     private val onReview: () -> Unit,
 ) {
 
+    /** Above the list of the mistakes. */
+    val title: String get() = if (count < allCount) "Варто повторити: останні $count" else "Варто повторити"
+
     fun toButton() = ButtonConfig(
         text = if (count < allCount) "Розібрати останні помилки ($count) \uD83D\uDE3A" else "Розібрати помилки ($count) \uD83D\uDE3A",
         callback = onReview

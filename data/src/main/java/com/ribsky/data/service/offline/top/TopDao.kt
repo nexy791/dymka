@@ -12,6 +12,15 @@ interface TopDao {
         _insert(active)
     }
 
+    @Transaction
+    suspend fun insertOnly(type: TopApiModel.Type, users: List<TopApiModel>) {
+        delete(type)
+        _insert(users)
+    }
+
+    @Query("DELETE FROM topapimodel WHERE type = :type")
+    suspend fun delete(type: TopApiModel.Type)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun _insert(active: List<TopApiModel>)
 

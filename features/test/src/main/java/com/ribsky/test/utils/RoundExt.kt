@@ -5,6 +5,9 @@ import androidx.core.view.isVisible
 import com.ribsky.common.alias.commonColor
 import com.ribsky.common.utils.ext.ResourceExt.Companion.color
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatAnswers
+import com.ribsky.common.utils.glide.ImageLoader.Companion.loadAvatar
+import com.ribsky.domain.model.top.BlitzPlace
+import com.ribsky.test.databinding.ViewBlitzPlaceBinding
 import com.ribsky.test.databinding.ViewRoundBinding
 
 /** Nothing is shown before the first round. */
@@ -26,5 +29,26 @@ fun ViewRoundBinding.showLearned(learnedCount: Int, totalCount: Int) {
     tvProgressTitle.text = "Вивчено слів"
     tvProgress.text = "$learnedCount з $totalCount"
 }
+
+/** The record is the own one from the phone: the ranking may be a few seconds behind it. */
+fun ViewBlitzPlaceBinding.show(place: BlitzPlace, record: Int) {
+    val number = place.place?.toString() ?: "$LAST_PLACE+"
+    tvPlace.text = number
+    tvPlaceRecord.text = "$record"
+    ivAvatar.loadAvatar(place.image)
+    val nextPlace = place.nextPlace
+    tvNextPlace.text = when {
+        place.place == 1 || nextPlace == null -> "Ти на першому місці! \uD83E\uDD47"
+        else -> "До $nextPlace-го місця ще ${place.missing.formatAnswers()}"
+    }
+    cardPlace.contentDescription = if (place.place == null) {
+        "Ти поки нижче $LAST_PLACE-го місця, рекорд — ${record.formatAnswers()}"
+    } else {
+        "Твоє місце — $number, рекорд — ${record.formatAnswers()}"
+    }
+}
+
+// The ranking shows so many people
+private const val LAST_PLACE = 50
 
 private const val PERCENT_SIZE = 14f

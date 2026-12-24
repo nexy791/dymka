@@ -1,6 +1,8 @@
 package com.ribsky.games.ui.games
 
+import android.content.res.Configuration
 import android.os.Bundle
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.transition.MaterialSharedAxis
 import com.ribsky.common.base.BaseFragment
@@ -10,18 +12,19 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.hide
 import com.ribsky.common.utils.ext.ViewExt.Companion.show
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.startLoading
 import com.ribsky.common.utils.ext.stopLoading
-import com.ribsky.common.utils.glide.ImageLoader.Companion.loadImage
 import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
-import com.ribsky.domain.model.user.BaseUserModel
+import com.ribsky.games.R
 import com.ribsky.games.adapter.games.GamesAdapter
 import com.ribsky.games.databinding.FragmentGamesBinding
+import com.ribsky.games.databinding.ItemGameRuleBinding
 import com.ribsky.games.model.GameModel
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.GameNavigation
@@ -55,10 +58,23 @@ class GamesFragment :
     override fun initView() {
         initAdapter()
         initRecyclerView()
+        initRules()
         initBtns()
     }
 
+    private fun initRules() = with(binding) {
+        rulePlace.show("\uD83D\uDCF1", "Покладіть пристрій між собою")
+        rulePoint.show("⚡", "Хто першим відповів правильно, той отримує бал")
+        ruleTime.show("\uD83C\uDFC1", "10 запитань по 20 секунд")
+    }
+
+    private fun ItemGameRuleBinding.show(icon: String, text: String) {
+        tvRuleIcon.text = icon
+        tvRule.text = text
+    }
+
     private fun initBtns() = with(binding) {
+        containerStart.limitContentWidth()
         btnStart.onTap { startGame() }
     }
 
@@ -72,7 +88,7 @@ class GamesFragment :
         if (internetManager.isOnline() || viewModel.isFileExists(game.content)) {
             if (!game.isInProgress()) {
                 if (game.isActive) {
-                    adapter?.setPicked(game)
+                    pickGame(game)
                 } else {
                     showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.GAME) })
                 }
@@ -82,6 +98,12 @@ class GamesFragment :
         } else {
             showConnectionError()
         }
+    }
+
+    private fun pickGame(game: GameModel) {
+        adapter?.setPicked(game)
+        binding.btnStart.text = "Почати: ${game.title}"
+        binding.btnStart.isVisible = true
     }
 
     private fun startGame() {
@@ -94,26 +116,29 @@ class GamesFragment :
     }
 
     private fun initRecyclerView() = with(binding.recyclerView) {
-        layoutManager = GridLayoutManager(activity, 2)
+        layoutManager = GridLayoutManager(activity, gamesInRow)
         adapter = this@GamesFragment.adapter
     }
 
+    private val gamesInRow get() = resources.getInteger(R.integer.games_in_row)
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (view != null) (binding.recyclerView.layoutManager as? GridLayoutManager)?.spanCount = gamesInRow
+    }
+
     override fun initObs() = with(viewModel) {
-        getProfile()
-        userStatus.observeResource(
+        getTests()
+        testStatus.observeResource(
             viewLifecycleOwner,
             onLoading = ::loadContent,
             onError = { showErrorAndGoBack(it) }
-        ) {
-            updateProfile(it)
-            getTests()
-        }
-        testStatus.observeResource(viewLifecycleOwner, onError = { showErrorAndGoBack(it) }) { data ->
+        ) { data ->
             adapter?.submitList(data) {
                 // The list is compared in the background, the screen may be closed by then
                 if (view == null) return@submitList
                 showContent()
-                data.firstOrNull { it.isActive && !it.isInProgress() }?.let { adapter?.setPicked(it) }
+                data.firstOrNull { it.isActive && !it.isInProgress() }?.let(::pickGame)
             }
         }
     }
@@ -122,6 +147,7 @@ class GamesFragment :
         placeholder.root.show()
         placeholder.shimmerViewContainer.startLoading()
         container.hide()
+        btnStart.isVisible = false
     }
 
     private fun showContent() = with(binding) {
@@ -129,11 +155,6 @@ class GamesFragment :
         placeholder.shimmerViewContainer.stopLoading()
         recyclerView.showInTurn()
         container.show()
-    }
-
-    private fun updateProfile(data: BaseUserModel) = with(binding) {
-        ivAccount.loadImage(data.image)
-        tvName.text = data.name
     }
 
     override fun clear() {

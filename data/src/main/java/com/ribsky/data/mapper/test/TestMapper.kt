@@ -16,7 +16,8 @@ class TestMapperImpl : TestMapper {
             image = input.image,
             content = input.content,
             hasPrem = input.hasPrem,
-            colors = input.colors
+            colors = input.colors,
+            shelf = input.shelf
         )
     }
 }

@@ -14,6 +14,7 @@ data class TestModel(
     override val content: String,
     override val hasPrem: Boolean,
     override val colors: Map<String, String>,
+    override val shelf: String?,
     var isActive: Boolean,
 ) : BaseTestModel, Parcelable {
 
@@ -29,6 +30,7 @@ data class TestModel(
         testModel.content,
         testModel.hasPrem,
         testModel.colors,
+        testModel.shelf,
         isActive
     )
 }

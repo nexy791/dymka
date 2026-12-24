@@ -3,19 +3,27 @@ package com.ribsky.test.ui
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.ribsky.analytics.Analytics
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
+import com.ribsky.core.Event
 import com.ribsky.core.Resource
 import com.ribsky.core.mapper.ResultMapper.Companion.asResource
 import com.ribsky.domain.model.test.BaseTestModel
+import com.ribsky.domain.model.test.WrongAnswer
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.model.word.BaseWordModel
+import com.ribsky.domain.repository.ExplainRepository
+import com.ribsky.domain.usecase.bot.ExplainMistakeUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
+import com.ribsky.domain.usecase.moderation.ModerationInteractor
 import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.AddTestScoreUseCase
 import com.ribsky.domain.usecase.test.GetTestContentUseCase
 import com.ribsky.domain.usecase.test.TestInteractor
+import com.ribsky.domain.usecase.test.TestProgressInteractor
 import com.ribsky.domain.usecase.user.GetUserUseCase
+import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.utils.Mistakes
@@ -31,7 +39,23 @@ class TestDetailsViewModel(
     private val saveWordInteractor: SaveWordInteractor,
     private val testInteractor: TestInteractor,
     private val getDiscountUseCase: GetDiscountUseCase,
+    private val testProgressInteractor: TestProgressInteractor,
+    private val explainMistakeUseCase: ExplainMistakeUseCase,
+    private val moderationInteractor: ModerationInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
+
+    /** The words of the cat under the answers. */
+    sealed class Explanation {
+        object Offer : Explanation()
+        object Loading : Explanation()
+        class Text(val text: String) : Explanation()
+        object Error : Explanation()
+
+        /** The answers of the day are over. */
+        object Limit : Explanation()
+    }
+
+    class Report(val text: String, val isSent: Boolean)
 
     private var words: List<WordModel> = emptyList()
     private val word: WordModel? get() = wordStatus.value?.data
@@ -49,6 +73,20 @@ class TestDetailsViewModel(
         MutableLiveData()
     val userStatus: LiveData<Resource<BaseUserModel>> get() = _userStatus
 
+    // Null while there is nothing to explain
+    private val _explanation: MutableLiveData<Explanation?> = MutableLiveData()
+    val explanation: LiveData<Explanation?> get() = _explanation
+
+    private val _reportStatus: Event<Report> = Event()
+    val reportStatus: LiveData<Report> get() = _reportStatus
+
+    private var testId = ""
+    private var isClosed = false
+    private var shownIds = emptySet<String>()
+    private var lastMistake: BotNavigation.Mistake? = null
+    private var explainJob: Job? = null
+
+    private var answersCount = 0
     private var score = 0
     private var isStreakPassed = false
     private val mistakes = Mistakes()
@@ -59,12 +97,74 @@ class TestDetailsViewModel(
 
     fun getScore(): Int = score
 
-    fun getResult() = TestNavigation.Result(score, mistakes.getReview(), isStreakPassed)
+    // The subscription may come in the middle of the test
+    private val isTrial: Boolean get() = isClosed && !isSub
+    private val trialLeft: Int get() = testProgressInteractor.getTrialLeft(testId)
+
+    /** The number of the free question on the screen, null in an open test. */
+    val trialNumber: Int? get() = if (isTrial) TestProgressInteractor.TRIAL_SIZE - trialLeft + 1 else null
+
+    /** The last free question is answered. */
+    val isTrialOver: Boolean get() = isTrial && isAnswered && trialLeft == 0
+
+    fun getResult() = TestNavigation.Result(
+        score = score,
+        review = mistakes.getReview(),
+        isStreakPassed = isStreakPassed,
+        total = answersCount,
+        isTrialOver = isTrialOver
+    )
 
     fun addMistake(answer: BaseWordModel.PickModel) {
-        isAnswered = true
-        word?.let { mistakes.add(it, answer) }
+        saveAnswer(isCorrect = false)
+        lastMistake = word?.let { mistakes.add(it, answer) }
+        if (lastMistake != null) _explanation.value = Explanation.Offer
     }
+
+    private fun saveAnswer(isCorrect: Boolean) {
+        isAnswered = true
+        answersCount++
+        if (isFavorites) return
+        testProgressInteractor.addAnswer(testId, isCorrect)
+        if (!isTrial) return
+        if (testProgressInteractor.isTrialAvailable()) Analytics.logEvent(Analytics.Event.START_TRIAL)
+        testProgressInteractor.addTrialAnswer(testId)
+        if (isTrialOver) Analytics.logEvent(Analytics.Event.END_TRIAL)
+    }
+
+    fun explain() {
+        val mistake = lastMistake ?: return
+        if (explainJob?.isActive == true) return
+        Analytics.logEvent(Analytics.Event.BOT_EXPLAIN_FROM_TEST)
+        explainJob = viewModelScope.launch {
+            _explanation.value = Explanation.Loading
+            _explanation.value = explainMistakeUseCase.invoke(mistake.toWrongAnswer()).fold(
+                onSuccess = {
+                    Analytics.logEvent(Analytics.Event.BOT_ANSWER)
+                    Explanation.Text(it)
+                },
+                onFailure = {
+                    Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
+                    if (it is ExplainRepository.LimitException) Explanation.Limit else Explanation.Error
+                }
+            )
+        }
+    }
+
+    private fun BotNavigation.Mistake.toWrongAnswer() = WrongAnswer(task, options, picked, correct)
+
+    /** The sheet about the limit is closed. */
+    fun onLimitShown() {
+        if (_explanation.value is Explanation.Limit) _explanation.value = Explanation.Offer
+    }
+
+    fun reportExplanation(text: String) {
+        viewModelScope.launch {
+            _reportStatus.value = Report(text, moderationInteractor.reportBotAnswer(text).isSuccess)
+        }
+    }
+
+    val canToggleWord: Boolean get() = word?.let { saveWordInteractor.canToggleWord(it.id) } == true
 
     fun getTestInfo(id: String) {
         // Already loaded: the screen was recreated, the test goes on from the same question
@@ -95,10 +195,12 @@ class TestDetailsViewModel(
             if (isAnswered) generateNewWord()
             return
         }
+        testId = test.id
         isFavorites = test.id == TestNavigation.FAVORITES_ID
+        isClosed = test.hasPrem && !isFavorites && test.id != TestNavigation.ALL_ID
         viewModelScope.launch {
             val result = when (test.id) {
-                "all", TestNavigation.FAVORITES_ID -> getTestContentUseCase.getContentAll()
+                TestNavigation.ALL_ID, TestNavigation.FAVORITES_ID -> getTestContentUseCase.getContentAll()
                 else -> getTestContentUseCase.getContent(test.content)
             }
             result.fold(
@@ -125,6 +227,10 @@ class TestDetailsViewModel(
         val pool = getWordsPool()
         val next = pool.filter { it.id != word?.id }.randomOrNull() ?: pool.firstOrNull()
         isAnswered = false
+        explainJob?.cancel()
+        lastMistake = null
+        _explanation.value = null
+        next?.let { shownIds = shownIds + it.id }
         _wordStatus.value = if (next != null) {
             Resource.success(next.toQuestion(saveWordInteractor.isWordAdded(next.id)))
         } else {
@@ -133,17 +239,21 @@ class TestDetailsViewModel(
     }
 
     private fun getWordsPool(): List<WordModel> {
+        // Each of the few free questions has to be a new one
+        if (isTrial) return if (trialLeft > 0) words.filter { it.id !in shownIds }.ifEmpty { words } else emptyList()
         if (!isFavorites) return words
         val ids = saveWordInteractor.getWordsIds().toSet()
         return words.filter { it.id in ids }
     }
 
-    private fun getEmptyMessage() =
-        if (isFavorites && words.isNotEmpty()) "В обраних ще немає слів. Познач слово сердечком у тесті, «Бліц» або «Наголосах»"
-        else "Не вдалося завантажити слова. Перевір підключення до інтернету та спробуй ще раз"
+    private fun getEmptyMessage() = when {
+        isTrial && words.isNotEmpty() -> "Безкоштовні запитання закінчилися. Далі — у Преміумі"
+        isFavorites && words.isNotEmpty() -> "В обраних ще немає слів. Познач слово сердечком у тесті, «Бліц» або «Наголосах»"
+        else -> "Не вдалося завантажити слова. Перевір підключення до інтернету та спробуй ще раз"
+    }
 
     fun addScore() {
-        isAnswered = true
+        saveAnswer(isCorrect = true)
         viewModelScope.launch {
             if (addTestScoreUseCase.invoke(1)) isStreakPassed = true
             score++

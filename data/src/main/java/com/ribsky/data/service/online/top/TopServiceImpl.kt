@@ -25,14 +25,21 @@ class TopServiceImpl(
         }
     }
 
+    override suspend fun loadBlitz(): Result<List<TopApiModel>> = runCatching {
+        withTimeoutOrNull(REQUEST_TIMEOUT) { getBlitzQuery().get().awaitUsers(TopApiModel.Type.BLITZ) }
+            ?: throw Exceptions.NoInternetException()
+    }
+
+    // Most profiles have no record yet, they are left out on the server
+    private fun getBlitzQuery(): Query = orderBy("blitzRecord").startAt(1.0).limitToLast(MAX_USERS)
+
     private suspend fun loadUsers(user: UserApiModel?): List<TopApiModel> {
         // All of them go at the same time
         val usersScore = orderBy("score").limitToLast(MAX_USERS).get()
         val usersStreak = orderBy("streak").limitToLast(MAX_USERS).get()
         val usersHasPrem = orderBy("hasPrem").limitToLast(MAX_USERS).get()
         val usersStars = orderBy("starsCount").limitToLast(MAX_USERS).get()
-        // Most profiles have no record yet, they are left out on the server
-        val usersBlitz = orderBy("blitzRecord").startAt(1.0).limitToLast(MAX_USERS).get()
+        val usersBlitz = getBlitzQuery().get()
         val usersNearStars = loadNeighbours("starsCount", user?.starsCount)
         val usersNearScore = loadNeighbours("score", user?.score)
 

@@ -6,38 +6,24 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
-import com.ribsky.core.mapper.ResultMapper.Companion.asResource
-import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.file.IsContentExistsUseCase
 import com.ribsky.domain.usecase.test.TestInteractor
-import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.games.model.GameModel
 import com.ribsky.navigation.features.TestNavigation
 import kotlinx.coroutines.launch
 
 class GamesViewModel(
-    private val getUserUseCase: GetUserUseCase,
     private val testInteractor: TestInteractor,
     private val subManager: SubManager,
     private val isContentExistsUseCase: IsContentExistsUseCase,
     private val getDiscountUseCase: GetDiscountUseCase,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
-    private val _userStatus: MutableLiveData<Resource<BaseUserModel>> = MutableLiveData()
-    val userStatus: LiveData<Resource<BaseUserModel>> get() = _userStatus
-
     private val _testStatus: MutableLiveData<Resource<List<GameModel>>> = MutableLiveData()
     val testStatus: LiveData<Resource<List<GameModel>>> get() = _testStatus
 
     fun isFileExists(content: String) = isContentExistsUseCase.invoke(content)
-
-    fun getProfile() {
-        viewModelScope.launch {
-            _userStatus.value = Resource.loading()
-            _userStatus.value = getUserUseCase.invoke().asResource()
-        }
-    }
 
     fun getTests() {
         viewModelScope.launch {

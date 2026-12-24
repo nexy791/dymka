@@ -11,4 +11,7 @@ class FavoritesNavigationImpl : FavoritesNavigation {
     override fun navigate(navigation: Context, callback: ActivityResultLauncher<Intent>) {
         callback.launch(Intent(navigation, FavoritesActivity::class.java))
     }
+
+    override fun openList(context: Context) =
+        context.startActivity(FavoritesActivity.createListIntent(context))
 }

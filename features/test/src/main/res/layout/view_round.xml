@@ -8,6 +8,7 @@
     android:fillViewport="true">
 
     <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
@@ -120,9 +121,27 @@
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
+                <!-- The card opens the list of the words -->
+                <ImageView
+                    android:id="@+id/iv_progress_next"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_round_navigate_next_24"
+                    android:visibility="gone" />
+
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- Only after a round of the blitz -->
+        <include
+            android:id="@+id/place"
+            layout="@layout/view_blitz_place"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_start"

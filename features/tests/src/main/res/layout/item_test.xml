@@ -43,13 +43,46 @@
             android:layout_marginTop="8dp"
             android:ellipsize="end"
             app:fontFamily="@font/e_ukraine_medium"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="?attr/colorOnSurface"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/image"
             tools:text="1234 testing word" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_share"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:alpha="0.7"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="11sp"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tv_title"
+            tools:text="84 % правильних" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_share"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:importantForAccessibility="no"
+            android:max="100"
+            app:indicatorColor="@color/md_theme_light_primary"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tv_share"
+            app:trackColor="@color/field"
+            app:trackCornerRadius="3dp"
+            app:trackThickness="5dp"
+            tools:progress="84" />
 
         <ImageView
             android:id="@+id/ic_next"

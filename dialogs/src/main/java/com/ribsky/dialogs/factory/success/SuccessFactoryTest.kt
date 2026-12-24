@@ -7,35 +7,53 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.formatPoints
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.dialogs.base.DialogFactory
 import com.ribsky.dialogs.base.LargeImageDialog
-import com.ribsky.dialogs.base.positiveButton
 
 /**
+ * @param total all the answers, zero when they are not counted
  * @param review null when there were no mistakes
+ * @param onOpenTest null when the test is open anyway
  */
 class SuccessFactoryTest(
     private val count: Int,
+    private val total: Int = 0,
+    private val mistakes: List<ResultMistake> = emptyList(),
     private val review: ReviewAction? = null,
-    private var onDismiss: (() -> Unit),
+    private val onOpenTest: (() -> Unit)? = null,
+    private val onDismiss: () -> Unit,
 ) : DialogFactory {
 
-    override fun createDialog(): LargeImageDialog = LargeImageDialog.create {
-        if (count > 0) {
+    override fun createDialog(): TestResultDialog {
+        val hasPoints = count > 0
+        if (hasPoints) {
             Analytics.logEvent(Analytics.Event.END_TEST)
             playSound(commonRaw.sound_end)
-            counter = LargeImageDialog.Counter(count) { "+${it.formatPoints()}! \uD83D\uDCDA" }
-            isCelebration = review == null
-            description = "Вітаю, ти отримав ${count.formatPoints()} за правильні відповіді!"
-            image = commonDrawable.cat_book
-        } else {
-            title = "Цього разу без балів"
-            description = "Нічого страшного! Розберемо помилки, і наступного разу вийде краще"
-            image = commonDrawable.cat_time
         }
+        return TestResultDialog(
+            TestResultDialog.Config(
+                title = "Цього разу без балів",
+                counter = if (hasPoints) LargeImageDialog.Counter(count, ::getTitle) else null,
+                description = getDescription(),
+                image = if (hasPoints) commonDrawable.cat_book else commonDrawable.cat_time,
+                isCelebration = hasPoints && review == null,
+                mistakesTitle = review?.title ?: "Варто повторити",
+                mistakes = mistakes,
+                review = review?.toButton(),
+                onOpenTest = onOpenTest,
+                onDismiss = onDismiss
+            )
+        )
+    }
 
-        actions = listOfNotNull(review?.toButton())
-        positiveButton {
-            text = "Продовжити"
-        }
-        onDismiss = this@SuccessFactoryTest.onDismiss
+    private fun getTitle(points: Int): String {
+        val share = if (total > 0) "$points з $total. " else ""
+        return "$share+${points.formatPoints()}! \uD83D\uDCDA"
+    }
+
+    // The list with the mistakes speaks for itself
+    private fun getDescription(): String? = when {
+        count == 0 -> "Нічого страшного! Розберемо помилки, і наступного разу вийде краще"
+        review != null -> null
+        total > 0 -> "Жодної помилки, чудова робота!"
+        else -> "Бали за правильні відповіді йдуть у твій рейтинг"
     }
 }

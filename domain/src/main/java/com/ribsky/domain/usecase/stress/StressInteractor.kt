@@ -7,8 +7,14 @@ interface StressInteractor {
 
     fun getWords(): List<StressWordModel>
 
-    /** Words for one round: the ones that are not learned yet come first. */
-    fun getRound(size: Int): List<StressWordModel>
+    fun getLearnedWords(): Set<String>
+
+    /**
+     * Words for one round: the ones that are not learned yet come first.
+     *
+     * @param isLearned only such words, null for all of them
+     */
+    fun getRound(size: Int, isLearned: Boolean? = null): List<StressWordModel>
 
     /** A word is learned after a right answer and has to be learned again after a wrong one. */
     fun saveAnswer(word: StressWordModel, isCorrect: Boolean)
@@ -24,9 +30,12 @@ class StressInteractorImpl(
 
     override fun getWords(): List<StressWordModel> = stressRepository.getWords()
 
-    override fun getRound(size: Int): List<StressWordModel> {
+    override fun getLearnedWords(): Set<String> = stressRepository.getLearnedWords()
+
+    override fun getRound(size: Int, isLearned: Boolean?): List<StressWordModel> {
         val learnedWords = stressRepository.getLearnedWords()
         return stressRepository.getWords().shuffled()
+            .filter { isLearned == null || it.word in learnedWords == isLearned }
             .sortedBy { it.word in learnedWords }
             .take(size)
             .shuffled()

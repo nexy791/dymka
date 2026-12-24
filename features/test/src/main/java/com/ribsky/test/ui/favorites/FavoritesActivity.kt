@@ -1,5 +1,6 @@
 package com.ribsky.test.ui.favorites
 
+import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
@@ -8,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ribsky.analytics.Analytics
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.ext.TapExt.Companion.onBackTap
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.navigation.features.TestNavigation
@@ -47,12 +49,21 @@ class FavoritesActivity :
     }
 
     private fun initRecycler() = with(binding.recyclerView) {
-        mAdapter = FavoriteAdapter(object : FavoriteAdapter.OnClickListener {
+        mAdapter = FavoriteAdapter(!intent.getBooleanExtra(KEY_LIST, false), object : FavoriteAdapter.OnClickListener {
             override fun onLikeClick(id: String) = viewModel.toggleWord(id)
             override fun onRepeatClick(group: FavoriteModel.Group) = repeat(group)
         })
+        limitContentWidth()
         layoutManager = LinearLayoutManager(this@FavoritesActivity)
         adapter = mAdapter
+    }
+
+    // Without a limit there is nothing to count
+    private fun showCount() = with(binding.tvCount) {
+        val limit = viewModel.limit
+        isVisible = limit != null
+        text = "${viewModel.savedCount}/$limit"
+        contentDescription = "Збережено слів: ${viewModel.savedCount}. Безкоштовно можна $limit"
     }
 
     private fun repeat(group: FavoriteModel.Group) = repeatListener.launch(
@@ -68,6 +79,7 @@ class FavoritesActivity :
         viewModel.itemsStatus.observe(this) { result ->
             val items = result.data.orEmpty()
             mAdapter?.submitList(items)
+            showCount()
             binding.progressLoading.isVisible =
                 result.status == Resource.Status.LOADING && items.isEmpty()
             binding.containerEmpty.isVisible =
@@ -80,5 +92,13 @@ class FavoritesActivity :
 
     override fun clear() {
         mAdapter = null
+    }
+
+    companion object {
+        private const val KEY_LIST = "list"
+
+        /** The screen is above a test, so there is nothing to start from here. */
+        fun createListIntent(context: Context) =
+            Intent(context, FavoritesActivity::class.java).putExtra(KEY_LIST, true)
     }
 }

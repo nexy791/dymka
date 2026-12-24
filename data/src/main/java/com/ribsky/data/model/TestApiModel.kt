@@ -16,4 +16,5 @@ data class TestApiModel(
         "background" to "#FFFFFF",
         "primary" to "#000000"
     ),
+    val shelf: String? = null,
 )

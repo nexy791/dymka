@@ -27,23 +27,27 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.TapExt.Companion.tick
+import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatAnswers
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
+import com.ribsky.common.utils.ext.getSavedText
 import com.ribsky.common.utils.party.Party
 import com.ribsky.common.utils.party.celebrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.touch.TapToContinue
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.test.adapter.test.TestAdapter
 import com.ribsky.test.databinding.ActivityBlitzBinding
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.ui.blitz.BlitzViewModel.Stage
 import com.ribsky.test.utils.EmojiMapper
-import com.ribsky.test.utils.createLikeOffer
+import com.ribsky.test.utils.createSaveLimitDialog
 import com.ribsky.test.utils.finishWithResult
-import com.ribsky.test.utils.getSavedText
+import com.ribsky.test.utils.show
 import com.ribsky.test.utils.showRecord
 import com.ribsky.test.utils.showSaved
 import com.ribsky.test.utils.speakQuestion
@@ -70,6 +74,7 @@ class BlitzActivity :
     private val defaultTimeColor by lazy { binding.tvTime.currentTextColor }
 
     override fun initView() {
+        binding.content.limitContentWidth()
         initRecyclerView()
         initBtns()
         initBackPressed()
@@ -118,20 +123,20 @@ class BlitzActivity :
     }
 
     private fun likeWord() {
-        if (viewModel.isSub) {
+        if (viewModel.canToggleWord) {
             val isSaved = viewModel.toggleWord()
             binding.fabLike.showSaved(isSaved)
             binding.fabLike.pulse(1.25f)
             speak(getSavedText(isSaved))
             return
         }
-        val offer = shopNavigation.createLikeOffer(this, viewModel.discount)
-        // The minute waits until the offer is closed
+        val dialog = createSaveLimitDialog(shopNavigation)
+        // The minute waits until the sheet is closed
         setDialogOpen(true)
-        offer.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+        dialog.lifecycle.addObserver(LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_DESTROY) setDialogOpen(false)
         })
-        showBottomSheetDialog(offer)
+        showBottomSheetDialog(dialog)
     }
 
     private fun initBackPressed() {
@@ -169,6 +174,7 @@ class BlitzActivity :
         }
         word.observe(this@BlitzActivity) { updateWord(it) }
         score.observe(this@BlitzActivity) { updateScore(it) }
+        place.observe(this@BlitzActivity) { updatePlace(it) }
         timeLeft.observe(this@BlitzActivity) { time ->
             // Rounded up: zero on the screen means that the time is over
             updateTime(((time + 999) / 1000).toInt())
@@ -235,6 +241,12 @@ class BlitzActivity :
 
             Stage.Running -> {}
         }
+    }
+
+    private fun updatePlace(place: BlitzPlace?) = with(binding.round) {
+        if (place != null) container.animateChanges()
+        this.place.root.isVisible = place != null
+        if (place != null) this.place.show(place, viewModel.record)
     }
 
     private fun updateRecord() = with(binding) {

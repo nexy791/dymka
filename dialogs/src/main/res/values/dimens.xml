@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The cat makes room for the list with the mistakes -->
+    <dimen name="result_cat_width">240dp</dimen>
+    <dimen name="result_cat_height">200dp</dimen>
+    <dimen name="result_cat_width_small">144dp</dimen>
+    <dimen name="result_cat_height_small">120dp</dimen>
+</resources>

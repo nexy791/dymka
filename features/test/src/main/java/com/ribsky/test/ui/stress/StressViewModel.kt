@@ -12,6 +12,7 @@ import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.AddTestScoreUseCase
 import com.ribsky.domain.usecase.stress.StressInteractor
 import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.test.model.StressFilter
 import com.ribsky.test.model.StressQuestionModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -50,6 +51,10 @@ class StressViewModel(
     /** Only the words that the user has saved. */
     var isFavorites = false
 
+    /** The words that were picked in the list, the next rounds go on with them. */
+    var filter = StressFilter.ALL
+        private set
+
     val hasWords: Boolean get() = !isFavorites || getSavedWords().isNotEmpty()
 
     private fun getSavedWords(): List<StressWordModel> {
@@ -59,17 +64,31 @@ class StressViewModel(
 
     fun isSaved(word: StressWordModel): Boolean = saveWordInteractor.isWordAdded(word.savedId)
 
+    fun canToggleWord(word: StressWordModel): Boolean = saveWordInteractor.canToggleWord(word.savedId)
+
     fun toggleWord(word: StressWordModel): Boolean = saveWordInteractor.toggleWord(word.savedId)
+
+    fun start(filter: StressFilter) {
+        this.filter = filter
+        start()
+    }
 
     fun start() {
         if (isRunning || !hasWords) return
         Analytics.logEvent(Analytics.Event.START_STRESS)
         round = StressRound(
             if (isFavorites) getSavedWords().shuffled().take(ROUND_SIZE)
-            else stressInteractor.getRound(ROUND_SIZE)
+            else getRound()
         )
         showNext()
     }
+
+    // The picked words run out: they are learned now
+    private fun getRound(): List<StressWordModel> =
+        stressInteractor.getRound(ROUND_SIZE, filter.isLearned).ifEmpty {
+            filter = StressFilter.ALL
+            stressInteractor.getRound(ROUND_SIZE)
+        }
 
     fun answer(isCorrect: Boolean) {
         val word = round.word ?: return

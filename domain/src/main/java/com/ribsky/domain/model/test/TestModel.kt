@@ -9,4 +9,5 @@ class TestModel(
     override val content: String,
     override val hasPrem: Boolean,
     override val colors: Map<String, String>,
+    override val shelf: String? = null,
 ) : BaseTestModel

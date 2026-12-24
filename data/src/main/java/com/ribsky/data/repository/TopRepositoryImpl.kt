@@ -7,6 +7,7 @@ import com.ribsky.data.service.offline.top.TopDao
 import com.ribsky.data.service.online.top.TopService
 import com.ribsky.data.service.user.UserService
 import com.ribsky.domain.model.top.BaseTopModel
+import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.domain.model.top.TopPlace
 import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.TopRepository
@@ -48,6 +49,27 @@ class TopRepositoryImpl(
     override suspend fun getUsersByBlitz(): List<BaseTopModel> {
         updateOwnRecord()
         return getModels(TopApiModel.Type.BLITZ).take(MAX_USERS)
+    }
+
+    override suspend fun loadBlitz(): Result<Unit> =
+        topService.loadBlitz().mapCatching { topDao.insertOnly(TopApiModel.Type.BLITZ, it) }
+
+    override suspend fun getBlitzPlace(): BlitzPlace? {
+        updateOwnRecord()
+        val user = getCurrentUser() ?: return null
+        val users = getUsersByType(TopApiModel.Type.BLITZ)
+        val position = users.indexOfFirst { it.checkIsUser(user) }
+        if (position == -1) return null
+        val own = users[position]
+        // Below the shown ranking nobody knows who else is there, so the way leads to its last place
+        val next = users.getOrNull(minOf(position, MAX_USERS) - 1)
+        return BlitzPlace(
+            place = (position + 1).takeIf { it <= MAX_USERS },
+            // The same record is not enough, and with one more all the people with this record stay behind
+            nextPlace = next?.let { users.count { user -> user.value > it.value } + 1 },
+            missing = next?.let { it.value - own.value + 1 } ?: 0,
+            image = own.image
+        )
     }
 
     private suspend fun getModels(type: TopApiModel.Type): List<BaseTopModel> =

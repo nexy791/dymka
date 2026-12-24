@@ -32,6 +32,8 @@ interface BotNavigation : NavigationWithParams<Context, BotNavigation.Params> {
         val options: List<String> = emptyList(),
         val picked: String,
         val correct: String,
+        /** Only a word of a test has it, so the word can be saved. */
+        val wordId: String? = null,
     ) : Parcelable
 
     companion object {

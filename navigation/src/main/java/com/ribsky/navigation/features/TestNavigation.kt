@@ -23,11 +23,18 @@ interface TestNavigation : NavigationWithResultAndParams<Context, TestNavigation
         val review: BotNavigation.Review? = null,
         /** The answers have completed the day of the streak. */
         val isStreakPassed: Boolean = false,
+        /** All the answers, zero when they are not counted. */
+        val total: Int = 0,
+        /** The free questions of a closed test are over. */
+        val isTrialOver: Boolean = false,
     ) : Parcelable
 
     companion object {
         const val KEY_TEST_ID = "testId"
         const val KEY_TEST_RESULT = "testResult"
+
+        /** Instead of a test: the questions of all the tests. */
+        const val ALL_ID = "all"
 
         /** Instead of a test: the words that the user has saved. */
         const val FAVORITES_ID = "fav"

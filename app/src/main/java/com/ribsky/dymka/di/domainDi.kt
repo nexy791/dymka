@@ -56,6 +56,8 @@ import com.ribsky.domain.usecase.bot.AddBotScoreUseCase
 import com.ribsky.domain.usecase.bot.AddBotScoreUseCaseImpl
 import com.ribsky.domain.usecase.bot.CanBotReplyUseCase
 import com.ribsky.domain.usecase.bot.CanBotReplyUseCaseImpl
+import com.ribsky.domain.usecase.bot.ExplainMistakeUseCase
+import com.ribsky.domain.usecase.bot.ExplainMistakeUseCaseImpl
 import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCase
 import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCaseImpl
 import com.ribsky.domain.usecase.clear.ClearDataUseCase
@@ -94,6 +96,8 @@ import com.ribsky.domain.usecase.offline.OfflineTopicInteractor
 import com.ribsky.domain.usecase.offline.OfflineTopicInteractorImpl
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractor
 import com.ribsky.domain.usecase.paragraph.ParagraphInteractorImpl
+import com.ribsky.domain.usecase.review.StoreReviewInteractor
+import com.ribsky.domain.usecase.review.StoreReviewInteractorImpl
 import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.save.SaveWordInteractorImpl
 import com.ribsky.domain.usecase.score.AddTestScoreUseCase
@@ -122,6 +126,8 @@ import com.ribsky.domain.usecase.test.GetTestContentUseCase
 import com.ribsky.domain.usecase.test.GetTestContentUseCaseImpl
 import com.ribsky.domain.usecase.test.TestInteractor
 import com.ribsky.domain.usecase.test.TestInteractorImpl
+import com.ribsky.domain.usecase.test.TestProgressInteractor
+import com.ribsky.domain.usecase.test.TestProgressInteractorImpl
 import com.ribsky.domain.usecase.time.GetLastTimeUseCase
 import com.ribsky.domain.usecase.time.GetLastTimeUseCaseImpl
 import com.ribsky.domain.usecase.top.TopInteractor
@@ -358,6 +364,26 @@ val domainUi = module {
     factory<GetCurrentStreakUseCase> {
         GetCurrentStreakUseCaseImpl(
             streakRepository = get()
+        )
+    }
+
+    factory<ExplainMistakeUseCase> {
+        ExplainMistakeUseCaseImpl(
+            botRepository = get(),
+            explainRepository = get()
+        )
+    }
+
+    factory<StoreReviewInteractor> {
+        StoreReviewInteractorImpl(
+            storeReviewRepository = get()
+        )
+    }
+
+    factory<TestProgressInteractor> {
+        TestProgressInteractorImpl(
+            testProgressRepository = get(),
+            testTrialRepository = get()
         )
     }
 

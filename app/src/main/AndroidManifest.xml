@@ -114,6 +114,11 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="portrait" />
         <activity
+            android:name="com.ribsky.test.ui.stress.StressListActivity"
+            android:label="Список наголосів"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
+        <activity
             android:name="com.ribsky.test.ui.favorites.FavoritesActivity"
             android:label="Обране"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"

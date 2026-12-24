@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tv_rule_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:minWidth="32dp"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="20sp"
+        tools:text="📱" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tv_rule"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textColor="?attr/colorOnSurface"
+        app:fontFamily="@font/e_ukraine_medium"
+        tools:text="Покладіть пристрій між собою" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

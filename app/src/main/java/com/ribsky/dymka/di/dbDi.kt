@@ -89,6 +89,7 @@ fun activeBestWordDb(context: Context): BestWordDatabase {
 
 fun testsDb(context: Context): TestsDataBase {
     return Room.databaseBuilder(context, TestsDataBase::class.java, TestsDataBase.DATABASE_NAME)
+        .addMigrations(TestsDataBase.MIGRATION_3_4)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }

@@ -8,9 +8,9 @@ import com.ribsky.common.utils.ext.AccessibilityExt.Companion.updateSpokenStress
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
+import com.ribsky.common.utils.ext.showSaved
 import com.ribsky.test.databinding.ItemFavoriteWordBinding
 import com.ribsky.test.model.FavoriteModel
-import com.ribsky.test.utils.showSaved
 import com.ribsky.test.utils.withStress
 
 class FavoriteWordViewHolder(private val binding: ItemFavoriteWordBinding) :

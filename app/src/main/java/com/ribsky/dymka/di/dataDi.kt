@@ -10,6 +10,7 @@ import com.ribsky.data.repository.BotRepositoryImpl
 import com.ribsky.data.repository.ClearRepositoryImpl
 import com.ribsky.data.repository.ConfigRepositoryImpl
 import com.ribsky.data.repository.DataRepositoryImpl
+import com.ribsky.data.repository.ExplainRepositoryImpl
 import com.ribsky.data.repository.FileRepositoryImpl
 import com.ribsky.data.repository.FreeHelpRepositoryImpl
 import com.ribsky.data.repository.FreeLessonRepositoryImpl
@@ -21,13 +22,16 @@ import com.ribsky.data.repository.OfflineRepositoryImpl
 import com.ribsky.data.repository.ParagraphRepositoryImpl
 import com.ribsky.data.repository.SaveRepositoryImpl
 import com.ribsky.data.repository.SettingsRepositoryImpl
+import com.ribsky.data.repository.StoreReviewRepositoryImpl
 import com.ribsky.data.repository.StreakRepositoryImpl
 import com.ribsky.data.repository.TextSizeRepositoryImpl
 import com.ribsky.data.repository.TopRepositoryImpl
 import com.ribsky.data.repository.UserRepositoryImpl
 import com.ribsky.data.repository.auth.AuthRepositoryImpl
 import com.ribsky.data.repository.stress.StressRepositoryImpl
+import com.ribsky.data.repository.test.TestProgressRepositoryImpl
 import com.ribsky.data.repository.test.TestRepositoryImpl
+import com.ribsky.data.repository.test.TestTrialRepositoryImpl
 import com.ribsky.data.service.config.ConfigService
 import com.ribsky.data.service.config.ConfigServiceImpl
 import com.ribsky.data.service.file.FileService
@@ -58,6 +62,7 @@ import com.ribsky.domain.repository.BotRepository
 import com.ribsky.domain.repository.ClearRepository
 import com.ribsky.domain.repository.ConfigRepository
 import com.ribsky.domain.repository.DataRepository
+import com.ribsky.domain.repository.ExplainRepository
 import com.ribsky.domain.repository.FileRepository
 import com.ribsky.domain.repository.FreeHelpRepository
 import com.ribsky.domain.repository.FreeLessonRepository
@@ -69,9 +74,12 @@ import com.ribsky.domain.repository.OfflineRepository
 import com.ribsky.domain.repository.ParagraphRepository
 import com.ribsky.domain.repository.SaveRepository
 import com.ribsky.domain.repository.SettingsRepository
+import com.ribsky.domain.repository.StoreReviewRepository
 import com.ribsky.domain.repository.StreakRepository
 import com.ribsky.domain.repository.StressRepository
+import com.ribsky.domain.repository.TestProgressRepository
 import com.ribsky.domain.repository.TestRepository
+import com.ribsky.domain.repository.TestTrialRepository
 import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.domain.repository.TopRepository
 import com.ribsky.domain.repository.UserRepository
@@ -296,6 +304,7 @@ val dataDi = module {
     single<SaveRepository> {
         SaveRepositoryImpl(
             storage = get(),
+            subManager = get(),
         )
     }
 
@@ -345,6 +354,32 @@ val dataDi = module {
     single<StressRepository> {
         StressRepositoryImpl(
             storage = get()
+        )
+    }
+
+    single<ExplainRepository> {
+        ExplainRepositoryImpl(
+            functions = get(),
+            subManager = get(),
+            internetManager = get()
+        )
+    }
+
+    single<TestProgressRepository> {
+        TestProgressRepositoryImpl(
+            storage = get()
+        )
+    }
+
+    single<TestTrialRepository> {
+        TestTrialRepositoryImpl(
+            phoneStorage = Storage.of(androidContext(), "phone")
+        )
+    }
+
+    single<StoreReviewRepository> {
+        StoreReviewRepositoryImpl(
+            phoneStorage = Storage.of(androidContext(), "phone")
         )
     }
 

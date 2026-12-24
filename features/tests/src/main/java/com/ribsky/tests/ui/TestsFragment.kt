@@ -1,6 +1,7 @@
 package com.ribsky.tests.ui
 
 import android.app.Activity
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
@@ -21,11 +22,13 @@ import com.ribsky.common.utils.ext.stopLoading
 import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.dialogs.factory.error.ConnectionErrorFactory.Companion.showConnectionError
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndGoBack
+import com.ribsky.dialogs.factory.favorite.SaveLimitFactory
 import com.ribsky.dialogs.factory.notification.ReminderOffer.Companion.offerReminders
 import com.ribsky.dialogs.factory.progress.ProgressFactory
 import com.ribsky.dialogs.factory.score.ScoreFactory
 import com.ribsky.dialogs.factory.streak.StreakPassedFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
+import com.ribsky.dialogs.factory.success.ResultMistake
 import com.ribsky.dialogs.factory.success.ReviewAction
 import com.ribsky.dialogs.factory.success.SuccessFactoryTest
 import com.ribsky.navigation.features.BetaNavigation
@@ -43,12 +46,14 @@ import com.ribsky.navigation.features.TopDialogsNavigation
 import com.ribsky.navigation.features.createPayWallCallback
 import com.ribsky.navigation.features.open
 import com.ribsky.navigation.features.showProgress
+import com.ribsky.tests.R
 import com.ribsky.tests.adapter.header.TestHeaderAdapter
 import com.ribsky.tests.adapter.lm.TestsSpanSizeLookup
-import com.ribsky.tests.adapter.test.TestAdapter
+import com.ribsky.tests.adapter.test.TestsAdapter
 import com.ribsky.tests.databinding.FragmentTestsBinding
 import com.ribsky.tests.dialogs.info.TestInfoDialog
 import com.ribsky.tests.model.TestModel
+import com.ribsky.tests.utils.askStoreReview
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -68,7 +73,7 @@ class TestsFragment :
     private val stressNavigation: StressNavigation by inject()
     private val favoritesNavigation: FavoritesNavigation by inject()
 
-    private var testAdapter: TestAdapter? = null
+    private var testAdapter: TestsAdapter? = null
     private var testHeaderAdapter: TestHeaderAdapter? = null
     private var adapter: ConcatAdapter? = null
 
@@ -93,23 +98,69 @@ class TestsFragment :
     private fun processResult(result: TestNavigation.Result) {
         if (result.score == 0 && result.review == null) return
 
+        // An offer of the subscription and a request of the system never come together with the window of the store
+        var isOfferShown = result.isTrialOver
         // The buttons of the dialog change what comes after it, the passed streak is shown anyway
         var next: () -> Unit = {
-            if (result.score > 0) showWillUp { showPayWall() }
+            if (result.score > 0) {
+                showWillUp {
+                    // The offer after the free questions was on the sheet with the result
+                    if (!result.isTrialOver) showPayWall { if (!isOfferShown) askStoreReview(result) }
+                }
+            }
         }
 
         showBottomSheetDialog(SuccessFactoryTest(
             count = result.score,
-            review = result.review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } }
+            total = result.total,
+            mistakes = result.review?.mistakes.orEmpty().map { createMistake(it) { isOfferShown = true } },
+            review = result.review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } },
+            onOpenTest = if (result.isTrialOver) {
+                { next = { shopNavigation.open(requireContext(), ShopSource.TRIAL) } }
+            } else {
+                null
+            }
         ) {
             if (result.isStreakPassed) {
                 showBottomSheetDialog(StreakPassedFactory.create(viewModel.currentStreak, ::openStreak) {
-                    offerReminders(viewModel::takeReminderOffer) { next() }
+                    offerReminders(viewModel::takeReminderOffer) { isShown ->
+                        if (isShown) isOfferShown = true
+                        next()
+                    }
                 })
             } else {
                 next()
             }
         }.createDialog())
+    }
+
+    private fun createMistake(mistake: BotNavigation.Mistake, onOffer: () -> Unit) = ResultMistake(
+        // The most usual task says nothing in a list
+        question = mistake.task.substringAfter("правильний варіант — "),
+        answer = mistake.correct,
+        isSaved = { mistake.wordId?.let(viewModel::isWordSaved) == true },
+        onLike = mistake.wordId?.let { id ->
+            {
+                if (viewModel.canToggleWord(id)) {
+                    viewModel.toggleWord(id)
+                    viewModel.getHeader()
+                } else {
+                    onOffer()
+                    showSaveLimit()
+                }
+            }
+        }
+    )
+
+    private fun showSaveLimit() = showBottomSheetDialog(
+        SaveLimitFactory(
+            onPremium = { shopNavigation.open(requireContext(), ShopSource.LIKE) },
+            onRemove = { favoritesNavigation.openList(requireContext()) }
+        ).createDialog()
+    )
+
+    private fun askStoreReview(result: TestNavigation.Result) {
+        if (viewModel.isStoreReviewNeeded(result)) activity?.askStoreReview(viewModel::onStoreReviewAsked)
     }
 
     private fun openReview(review: BotNavigation.Review) {
@@ -142,7 +193,7 @@ class TestsFragment :
     }
 
     private fun initAdapter() {
-        testAdapter = TestAdapter { test ->
+        testAdapter = TestsAdapter { test ->
             processTestClick(test)
         }
         testHeaderAdapter = TestHeaderAdapter(object : TestHeaderAdapter.OnClickListener {
@@ -161,8 +212,7 @@ class TestsFragment :
             }
 
             override fun onFavoritesClick() {
-                if (viewModel.isSub) favoritesNavigation.navigate(requireContext(), testListener)
-                else openPremium(ShopSource.WORDS)
+                favoritesNavigation.navigate(requireContext(), testListener)
             }
 
             override fun onScoreInfoClick() {
@@ -184,10 +234,13 @@ class TestsFragment :
         if (internetManager.isOnline() || viewModel.isFileExists(test.content)) {
             val dialog = if (test.isInProgress()) {
                 ProgressFactory({ betaNavigation.navigate(requireContext()) }).createDialog()
-            } else if (!test.isActive) {
+            } else if (!test.isActive && !viewModel.hasTrial(test)) {
                 navigateSub(viewModel.discount) { shopNavigation.open(requireContext(), ShopSource.WORDS) }
             } else {
-                TestInfoDialog.newInstance(test.id) {
+                TestInfoDialog.newInstance(
+                    test.id,
+                    onPremium = { shopNavigation.open(requireContext(), ShopSource.TRIAL) }
+                ) {
                     testNavigation.navigate(
                         requireContext(),
                         TestNavigation.Params(test.id),
@@ -203,11 +256,23 @@ class TestsFragment :
 
     private fun initRecycler() = with(binding) {
         recyclerView.apply {
-            layoutManager = GridLayoutManager(activity, 2).apply {
-                spanSizeLookup = TestsSpanSizeLookup()
-            }
+            layoutManager = createLayoutManager()
             adapter = this@TestsFragment.adapter
         }
+    }
+
+    private fun createLayoutManager(): GridLayoutManager {
+        val columns = resources.getInteger(R.integer.tests_in_row)
+        return GridLayoutManager(activity, columns).apply {
+            spanSizeLookup = TestsSpanSizeLookup(columns) { position ->
+                testAdapter?.isTile(position - (testHeaderAdapter?.itemCount ?: 0)) == true
+            }
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (view != null) binding.recyclerView.layoutManager = createLayoutManager()
     }
 
     override fun initObs() = with(viewModel) {
@@ -235,9 +300,9 @@ class TestsFragment :
         callback
     )
 
-    private fun showPayWall() = viewModel.isNeedToShowPayWall {
+    private fun showPayWall(onNothing: () -> Unit) = viewModel.isNeedToShowPayWall {
         if (!isAdded) return@isNeedToShowPayWall
-        val date = it.getOrNull() ?: return@isNeedToShowPayWall
+        val date = it.getOrNull() ?: return@isNeedToShowPayWall onNothing()
         payWallNavigation.navigate(
             childFragmentManager,
             PayWallNavigation.Params(date, viewModel.discount is BillingState.WelcomeDiscount),

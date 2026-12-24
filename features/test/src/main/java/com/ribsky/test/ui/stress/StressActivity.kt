@@ -13,6 +13,7 @@ import com.ribsky.common.alias.commonColor
 import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenAction
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
@@ -26,6 +27,9 @@ import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
 import com.ribsky.common.utils.ext.TapExt.Companion.tapFeedback
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
+import com.ribsky.common.utils.ext.WidthExt.Companion.limitContentWidth
+import com.ribsky.common.utils.ext.getSavedText
+import com.ribsky.common.utils.ext.showSaved
 import com.ribsky.common.utils.party.Party
 import com.ribsky.common.utils.party.celebrate
 import com.ribsky.common.utils.sound.SoundHelper.playSound
@@ -37,11 +41,9 @@ import com.ribsky.test.model.StressQuestionModel.Side
 import com.ribsky.test.ui.stress.StressViewModel.Progress
 import com.ribsky.test.ui.stress.StressViewModel.State
 import com.ribsky.test.utils.SwipeTouchListener
-import com.ribsky.test.utils.createLikeOffer
+import com.ribsky.test.utils.createSaveLimitDialog
 import com.ribsky.test.utils.finishWithResult
-import com.ribsky.test.utils.getSavedText
 import com.ribsky.test.utils.showLearned
-import com.ribsky.test.utils.showSaved
 import com.ribsky.test.utils.withStress
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -56,13 +58,19 @@ class StressActivity :
         TapToContinue(this, with(binding) { listOf(ivBack, ivLike, btnNext) }) { goOn() }
     }
 
+    private val listListener = registerForActivityResult(StressListActivity.Contract()) { filter ->
+        if (filter != null) viewModel.start(filter)
+    }
+
     // Null while the answer is shown
     private var question: StressQuestionModel? = null
 
     override fun initView() {
         viewModel.isFavorites = intent.getBooleanExtra(KEY_FAVORITES, false)
+        binding.content.limitContentWidth()
         initCards()
         initBtns()
+        initList()
         initBackPressed()
     }
 
@@ -102,6 +110,14 @@ class StressActivity :
         round.btnExit.onTap { finishWithResult(viewModel.getResult()) }
     }
 
+    // The saved words have their own list
+    private fun initList() = with(binding.round) {
+        if (viewModel.isFavorites) return@with
+        ivProgressNext.isVisible = true
+        cardProgress.onTap { listListener.launch(Unit) }
+        cardProgress.setSpokenAction("показати всі слова")
+    }
+
     private fun goOn() {
         binding.root.tapFeedback()
         viewModel.goOn()
@@ -110,13 +126,13 @@ class StressActivity :
     // The heart also works while the answer is shown
     private fun likeWord() {
         val word = (viewModel.state.value as? State.Question)?.question?.word ?: return
-        if (viewModel.isSub) {
+        if (viewModel.canToggleWord(word)) {
             val isSaved = viewModel.toggleWord(word)
             binding.ivLike.showSaved(isSaved)
             binding.ivLike.pulse(1.25f)
             speak(getSavedText(isSaved))
         } else {
-            showBottomSheetDialog(shopNavigation.createLikeOffer(this, viewModel.discount))
+            showBottomSheetDialog(createSaveLimitDialog(shopNavigation))
         }
     }
 

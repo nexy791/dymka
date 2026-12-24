@@ -37,6 +37,7 @@ import com.ribsky.shop.ui.ShopViewModel
 import com.ribsky.test.ui.TestDetailsViewModel
 import com.ribsky.test.ui.blitz.BlitzViewModel
 import com.ribsky.test.ui.favorites.FavoritesViewModel
+import com.ribsky.test.ui.stress.StressListViewModel
 import com.ribsky.test.ui.stress.StressViewModel
 import com.ribsky.tests.dialogs.info.TestInfoViewModel
 import com.ribsky.tests.ui.TestsViewModel
@@ -215,7 +216,6 @@ val uiDi = module {
 
     viewModel {
         GamesViewModel(
-            getUserUseCase = get(),
             subManager = get(),
             isContentExistsUseCase = get(),
             testInteractor = get(),
@@ -250,7 +250,10 @@ val uiDi = module {
 
     viewModel {
         TestInfoViewModel(
-            testInteractor = get()
+            testInteractor = get(),
+            testProgressInteractor = get(),
+            getTestContentUseCase = get(),
+            subManager = get()
         )
     }
 
@@ -267,7 +270,9 @@ val uiDi = module {
             blitzInteractor = get(),
             stressInteractor = get(),
             streakReminderInteractor = get(),
-            saveWordInteractor = get()
+            saveWordInteractor = get(),
+            testProgressInteractor = get(),
+            storeReviewInteractor = get()
         )
     }
 
@@ -279,7 +284,14 @@ val uiDi = module {
             blitzInteractor = get(),
             subManager = get(),
             getDiscountUseCase = get(),
-            saveWordInteractor = get()
+            saveWordInteractor = get(),
+            topInteractor = get()
+        )
+    }
+
+    viewModel {
+        StressListViewModel(
+            stressInteractor = get()
         )
     }
 
@@ -297,7 +309,8 @@ val uiDi = module {
         FavoritesViewModel(
             saveWordInteractor = get(),
             stressInteractor = get(),
-            getTestContentUseCase = get()
+            getTestContentUseCase = get(),
+            testInteractor = get()
         )
     }
 
@@ -309,7 +322,10 @@ val uiDi = module {
             subManager = get(),
             addTestScoreUseCase = get(),
             saveWordInteractor = get(),
-            getDiscountUseCase = get()
+            getDiscountUseCase = get(),
+            testProgressInteractor = get(),
+            explainMistakeUseCase = get(),
+            moderationInteractor = get()
         )
     }
 

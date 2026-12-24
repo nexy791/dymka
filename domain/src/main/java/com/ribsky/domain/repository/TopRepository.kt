@@ -1,6 +1,7 @@
 package com.ribsky.domain.repository
 
 import com.ribsky.domain.model.top.BaseTopModel
+import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.domain.model.top.TopPlace
 
 interface TopRepository {
@@ -16,6 +17,12 @@ interface TopRepository {
     suspend fun getUsersByPremium(): List<BaseTopModel>
     suspend fun getUsersByStars(): List<BaseTopModel>
     suspend fun getUsersByBlitz(): List<BaseTopModel>
+
+    /** Only the ranking of the blitz, the other ones stay as they are. */
+    suspend fun loadBlitz(): Result<Unit>
+
+    /** Null before the first record. */
+    suspend fun getBlitzPlace(): BlitzPlace?
 
     suspend fun getUsersForUpByTests(): List<BaseTopModel>
     suspend fun getUsersForUpByStars(): List<BaseTopModel>

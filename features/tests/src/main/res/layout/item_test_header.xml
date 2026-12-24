@@ -52,13 +52,15 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_day"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
+                android:layout_marginEnd="24dp"
                 app:fontFamily="@font/e_ukraine_bold"
                 android:text="Грати з друзями"
                 android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                 app:layout_constraintBottom_toTopOf="@+id/materialTextView"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/image_avatar"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_chainStyle="packed" />
@@ -375,20 +377,5 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.google.android.material.card.MaterialCardView>
-
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/tv_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="16dp"
-        app:fontFamily="@font/e_ukraine_medium"
-        android:paddingBottom="8dp"
-        android:text="Тести"
-        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        android:accessibilityHeading="true"
-        tools:targetApi="p" />
-
 
 </androidx.appcompat.widget.LinearLayoutCompat>

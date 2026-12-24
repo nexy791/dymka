@@ -10,7 +10,10 @@ import com.ribsky.test.databinding.ItemFavoriteTitleBinding
 import com.ribsky.test.databinding.ItemFavoriteWordBinding
 import com.ribsky.test.model.FavoriteModel
 
-class FavoriteAdapter(private val onClickListener: OnClickListener) :
+class FavoriteAdapter(
+    private val isRepeatVisible: Boolean,
+    private val onClickListener: OnClickListener,
+) :
     ListAdapter<FavoriteModel, RecyclerView.ViewHolder>(
         itemCallback<FavoriteModel>(
             id = {
@@ -42,7 +45,7 @@ class FavoriteAdapter(private val onClickListener: OnClickListener) :
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
-            is FavoriteModel.Title -> (holder as FavoriteTitleViewHolder).bind(item, onClickListener)
+            is FavoriteModel.Title -> (holder as FavoriteTitleViewHolder).bind(item, isRepeatVisible, onClickListener)
             is FavoriteModel.Word -> (holder as FavoriteWordViewHolder).bind(item, onClickListener)
         }
     }

@@ -1,9 +1,7 @@
 package com.ribsky.tests.adapter.header
 
-import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.ui.recycler.BindingAdapter
 import com.ribsky.common.ui.recycler.itemCallback
-import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenState
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.formatAnswers
 import com.ribsky.tests.databinding.ItemTestHeaderBinding
@@ -42,9 +40,5 @@ class TestHeaderAdapter(private val callback: OnClickListener) :
 
             else -> "Слова з тестів: ${item.savedWordsCount} · Наголоси: ${item.savedStressCount}"
         }
-        ivFavoritesNext.setImageResource(
-            if (item.isSavedOpen) commonDrawable.ic_round_navigate_next_24 else commonDrawable.ic_outline_lock_24
-        )
-        cardFavorites.setSpokenState(if (item.isSavedOpen) null else "Заблоковано")
     }
 }

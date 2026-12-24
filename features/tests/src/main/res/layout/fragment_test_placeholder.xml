@@ -28,7 +28,7 @@
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:columnCount="2"
+            android:columnCount="@integer/tests_in_row"
             android:orientation="horizontal"
             grid:alignmentMode="alignBounds"
             grid:rowOrderPreserved="false"

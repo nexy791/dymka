@@ -7,9 +7,11 @@ import android.view.animation.AnimationUtils
 import androidx.activity.addCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.text.parseAsHtml
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.transition.TransitionManager
 import androidx.recyclerview.widget.RecyclerView.SimpleOnItemTouchListener
 import com.google.firebase.storage.FirebaseStorage
 import com.redmadrobot.lib.sd.LoadingStateDelegate
@@ -17,7 +19,10 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.common.alias.commonFont
 import com.ribsky.common.alias.commonRaw
 import com.ribsky.common.base.BaseActivity
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.AlertsExt.Companion.showReportResult
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.TapExt.Companion.resultFeedback
@@ -26,10 +31,14 @@ import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.ViewExt.Companion.snackbar
 import com.ribsky.common.utils.ext.observeResource
 import com.ribsky.common.utils.ext.showIcon
+import com.ribsky.common.utils.sound.SoundHelper.playSound
+import com.ribsky.dialogs.factory.bot.BotLimitFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
+import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.word.BaseWordModel
+import com.ribsky.domain.usecase.test.TestProgressInteractor
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
 import com.ribsky.navigation.features.TestNavigation
@@ -39,10 +48,12 @@ import com.ribsky.test.R
 import com.ribsky.test.adapter.test.TestAdapter
 import com.ribsky.test.databinding.ActivityTestDetailsBinding
 import com.ribsky.test.model.WordModel
+import com.ribsky.test.ui.TestDetailsViewModel.Explanation
 import com.ribsky.test.utils.AnimListener
 import com.ribsky.test.utils.EmojiMapper
-import com.ribsky.test.utils.createLikeOffer
+import com.ribsky.test.utils.createSaveLimitDialog
 import com.ribsky.test.utils.finishWithResult
+import com.ribsky.test.utils.show
 import com.ribsky.test.utils.showSaved
 import com.ribsky.test.utils.speakQuestion
 import com.ribsky.test.utils.speakResult
@@ -100,6 +111,7 @@ class TestDetailsActivity :
                 Analytics.logEvent(Analytics.Event.WORDS_ANSWER_INCORRECT)
                 viewModel.addMistake(answer)
             }
+            if (viewModel.isTrialOver) binding.btnNext.text = "Результат"
             speakResult(answer, mAdapter?.currentList.orEmpty())
             mAdapter?.showAll(position)
         }
@@ -141,8 +153,10 @@ class TestDetailsActivity :
 
     private fun initBtns() = with(binding) {
         btnNext.onTap {
-            viewModel.generateNewWord()
+            if (viewModel.isTrialOver) finishWithResult() else viewModel.generateNewWord()
         }
+        explanation.btnExplain.onTap { viewModel.explain() }
+        explanation.bubble.onTap { reportExplanation() }
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
 
         btnPremium.apply {
@@ -153,8 +167,8 @@ class TestDetailsActivity :
     }
 
     private fun likeTest() {
-        if (!viewModel.isSub) {
-            showBottomSheetDialog(shopNavigation.createLikeOffer(this, viewModel.discount))
+        if (!viewModel.canToggleWord) {
+            showBottomSheetDialog(createSaveLimitDialog(shopNavigation))
         } else {
             val isSaved = viewModel.toggleWord()
             binding.fabLike.showSaved(isSaved)
@@ -162,6 +176,55 @@ class TestDetailsActivity :
             if (isSaved) showSnackbar("Слово додано до обраних")
             else showSnackbar("Слово видалено з обраних")
         }
+    }
+
+    private fun reportExplanation() {
+        val text = (viewModel.explanation.value as? Explanation.Text)?.text ?: return
+        showAlert(
+            title = "Поскаржитись на відповідь?",
+            message = "Її створив AI, тому в ній може бути помилка. Надіслати відповідь нам на перевірку?",
+            positiveButton = "Поскаржитись",
+            positiveAction = { viewModel.reportExplanation(text) },
+            negativeButton = "Скасувати",
+            negativeAction = {}
+        )
+    }
+
+    private fun updateExplanation(explanation: Explanation?) = with(binding) {
+        if (explanation is Explanation.Limit) {
+            showBotLimit()
+            viewModel.onLimitShown()
+            return@with
+        }
+        // The question itself comes with its own movement
+        if (explanation != null) root.animateChanges()
+        this.explanation.show(explanation)
+        if (explanation is Explanation.Text) {
+            playSound(commonRaw.sound_message)
+            speak(this.explanation.tvWords.text)
+        }
+        if (explanation != null) scrollView.doOnNextLayout { showEndOfCard() }
+    }
+
+    /** On a small screen the words of the cat and the button are below the edge. */
+    private fun showEndOfCard() = with(binding) {
+        if (materialCardView.bottom <= scrollView.height) return@with
+        scrollView.post {
+            // While the card grows, the scroll would stop at its old edge
+            TransitionManager.endTransitions(root)
+            scrollView.smoothScrollTo(0, materialCardView.bottom)
+        }
+    }
+
+    private fun showBotLimit() {
+        Analytics.logEvent(
+            if (viewModel.isSub) Analytics.Event.BOT_LIMIT_PREM else Analytics.Event.BOT_LIMIT_DEFAULT
+        )
+        showBottomSheetDialog(BotLimitFactory {
+            if (!viewModel.isSub) {
+                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.BOT) })
+            }
+        }.createDialog())
     }
 
     private fun showSnackbar(message: String) = with(binding) {
@@ -196,6 +259,15 @@ class TestDetailsActivity :
         ) {
             updateList(it)
         }
+        explanation.observe(this@TestDetailsActivity) { updateExplanation(it) }
+        reportStatus.observe(this@TestDetailsActivity) { report ->
+            showReportResult(
+                isSent = report.isSent,
+                emailSubject = "dymka повідомити про проблему",
+                emailText = "«${report.text}»",
+                retry = { viewModel.reportExplanation(report.text) }
+            )
+        }
     }
 
     private fun showLoading() {
@@ -213,8 +285,17 @@ class TestDetailsActivity :
             root.animateChanges()
             updateTitle(data)
             fabLike.showSaved(data.isSaved)
+            btnNext.text = "Продовжити"
+            scrollView.scrollTo(0, 0)
+            updateDescription()
             speakQuestion(data)
         }
+    }
+
+    private fun updateDescription() {
+        binding.tvDescriptionCard.text = viewModel.trialNumber
+            ?.let { "Безкоштовно: запитання $it з ${TestProgressInteractor.TRIAL_SIZE}" }
+            ?: viewModel.testStatus.value?.data?.description
     }
 
     private fun updateTitle(data: BaseWordModel) = with(binding) {

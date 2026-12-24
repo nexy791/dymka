@@ -23,6 +23,10 @@ object Analytics {
             val START_GAME = Event("start_game")
             val START_WORDS = Event("start_words")
 
+            // The free questions of a closed test
+            val START_TRIAL = Event("start_trial")
+            val END_TRIAL = Event("end_trial")
+
             val START_ARTICLE = Event("start_article")
 
             val END_LESSON = Event("end_lesson")
@@ -39,6 +43,7 @@ object Analytics {
 
             val START_STRESS = Event("start_stress")
             val END_STRESS = Event("end_stress")
+            val STRESS_LIST_OPEN = Event("stress_list_open")
 
 
             val PAYWALL_OPEN = Event("paywall_open")
@@ -48,6 +53,7 @@ object Analytics {
             val BOT_OPEN_FROM_LESSON = Event("bot_open_from_lesson")
             val BOT_OPEN_FROM_LESSON_END = Event("bot_open_from_lesson_end")
             val BOT_OPEN_FROM_TEST = Event("bot_open_from_test")
+            val BOT_EXPLAIN_FROM_TEST = Event("bot_explain_from_test")
             val BOT_LIMIT_PREM = Event("bot_limit_prem")
             val BOT_LIMIT_DEFAULT = Event("bot_limit_default")
             val BOT_HINT_CLICK = Event("bot_hint_click")
@@ -62,6 +68,7 @@ object Analytics {
             val PREMIUM_OPEN = Event("premium_open")
             val PREMIUM_FROM_LESSON = Event("premium_from_lesson")
             val PREMIUM_FROM_WORDS = Event("premium_from_words")
+            val PREMIUM_FROM_TRIAL = Event("premium_from_trial")
             val PREMIUM_FROM_LIKE = Event("premium_from_like")
             val PREMIUM_FROM_GAME = Event("premium_from_game")
             val PREMIUM_FROM_BOT = Event("premium_from_bot")
@@ -83,6 +90,7 @@ object Analytics {
             val PREMIUM_BUY_FROM_LESSON = Event("premium_buy_from_lesson")
             val PREMIUM_BUY_FROM_WORDS = Event("premium_buy_from_words")
             val PREMIUM_BUY_FROM_LIKE = Event("premium_buy_from_like")
+            val PREMIUM_BUY_FROM_TRIAL = Event("premium_buy_from_trial")
             val PREMIUM_BUY_FROM_GAME = Event("premium_buy_from_game")
             val PREMIUM_BUY_FROM_BOT = Event("premium_buy_from_bot")
             val PREMIUM_BUY_FROM_USER = Event("premium_buy_from_user")
@@ -183,6 +191,8 @@ object Analytics {
             val TOPIC_DOWNLOAD_ON = Event("topic_download_on")
             val TOPIC_DOWNLOAD_OFF = Event("topic_download_off")
             val FAVORITES_OPEN = Event("favorites_open")
+            val SAVE_LIMIT = Event("save_limit")
+            val STORE_REVIEW_ASK = Event("store_review_ask")
             val NEXT_LESSON_FROM_LESSON = Event("next_lesson_from_lesson")
 
             val THEME_CHANGE = Event("theme_change")

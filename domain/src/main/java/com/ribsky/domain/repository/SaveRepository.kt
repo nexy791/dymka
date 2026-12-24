@@ -13,4 +13,7 @@ interface SaveRepository {
     fun getWordsList(): List<String>
 
     fun getWordsIds(): List<String>
+
+    /** How many words can be saved, null when there is no limit. */
+    fun getLimit(): Int?
 }

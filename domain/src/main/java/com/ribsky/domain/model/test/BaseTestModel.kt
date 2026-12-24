@@ -11,6 +11,9 @@ interface BaseTestModel {
     val hasPrem: Boolean
     val colors: Map<String, String>
 
+    /** The part of the list where the test stands. Null when the card on the server does not name it. */
+    val shelf: String? get() = null
+
     fun getPrimaryColor(): String = colors.getOrElse("primary") { "#000000" }
     fun getBackgroundColor(): String = colors.getOrElse("background") { "#000000" }
 

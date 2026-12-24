@@ -8,6 +8,7 @@ import com.ribsky.analytics.Analytics
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Resource
+import com.ribsky.domain.model.top.BlitzPlace
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.domain.usecase.blitz.BlitzInteractor
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
@@ -15,9 +16,12 @@ import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.AddTestScoreUseCase
 import com.ribsky.domain.usecase.test.GetTestContentUseCase
 import com.ribsky.domain.usecase.test.TestInteractor
+import com.ribsky.domain.usecase.top.TopInteractor
 import com.ribsky.navigation.features.TestNavigation
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.utils.Mistakes
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -32,6 +36,7 @@ class BlitzViewModel(
     private val subManager: SubManager,
     private val getDiscountUseCase: GetDiscountUseCase,
     private val saveWordInteractor: SaveWordInteractor,
+    private val topInteractor: TopInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
     sealed class Stage {
@@ -48,6 +53,13 @@ class BlitzViewModel(
 
     private val _score: MutableLiveData<Int> = MutableLiveData(0)
     val score: LiveData<Int> get() = _score
+
+    // Null while it is not known: without the internet it never will be
+    private val _place: MutableLiveData<BlitzPlace?> = MutableLiveData()
+    val place: LiveData<BlitzPlace?> get() = _place
+
+    // One request for all the rounds, it has the whole minute of the first one
+    private var ranking: Deferred<Result<Unit>>? = null
 
     /** In milliseconds. */
     private val _timeLeft: MutableLiveData<Long> = MutableLiveData(TIME)
@@ -69,13 +81,15 @@ class BlitzViewModel(
 
     // Of all the rounds since the screen was opened
     private var totalScore = 0
+    private var answersCount = 0
     private var isStreakPassed = false
     private val mistakes = Mistakes()
 
     fun getResult() = TestNavigation.Result(
         score = totalScore,
         review = mistakes.getReview(),
-        isStreakPassed = isStreakPassed
+        isStreakPassed = isStreakPassed,
+        total = answersCount
     )
 
     fun load() {
@@ -111,6 +125,8 @@ class BlitzViewModel(
     fun start() {
         if (words.isEmpty() || isRunning) return
         Analytics.logEvent(Analytics.Event.START_BLITZ)
+        loadRanking()
+        _place.value = null
         _score.value = 0
         _timeLeft.value = TIME
         _stageStatus.value = Resource.success(Stage.Running)
@@ -132,6 +148,7 @@ class BlitzViewModel(
 
     fun answer(answer: BaseWordModel.PickModel) {
         if (!isRunning) return
+        answersCount++
         if (answer.correct) {
             _score.value = (_score.value ?: 0) + 1
             totalScore++
@@ -163,10 +180,25 @@ class BlitzViewModel(
         _word.value = word.toQuestion(saveWordInteractor.isWordAdded(word.id))
     }
 
+    val canToggleWord: Boolean get() = _word.value?.let { saveWordInteractor.canToggleWord(it.id) } == true
+
     fun toggleWord(): Boolean {
         val word = _word.value ?: return false
         word.isSaved = saveWordInteractor.toggleWord(word.id)
         return word.isSaved
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun loadRanking() {
+        val isLoaded = ranking?.let { it.isActive || it.isCompleted && it.getCompleted().isSuccess } == true
+        if (!isLoaded) ranking = viewModelScope.async { topInteractor.loadBlitz() }
+    }
+
+    // The result does not wait for it
+    private fun showPlace() {
+        viewModelScope.launch {
+            if (ranking?.await()?.isSuccess == true && !isRunning) _place.value = topInteractor.getBlitzPlace()
+        }
     }
 
     private fun finish() {
@@ -174,6 +206,7 @@ class BlitzViewModel(
         val score = _score.value ?: 0
         val isNewRecord = blitzInteractor.saveScore(score)
         _stageStatus.value = Resource.success(Stage.Finished(score, isNewRecord))
+        showPlace()
     }
 
     companion object {
@@ -184,6 +217,6 @@ class BlitzViewModel(
         private const val CORRECT_ANSWER_TIME = 350L
 
         private const val TESTS_COUNT = 5
-        private val COLLECTIONS = setOf("all", TestNavigation.FAVORITES_ID)
+        private val COLLECTIONS = setOf(TestNavigation.ALL_ID, TestNavigation.FAVORITES_ID)
     }
 }

@@ -16,7 +16,23 @@
         app:navigationIcon="@drawable/ic_round_arrow_back_24"
         app:title="Обране"
         app:titleCentered="true"
-        app:titleTextAppearance="@style/ActionTitle" />
+        app:titleTextAppearance="@style/ActionTitle">
+
+        <!-- How many of the free places are taken -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textColor="@color/md_theme_light_primary"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_medium"
+            tools:text="3/5"
+            tools:visibility="visible" />
+
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <FrameLayout
         android:layout_width="match_parent"

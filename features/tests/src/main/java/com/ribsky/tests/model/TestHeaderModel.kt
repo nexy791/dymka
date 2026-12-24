@@ -7,5 +7,4 @@ data class TestHeaderModel(
     val totalStressCount: Int,
     val savedWordsCount: Int,
     val savedStressCount: Int,
-    val isSavedOpen: Boolean,
 )

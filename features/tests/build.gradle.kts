@@ -20,4 +20,5 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":billing"))
     implementation(project(":dialogs"))
+    implementation("com.google.android.play:review:2.0.2")
 }

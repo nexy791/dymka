@@ -9,13 +9,16 @@ import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Event
 import com.ribsky.core.Resource
 import com.ribsky.core.mapper.ResultMapper.Companion.asResource
+import com.ribsky.domain.model.mistake.MistakesModel
 import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.test.WrongAnswer
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.domain.repository.ExplainRepository
 import com.ribsky.domain.usecase.bot.ExplainMistakeUseCase
+import com.ribsky.domain.usecase.bot.GetBotLimitUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
+import com.ribsky.domain.usecase.mistakes.MistakesInteractor
 import com.ribsky.domain.usecase.moderation.ModerationInteractor
 import com.ribsky.domain.usecase.save.SaveWordInteractor
 import com.ribsky.domain.usecase.score.AddTestScoreUseCase
@@ -25,6 +28,7 @@ import com.ribsky.domain.usecase.test.TestProgressInteractor
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.navigation.features.toMistakes
 import com.ribsky.test.model.WordModel
 import com.ribsky.test.utils.Mistakes
 import kotlinx.coroutines.Job
@@ -37,10 +41,12 @@ class TestDetailsViewModel(
     private val subManager: SubManager,
     private val addTestScoreUseCase: AddTestScoreUseCase,
     private val saveWordInteractor: SaveWordInteractor,
+    private val mistakesInteractor: MistakesInteractor,
     private val testInteractor: TestInteractor,
     private val getDiscountUseCase: GetDiscountUseCase,
     private val testProgressInteractor: TestProgressInteractor,
     private val explainMistakeUseCase: ExplainMistakeUseCase,
+    private val getBotLimitUseCase: GetBotLimitUseCase,
     private val moderationInteractor: ModerationInteractor,
 ) : BaseViewModel(subManager, getDiscountUseCase) {
 
@@ -107,13 +113,17 @@ class TestDetailsViewModel(
     /** The last free question is answered. */
     val isTrialOver: Boolean get() = isTrial && isAnswered && trialLeft == 0
 
-    fun getResult() = TestNavigation.Result(
-        score = score,
-        review = mistakes.getReview(),
-        isStreakPassed = isStreakPassed,
-        total = answersCount,
-        isTrialOver = isTrialOver
-    )
+    fun getResult(): TestNavigation.Result {
+        val review = mistakes.getReview()
+        review?.let { mistakesInteractor.save(it.toMistakes(MistakesModel.Source.TEST, _testStatus.value?.data?.title.orEmpty())) }
+        return TestNavigation.Result(
+            score = score,
+            review = review,
+            isStreakPassed = isStreakPassed,
+            total = answersCount,
+            isTrialOver = isTrialOver
+        )
+    }
 
     fun addMistake(answer: BaseWordModel.PickModel) {
         saveAnswer(isCorrect = false)
@@ -152,6 +162,9 @@ class TestDetailsViewModel(
     }
 
     private fun BotNavigation.Mistake.toWrongAnswer() = WrongAnswer(task, options, picked, correct)
+
+    /** How many times a day the cat answers, here and in the chat. */
+    val dailyAnswers: Int get() = getBotLimitUseCase.invoke().daily
 
     /** The sheet about the limit is closed. */
     fun onLimitShown() {

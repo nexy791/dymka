@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The size of BodyLarge, the blurred slide draws the same text by itself -->
+    <dimen name="article_text">16sp</dimen>
+    <!-- On a wide screen the buttons are in the middle, under the text -->
+    <dimen name="article_buttons_end">16dp</dimen>
+    <!-- On its side a tablet has no place for a big picture and a text under it -->
+    <dimen name="article_picture_max">640dp</dimen>
+</resources>

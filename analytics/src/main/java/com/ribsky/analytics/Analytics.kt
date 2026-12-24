@@ -28,6 +28,12 @@ object Analytics {
             val END_TRIAL = Event("end_trial")
 
             val START_ARTICLE = Event("start_article")
+            val END_ARTICLE = Event("end_article")
+            val ARTICLE_SAVE = Event("article_save")
+            val ARTICLE_CLOSED_SLIDE = Event("article_closed_slide")
+            val ARTICLE_TO_TEST = Event("article_to_test")
+            val ARTICLE_TO_NEXT = Event("article_to_next")
+            val ARTICLE_FROM_TOPIC = Event("article_from_topic")
 
             val END_LESSON = Event("end_lesson")
 
@@ -57,6 +63,9 @@ object Analytics {
             val BOT_LIMIT_PREM = Event("bot_limit_prem")
             val BOT_LIMIT_DEFAULT = Event("bot_limit_default")
             val BOT_HINT_CLICK = Event("bot_hint_click")
+            val BOT_MISTAKES_SHOW = Event("bot_mistakes_show")
+            val BOT_MISTAKES_CLICK = Event("bot_mistakes_click")
+            val BOT_LIMIT_LESSON = Event("bot_limit_lesson")
             val BOT_ANSWER = Event("bot_answer")
             val BOT_QUESTION = Event("bot_question")
             val BOT_ANSWER_ERROR = Event("bot_answer_error")

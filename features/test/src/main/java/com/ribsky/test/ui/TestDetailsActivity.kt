@@ -35,7 +35,6 @@ import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.dialogs.factory.bot.BotLimitFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
-import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.domain.model.word.BaseWordModel
 import com.ribsky.domain.usecase.test.TestProgressInteractor
@@ -220,11 +219,14 @@ class TestDetailsActivity :
         Analytics.logEvent(
             if (viewModel.isSub) Analytics.Event.BOT_LIMIT_PREM else Analytics.Event.BOT_LIMIT_DEFAULT
         )
-        showBottomSheetDialog(BotLimitFactory {
-            if (!viewModel.isSub) {
-                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.BOT) })
-            }
-        }.createDialog())
+        showBottomSheetDialog(
+            BotLimitFactory(
+                daily = viewModel.dailyAnswers,
+                left = 0,
+                isPremium = viewModel.isSub,
+                onPremium = { shopNavigation.open(this, ShopSource.BOT) }
+            ).createDialog()
+        )
     }
 
     private fun showSnackbar(message: String) = with(binding) {

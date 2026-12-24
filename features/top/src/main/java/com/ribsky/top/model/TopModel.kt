@@ -9,6 +9,7 @@ data class TopModel(
     val topModel: BaseTopModel,
     var position: Int,
     var type: ViewType,
+    val goal: TopGoal? = null,
 ) : BaseTopModel by topModel {
 
     /** What the ranking counts. */

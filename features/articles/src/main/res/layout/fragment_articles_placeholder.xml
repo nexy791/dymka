@@ -65,34 +65,25 @@
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
-        android:layout_marginTop="32dp"
         android:layout_height="match_parent"
+        android:layout_marginTop="48dp"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:paddingHorizontal="2dp">
 
         <include
-            layout="@layout/item_article_placeholder"
+            layout="@layout/item_article_placeholder_row"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
+            android:layout_height="wrap_content" />
 
         <include
-            layout="@layout/item_article_placeholder"
+            layout="@layout/item_article_placeholder_row"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
+            android:layout_height="wrap_content" />
 
         <include
-            layout="@layout/item_article_placeholder"
+            layout="@layout/item_article_placeholder_row"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
-
-        <include
-            layout="@layout/item_article_placeholder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
+            android:layout_height="wrap_content" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

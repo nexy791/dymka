@@ -2,10 +2,12 @@ package com.ribsky.bot.adapter.chat
 
 import android.view.ViewGroup
 import com.ribsky.bot.R
+import com.ribsky.bot.adapter.chat.holder.ChatOfferViewHolder
 import com.ribsky.bot.adapter.chat.holder.ChatTextFromUserViewHolder
 import com.ribsky.bot.adapter.chat.holder.ChatTextLoadingViewHolder
 import com.ribsky.bot.adapter.chat.holder.ChatTextViewHolder
 import com.ribsky.bot.adapter.chat.holder.base.BaseViewHolder
+import com.ribsky.bot.databinding.ItemChatOfferBinding
 import com.ribsky.bot.databinding.ItemChatTextBotBinding
 import com.ribsky.bot.databinding.ItemChatTextUserBinding
 import com.ribsky.bot.model.ChatModel
@@ -17,9 +19,10 @@ import com.ribsky.common.ui.recycler.itemCallback
 
 class ChatAdapter(
     private val photo: String,
+    private val onQuestionClick: (ChatModel.Question) -> Unit = {},
     private val callback: OnChatClickListener,
 ) : BubbleAdapter<ChatModel, BaseViewHolder<ChatModel>>(
-    itemCallback({ it.id }, { it.id }),
+    itemCallback({ it.id }, { (it as? ChatModel.Offer)?.questions ?: it.id }),
     { it is ChatTextLoadingViewHolder }
 ) {
 
@@ -31,6 +34,7 @@ class ChatAdapter(
         when (viewType) {
             R.layout.item_chat_text_user -> ChatTextFromUserViewHolder(parent.inflateItem(ItemChatTextUserBinding::inflate))
             R.layout.item_chat_text_bot -> ChatTextViewHolder(parent.inflateItem(ItemChatTextBotBinding::inflate))
+            R.layout.item_chat_offer -> ChatOfferViewHolder(parent.inflateItem(ItemChatOfferBinding::inflate), onQuestionClick)
             commonLayout.item_chat_typing -> ChatTextLoadingViewHolder(parent.inflateItem(ItemChatTypingBinding::inflate))
             else -> error("Unknown type")
         }
@@ -45,6 +49,7 @@ class ChatAdapter(
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is ChatModel.User -> R.layout.item_chat_text_user
         is ChatModel.Bot -> R.layout.item_chat_text_bot
+        is ChatModel.Offer -> R.layout.item_chat_offer
         is ChatModel.Loading -> commonLayout.item_chat_typing
         else -> error("Unknown type")
     }

@@ -26,17 +26,10 @@ class BotRepositoryImpl(
 
     override fun getTotalAnswers(): Int = storage[KEY_TOTAL_ANSWERS] ?: 0
 
-    override fun getAvailableAnswers(): Int {
-        val dailyAnswers = dailyAnswers
-        val limit = when {
-            subManager.isSub() -> MAX_PREMIUM_ANSWERS
-            // All the answers were today, so it is the first day with the bot
-            getTotalAnswers() == dailyAnswers -> MAX_FIRST_DAY_ANSWERS
-            else -> MAX_REGULAR_ANSWERS
-        }
-        // After the end of a subscription more answers may be used than the free limit has
-        return (limit - dailyAnswers).coerceAtLeast(0)
-    }
+    // After the end of a subscription more answers may be used than the free limit has
+    override fun getAvailableAnswers(): Int = (getDailyLimit() - dailyAnswers).coerceAtLeast(0)
+
+    override fun getDailyLimit(): Int = if (subManager.isSub()) MAX_PREMIUM_ANSWERS else MAX_REGULAR_ANSWERS
 
     override fun incrementAnswers() {
         val totalAnswers = getTotalAnswers() + 1
@@ -59,8 +52,7 @@ class BotRepositoryImpl(
 
     companion object {
         // Answers a day, the server has the same limits: functions/index.js
-        const val MAX_FIRST_DAY_ANSWERS = 20
-        const val MAX_REGULAR_ANSWERS = 5
+        const val MAX_REGULAR_ANSWERS = 10
         const val MAX_PREMIUM_ANSWERS = 500
 
         val KEY_TOTAL_ANSWERS = intPreferencesKey("total_answers")

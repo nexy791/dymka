@@ -13,4 +13,7 @@ data class ArticleApiModel(
     val categories: List<String> = emptyList(),
     val image: String = "",
     val hasPrem: Boolean = false,
+    // Both came later, the server may have none of them
+    val testId: String? = null,
+    val paragraphId: String? = null,
 )

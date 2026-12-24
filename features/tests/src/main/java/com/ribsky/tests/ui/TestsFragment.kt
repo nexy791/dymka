@@ -135,8 +135,7 @@ class TestsFragment :
     }
 
     private fun createMistake(mistake: BotNavigation.Mistake, onOffer: () -> Unit) = ResultMistake(
-        // The most usual task says nothing in a list
-        question = mistake.task.substringAfter("правильний варіант — "),
+        question = mistake.question,
         answer = mistake.correct,
         isSaved = { mistake.wordId?.let(viewModel::isWordSaved) == true },
         onLike = mistake.wordId?.let { id ->

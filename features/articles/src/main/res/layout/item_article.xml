@@ -5,113 +5,85 @@
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_margin="6dp"
     android:stateListAnimator="@animator/press_scale"
-    android:layout_margin="8dp"
     app:cardCornerRadius="16dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="72dp">
+        android:layout_height="wrap_content">
 
         <ImageView
             android:id="@+id/imageView"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            app:layout_constraintDimensionRatio="1280:720"
+            app:layout_constraintDimensionRatio="4:3"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:src="@tools:sample/avatars"
-            android:importantForAccessibility="no" />
-        
-        <ImageView
-            android:id="@+id/ic_next"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_margin="16dp"
-            android:src="@drawable/ic_round_navigate_next_24"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/white"
-            android:importantForAccessibility="no" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/tv_description"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-            app:fontFamily="@font/e_ukraine_regular"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_title"
-            app:layout_constraintVertical_bias="0"
-            tools:text="Що це таке" />
-
+            tools:src="@tools:sample/avatars" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
+            android:gravity="top"
+            android:minHeight="60dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurface"
             app:fontFamily="@font/e_ukraine_medium"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@+id/imageView"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/imageView"
-            tools:text="Урок 1 33" />
+            tools:text="🏠 Домашній суржик: 19 замін" />
 
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_dev"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="56dp"
+        <!-- The marks of the card, the last one is always in the corner -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            android:padding="0dp"
-            app:cornerRadius="16dp"
-            app:icon="@drawable/ic_outline_draw_24"
-            app:iconGravity="textStart"
-            app:iconPadding="0dp"
-            app:iconSize="21dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/btn_prem"
-            app:layout_constraintTop_toBottomOf="@+id/tv_description"
-            android:clickable="false"
-            android:focusable="false"
-            android:contentDescription="У розробці" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_prem"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="56dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            android:padding="0dp"
-            app:backgroundTint="#2c3377"
-            app:cornerRadius="16dp"
-            app:icon="@drawable/ic_round_hotel_class_24"
-            app:iconGravity="textStart"
-            app:iconPadding="0dp"
-            app:iconSize="21dp"
-            app:iconTint="#f0be45"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_description"
-            android:clickable="false"
-            android:focusable="false"
-            android:contentDescription="Преміум" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/iv_read"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_margin="4dp"
+                android:background="@drawable/article_read"
+                android:contentDescription="Прочитано"
+                android:src="@drawable/ic_round_check_circle_24"
+                app:tint="@color/blue" />
+
+            <ImageView
+                android:id="@+id/iv_dev"
+                android:layout_width="40dp"
+                android:layout_height="26dp"
+                android:layout_margin="4dp"
+                android:background="@drawable/article_badge"
+                android:contentDescription="У розробці"
+                android:paddingVertical="4dp"
+                android:src="@drawable/ic_outline_draw_24"
+                app:tint="@color/white" />
+
+            <ImageView
+                android:id="@+id/iv_prem"
+                android:layout_width="40dp"
+                android:layout_height="26dp"
+                android:layout_margin="4dp"
+                android:background="@drawable/article_badge"
+                android:contentDescription="Преміум"
+                android:paddingVertical="4dp"
+                android:src="@drawable/ic_round_hotel_class_24"
+                app:tint="#f0be45" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

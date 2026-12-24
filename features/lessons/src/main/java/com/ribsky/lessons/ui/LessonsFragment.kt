@@ -48,6 +48,7 @@ import com.ribsky.lessons.dialogs.free.FreeLessonSheet
 import com.ribsky.lessons.dialogs.info.LessonInfoDialog
 import com.ribsky.lessons.model.LessonResult
 import com.ribsky.lessons.model.StarModel
+import com.ribsky.lessons.ui.sheets.createSheetsAdapter
 import com.ribsky.navigation.features.BetaNavigation
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.LessonNavigation
@@ -244,6 +245,8 @@ class LessonsFragment :
     private fun initRecycler() = with(binding.recyclerView) {
         layoutManager = LinearLayoutManager(activity)
         limitContentWidth()
+        // Above the notes: their row ends with the title of the lessons
+        this@LessonsFragment.adapter?.addAdapter(2, createSheetsAdapter(paragraphId))
         adapter = this@LessonsFragment.adapter
     }
 

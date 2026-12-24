@@ -15,6 +15,9 @@ val botDi = module {
             addBotScoreUseCase = get(),
             canBotReplyUseCase = get(),
             getBotScoreForTodayUseCase = get(),
+            getBotLimitUseCase = get(),
+            mistakesInteractor = get(),
+            addNoteUseCase = get(),
             getDiscountUseCase = get(),
             moderationInteractor = get(),
         )

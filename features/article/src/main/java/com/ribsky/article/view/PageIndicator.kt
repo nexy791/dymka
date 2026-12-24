@@ -28,6 +28,13 @@ class PageIndicator @JvmOverloads constructor(
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val ringPaint = Paint(fillPaint).apply { style = Paint.Style.STROKE }
 
+    /** The pages that the pager does not have yet: the closed slides of a Premium article. */
+    var closedCount = 0
+        set(value) {
+            field = value
+            updateCount()
+        }
+
     private var pager: ViewPager2? = null
     private var count = 0
     private var position = 0f
@@ -37,7 +44,7 @@ class PageIndicator @JvmOverloads constructor(
 
     init {
         onTap {
-            pager?.currentItem = (touchX / width * count).toInt().coerceIn(0, count - 1)
+            pager?.currentItem = (touchX / width * count).toInt().coerceIn(0, count - 1 - closedCount)
         }
         // A click without a touch has no position: keyboard and TalkBack use the pager itself
         isFocusable = false
@@ -60,7 +67,7 @@ class PageIndicator @JvmOverloads constructor(
     }
 
     private fun updateCount() {
-        count = pager?.adapter?.itemCount ?: 0
+        count = pager?.adapter?.itemCount?.let { if (it > 0) it + closedCount else 0 } ?: 0
         requestLayout()
         invalidate()
     }

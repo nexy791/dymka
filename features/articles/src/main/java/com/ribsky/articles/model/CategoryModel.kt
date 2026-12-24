@@ -8,6 +8,7 @@ data class CategoryModel(
     enum class Type {
         ALL,
         SAVED,
+        UNREAD,
         OTHER
     }
 
@@ -18,11 +19,14 @@ data class CategoryModel(
                 type = Type.ALL,
                 selected = true
             ),
-//            CategoryModel(
-//                name = "⭐\uFE0F Збережені",
-//                type = Type.SAVED,
-//                selected = false
-//            )
+            CategoryModel(
+                name = "❤️ Збережені",
+                type = Type.SAVED
+            ),
+            CategoryModel(
+                name = "Непрочитані",
+                type = Type.UNREAD
+            )
         )
     }
 

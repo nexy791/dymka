@@ -9,4 +9,6 @@ class ArticleModel(
     override val description: String,
     override val content: String,
     override val hasPrem: Boolean,
+    override val testId: String? = null,
+    override val paragraphId: String? = null,
 ) : BaseArticleModel

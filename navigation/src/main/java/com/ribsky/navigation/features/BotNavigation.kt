@@ -34,7 +34,11 @@ interface BotNavigation : NavigationWithParams<Context, BotNavigation.Params> {
         val correct: String,
         /** Only a word of a test has it, so the word can be saved. */
         val wordId: String? = null,
-    ) : Parcelable
+    ) : Parcelable {
+
+        /** The most usual task says nothing in a list. */
+        val question: String get() = task.substringAfter("правильний варіант — ")
+    }
 
     companion object {
         const val PARAM = "param"

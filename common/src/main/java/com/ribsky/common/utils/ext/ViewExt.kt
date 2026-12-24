@@ -149,6 +149,11 @@ class ViewExt {
 
         fun Int.formatQuestions(): String = plural("запитання", "запитання", "запитань")
 
+        fun Int.formatSlides(): String = plural("слайд", "слайди", "слайдів")
+
+        /** Not after a verb: 1 зірка, but [formatStars] is for "отримати 1 зірку". */
+        fun Int.formatStarsCount(): String = plural("зірка", "зірки", "зірок")
+
         fun Fragment.showBottomSheetDialog(dialog: BottomSheetDialogFragment) {
             activity?.let { a ->
                 (a as? AppCompatActivity?)?.showBottomSheetDialog(dialog)

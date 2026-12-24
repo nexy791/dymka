@@ -32,7 +32,6 @@ import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.ui.recycler.ChatLayoutManager
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.withSpokenStress
-import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showReportResult
 import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
@@ -48,14 +47,17 @@ import com.ribsky.common.utils.sound.SoundHelper.playSound
 import com.ribsky.common.utils.theme.ChatTextSize.applyTextSize
 import com.ribsky.core.Resource
 import com.ribsky.dialogs.base.ListDialog
-import com.ribsky.dialogs.factory.bot.BotInfoFactory
+import com.ribsky.dialogs.factory.bot.BotInfoSheet
 import com.ribsky.dialogs.factory.bot.BotLimitFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorDialog
 import com.ribsky.dialogs.factory.message.MessageActionFactory
+import com.ribsky.dialogs.factory.notes.NoteAddFactory
+import com.ribsky.dialogs.factory.notes.NoteLimitFactory
 import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
 import com.ribsky.domain.repository.TextSizeRepository
 import com.ribsky.navigation.features.BotNavigation
+import com.ribsky.navigation.features.MainNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
 import com.ribsky.navigation.features.ShopNavigation
 import com.ribsky.navigation.features.ShopSource
@@ -71,6 +73,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
     private val shopNavigation: ShopNavigation by inject()
     private val shareMessageNavigation: ShareMessageNavigation by inject()
     private val textSizeRepository: TextSizeRepository by inject()
+    private val mainNavigation: MainNavigation by inject()
 
     private var adapter: ChatAdapter? = null
     private var replyAdapter: ReplyAdapter? = null
@@ -118,18 +121,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
             setPremium(viewModel.isSub)
         }
         ivBack.onTap { onBackPressedDispatcher.onBackPressed() }
-        ivInfo.onTap {
-            showBottomSheetDialog(
-                BotInfoFactory(
-                    positiveButtonCallback = {
-                        sendEmail(
-                            subject = "Питання dymka",
-                            text = "",
-                        )
-                    },
-                ).createDialog()
-            )
-        }
+        ivInfo.onTap { showBottomSheetDialog(BotInfoSheet()) }
     }
 
     private val isAudio get() = binding.etName.text.isNullOrBlank()
@@ -226,15 +218,24 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         }
     }
 
-    private fun showLimitDialog() = showBottomSheetDialog(
-        BotLimitFactory(
-            positiveButtonCallback = {
-                if (!viewModel.isSub) {
-                    showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this@BotActivity, ShopSource.BOT) })
-                }
-            }
-        ).createDialog()
-    )
+    private fun showLimitDialog() {
+        val limit = viewModel.limit
+        showBottomSheetDialog(
+            BotLimitFactory(
+                daily = limit.daily,
+                left = limit.left,
+                isPremium = viewModel.isSub,
+                onLesson = {
+                    Analytics.logEvent(Analytics.Event.BOT_LIMIT_LESSON)
+                    mainNavigation.navigate(this)
+                },
+                onPremium = { openShop(ShopSource.BOT) }
+            ).createDialog()
+        )
+    }
+
+    private fun openShop(source: ShopSource) =
+        showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, source) })
 
     private fun clearEditText() {
         binding.etName.setText("")
@@ -245,7 +246,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         getUser()
         userStatus.observeResource(this@BotActivity, onError = { showErrorAndFinish(it) }) {
             initAdapterAndRecycler(it.image)
-            loadChat()
+            loadChat(hasQuestion = messageQuestion != null)
             getScore()
             binding.emptyView.isGone = true
         }
@@ -328,9 +329,14 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
     }
 
     private fun speakNewMessage(message: ChatModel?) {
-        if (message !is ChatModel.Bot || message.id == spokenId) return
+        if (message == null || message.id == spokenId) return
+        val text = when (message) {
+            is ChatModel.Bot -> message.message.parseAsHtml().withSpokenStress()
+            is ChatModel.Offer -> message.message
+            else -> return
+        }
         spokenId = message.id
-        speak(message.message.parseAsHtml().withSpokenStress())
+        speak(text)
     }
 
     private fun initAdapterAndRecycler(photo: String) {
@@ -340,7 +346,10 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
 
     private fun initAdapter(photo: String) {
         adapter = ChatAdapter(
-            photo
+            photo,
+            onQuestionClick = {
+                if (viewModel.isBotCanReply) viewModel.sendQuestion(it) else showLimit()
+            }
         ) { text, id ->
             showSmsDialog(text, id)
         }
@@ -363,26 +372,35 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         }
     }
 
-    private fun showSmsDialog(text: String, id: Int) {
-        val text = text.parseAsHtml().toString()
-        var actions = listOf(
+    private fun showSmsDialog(html: String, id: Int) {
+        val text = html.parseAsHtml().toString()
+        val actions = listOfNotNull(
             ListDialog.Item("\uD83D\uDCE3 Поділитися") {
                 shareMessageNavigation.navigate(this, ShareMessageNavigation.Params(text))
             },
-            ListDialog.Item("\uD83D\uDCDD Скопіювати") {
+            ListDialog.Item("\uD83D\uDCDD В конспект") { addNote(html) }.takeIf { viewModel.isAnswer(id) },
+            ListDialog.Item("✏️ Скопіювати") {
                 copy(text)
             },
             ListDialog.Item("\uD83D\uDC08 Поскаржитись") {
                 viewModel.reportAnswer(text)
-            })
-
-        if (id !in 0..3) {
-            actions = actions + ListDialog.Item("\uD83D\uDDD1 Видалити") {
+            },
+            ListDialog.Item("\uD83D\uDDD1 Видалити") {
                 viewModel.deleteMessage(id)
-            }
-        }
-
+            }.takeIf { id !in 0..3 }
+        )
         showBottomSheetDialog(MessageActionFactory(actions).createDialog())
+    }
+
+    private fun addNote(note: String) = viewModel.addNote(note) { isAdded ->
+        Analytics.logEvent(if (isAdded) Analytics.Event.NOTES_ADD else Analytics.Event.NOTES_LIMIT)
+        showBottomSheetDialog(
+            if (isAdded) {
+                NoteAddFactory().createDialog()
+            } else {
+                NoteLimitFactory(onConfirm = {}, onDismiss = { openShop(ShopSource.NOTES) }).createDialog()
+            }
+        )
     }
 
     private fun initRecycler() = with(binding) {

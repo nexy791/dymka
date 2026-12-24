@@ -2,6 +2,7 @@ package com.ribsky.dymka.di
 
 import com.ribsky.core.storage.Storage
 import com.ribsky.data.repository.ActiveRepositoryImpl
+import com.ribsky.data.repository.ArticleMarksRepositoryImpl
 import com.ribsky.data.repository.ArticleRepositoryImpl
 import com.ribsky.data.repository.BestWordRepositoryImpl
 import com.ribsky.data.repository.BioRepositoryImpl
@@ -16,6 +17,7 @@ import com.ribsky.data.repository.FreeHelpRepositoryImpl
 import com.ribsky.data.repository.FreeLessonRepositoryImpl
 import com.ribsky.data.repository.LessonProgressRepositoryImpl
 import com.ribsky.data.repository.LessonRepositoryImpl
+import com.ribsky.data.repository.MistakesRepositoryImpl
 import com.ribsky.data.repository.ModerationRepositoryImpl
 import com.ribsky.data.repository.NotesRepositoryImpl
 import com.ribsky.data.repository.OfflineRepositoryImpl
@@ -53,6 +55,7 @@ import com.ribsky.data.service.online.top.TopServiceImpl
 import com.ribsky.data.service.user.UserService
 import com.ribsky.data.service.user.UserServiceImpl
 import com.ribsky.domain.repository.ActiveRepository
+import com.ribsky.domain.repository.ArticleMarksRepository
 import com.ribsky.domain.repository.ArticleRepository
 import com.ribsky.domain.repository.AuthRepository
 import com.ribsky.domain.repository.BestWordRepository
@@ -68,6 +71,7 @@ import com.ribsky.domain.repository.FreeHelpRepository
 import com.ribsky.domain.repository.FreeLessonRepository
 import com.ribsky.domain.repository.LessonProgressRepository
 import com.ribsky.domain.repository.LessonRepository
+import com.ribsky.domain.repository.MistakesRepository
 import com.ribsky.domain.repository.ModerationRepository
 import com.ribsky.domain.repository.NotesRepository
 import com.ribsky.domain.repository.OfflineRepository
@@ -311,6 +315,18 @@ val dataDi = module {
     single<TimeService> {
         TimeServiceImpl(
             storage = get(),
+        )
+    }
+
+    single<ArticleMarksRepository> {
+        ArticleMarksRepositoryImpl(
+            storage = get()
+        )
+    }
+
+    single<MistakesRepository> {
+        MistakesRepositoryImpl(
+            storage = get()
         )
     }
 

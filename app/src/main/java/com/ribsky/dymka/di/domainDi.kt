@@ -4,6 +4,8 @@ import com.ribsky.domain.usecase.active.AddActiveLessonUseCase
 import com.ribsky.domain.usecase.active.AddActiveLessonUseCaseImpl
 import com.ribsky.domain.usecase.active.GetActiveLessonsUseCase
 import com.ribsky.domain.usecase.active.GetActiveLessonsUseCaseImpl
+import com.ribsky.domain.usecase.article.ArticleMarksInteractor
+import com.ribsky.domain.usecase.article.ArticleMarksInteractorImpl
 import com.ribsky.domain.usecase.article.GetArticleContentUseCase
 import com.ribsky.domain.usecase.article.GetArticleContentUseCaseImpl
 import com.ribsky.domain.usecase.article.GetArticleUseCase
@@ -58,6 +60,8 @@ import com.ribsky.domain.usecase.bot.CanBotReplyUseCase
 import com.ribsky.domain.usecase.bot.CanBotReplyUseCaseImpl
 import com.ribsky.domain.usecase.bot.ExplainMistakeUseCase
 import com.ribsky.domain.usecase.bot.ExplainMistakeUseCaseImpl
+import com.ribsky.domain.usecase.bot.GetBotLimitUseCase
+import com.ribsky.domain.usecase.bot.GetBotLimitUseCaseImpl
 import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCase
 import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCaseImpl
 import com.ribsky.domain.usecase.clear.ClearDataUseCase
@@ -82,6 +86,8 @@ import com.ribsky.domain.usecase.lesson.LessonProgressInteractor
 import com.ribsky.domain.usecase.lesson.LessonProgressInteractorImpl
 import com.ribsky.domain.usecase.lesson.NextLessonInteractor
 import com.ribsky.domain.usecase.lesson.NextLessonInteractorImpl
+import com.ribsky.domain.usecase.mistakes.MistakesInteractor
+import com.ribsky.domain.usecase.mistakes.MistakesInteractorImpl
 import com.ribsky.domain.usecase.moderation.ModerationInteractor
 import com.ribsky.domain.usecase.moderation.ModerationInteractorImpl
 import com.ribsky.domain.usecase.notes.AddNoteUseCase
@@ -322,6 +328,24 @@ val domainUi = module {
     factory<AddBotScoreUseCase> {
         AddBotScoreUseCaseImpl(
             botRepository = get()
+        )
+    }
+
+    factory<GetBotLimitUseCase> {
+        GetBotLimitUseCaseImpl(
+            botRepository = get()
+        )
+    }
+
+    factory<ArticleMarksInteractor> {
+        ArticleMarksInteractorImpl(
+            articleMarksRepository = get()
+        )
+    }
+
+    factory<MistakesInteractor> {
+        MistakesInteractorImpl(
+            mistakesRepository = get()
         )
     }
 

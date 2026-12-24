@@ -17,6 +17,8 @@ class ArticleMapperImpl : ArticleMapper {
             image = input.image,
             content = input.content,
             hasPrem = input.hasPrem,
+            testId = input.testId?.ifBlank { null },
+            paragraphId = input.paragraphId?.ifBlank { null },
         )
     }
 }

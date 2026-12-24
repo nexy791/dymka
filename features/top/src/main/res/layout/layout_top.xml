@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/materialCardView2"
     style="@style/Widget.Material3.CardView.Outlined"
     android:layout_width="match_parent"
@@ -19,6 +20,24 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
+        <!-- Only in the ranking. Two digits fit into the least width, so all photos stay in one line -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_place"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:minWidth="36dp"
+            android:paddingEnd="8dp"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_bold"
+            app:layout_constraintBottom_toBottomOf="@+id/iv_account"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/iv_account"
+            tools:ignore="RtlSymmetry"
+            tools:text="12"
+            tools:visibility="visible" />
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_account"
@@ -26,7 +45,7 @@
             android:layout_height="56dp"
             android:scaleType="centerCrop"
             android:src="@drawable/cat"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/tv_place"
             app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/CircleImage"
             android:importantForAccessibility="no" />
@@ -42,25 +61,10 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-            app:layout_constraintBottom_toTopOf="@+id/tv_description"
+            app:layout_constraintBottom_toBottomOf="@+id/iv_account"
             app:layout_constraintEnd_toStartOf="@+id/btn_place"
             app:layout_constraintStart_toEndOf="@+id/iv_account"
-            app:layout_constraintTop_toTopOf="@+id/iv_account"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/tv_description"
-            android:layout_width="wrap_content"
-            android:visibility="gone"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            app:fontFamily="@font/e_ukraine_medium"
-            android:text=""
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            app:layout_constraintBottom_toBottomOf="@+id/iv_account"
-            app:layout_constraintStart_toEndOf="@+id/iv_account"
-            app:layout_constraintTop_toBottomOf="@+id/tv_name" />
-
+            app:layout_constraintTop_toTopOf="@+id/iv_account" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_place"

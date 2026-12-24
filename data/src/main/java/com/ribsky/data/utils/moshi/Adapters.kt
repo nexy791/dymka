@@ -2,6 +2,7 @@ package com.ribsky.data.utils.moshi
 
 import com.ribsky.data.model.BestWordApiModel
 import com.ribsky.data.model.LessonProgressApiModel
+import com.ribsky.data.model.MistakesApiModel
 import com.ribsky.data.model.PromoApiModel
 import com.ribsky.data.model.UserApiModel
 import com.ribsky.data.model.WordApiModel
@@ -21,6 +22,8 @@ object Adapters {
     val words = adapterList<WordApiModel>()
 
     val saved = adapterList<String>()
+
+    val mistakes = adapter<MistakesApiModel>()
 
     val bestWords = adapterList<BestWordApiModel>()
 

@@ -33,14 +33,26 @@
         android:id="@+id/indicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="8dp"
         app:layout_constrainedWidth="true"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btn_save"
         app:layout_constraintHorizontal_bias="1"
         app:layout_constraintStart_toEndOf="@+id/btn_back"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/btn_save"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="4dp"
+        android:contentDescription="Зберегти добірку"
+        android:scaleType="center"
+        android:src="@drawable/ic_round_favorite_border_24"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/white" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_nav"
@@ -56,26 +68,113 @@
         tools:ignore="SpeakableTextPresentCheck"
         android:contentDescription="Дії з добіркою" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_next"
-        style="@style/Widget.Material3.Button.TonalButton.Icon"
+    <!-- One button on every slide, two at the end of the article and on the closed slide -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/container_buttons"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        app:fontFamily="@font/e_ukraine_regular"
-        android:text="Продовжити"
-        android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
-        android:textColor="@color/md_theme_light_onPrimary"
-        app:icon="@drawable/ic_round_navigate_next_24"
-        app:iconGravity="end"
-        app:iconSize="24dp"
-        app:iconTint="@color/md_theme_light_onPrimary"
+        android:layout_marginEnd="@dimen/article_buttons_end"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="@+id/fab_nav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/fab_nav"
-        app:layout_constraintTop_toTopOf="@+id/fab_nav"
-        tools:ignore="SpeakableTextPresentCheck" />
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_next"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:text="Далі"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/md_theme_light_onPrimary"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:icon="@drawable/ic_round_navigate_next_24"
+            app:iconGravity="end"
+            app:iconSize="24dp"
+            app:iconTint="@color/md_theme_light_onPrimary"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_test"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:text="Тест"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/md_theme_light_onPrimary"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:icon="@drawable/ic_round_navigate_next_24"
+            app:iconGravity="end"
+            app:iconSize="24dp"
+            app:iconTint="@color/md_theme_light_onPrimary"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_premium"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:text="Ще 5 слайдів — у Преміумі ⭐"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/white"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:backgroundTint="@color/indigo"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_next_article"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:text="Наступна"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/white"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:rippleColor="@color/white"
+            app:strokeColor="@color/white"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_other"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:text="До інших добірок"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/white"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:rippleColor="@color/white"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/circularProgressBar"

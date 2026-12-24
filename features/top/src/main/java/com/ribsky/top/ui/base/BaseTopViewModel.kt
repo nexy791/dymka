@@ -10,6 +10,7 @@ import com.ribsky.domain.exceptions.Exceptions
 import com.ribsky.domain.model.top.BaseTopModel
 import com.ribsky.domain.usecase.time.GetLastTimeUseCase
 import com.ribsky.domain.usecase.user.GetUserUseCase
+import com.ribsky.top.model.TopGoal
 import com.ribsky.top.model.TopModel
 import kotlinx.coroutines.launch
 
@@ -37,7 +38,7 @@ abstract class BaseTopViewModel(
             if (result.isSuccess) {
                 val model = TopModel(result.data!!, 0, type)
                 val place = calculatePlace(model)
-                val user = model.copy(position = place)
+                val user = model.copy(position = place).let { it.copy(goal = TopGoal.find(users!!, it)) }
                 _userStatus.value = Resource.success(user)
             } else {
                 _userStatus.value = Resource.error(Exceptions.UnknownException())

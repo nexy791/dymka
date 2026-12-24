@@ -117,6 +117,7 @@ fun articlesDb(context: Context): ArticlesDatabase {
         ArticlesDatabase::class.java,
         ArticlesDatabase.DATABASE_NAME
     )
+        .addMigrations(ArticlesDatabase.MIGRATION_1_2)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }

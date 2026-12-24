@@ -13,12 +13,14 @@ import com.ribsky.core.mapper.ResultMapper.Companion.asResource
 import com.ribsky.domain.model.content.BaseContentModel
 import com.ribsky.domain.model.lesson.BaseLessonModel
 import com.ribsky.domain.model.lesson.LessonProgress
+import com.ribsky.domain.model.mistake.MistakesModel
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.repository.FreeHelpRepository
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
 import com.ribsky.domain.usecase.lesson.GetLessonContentUseCase
 import com.ribsky.domain.usecase.lesson.LessonInteractor
 import com.ribsky.domain.usecase.lesson.LessonProgressInteractor
+import com.ribsky.domain.usecase.mistakes.MistakesInteractor
 import com.ribsky.domain.usecase.notes.AddNoteUseCase
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.lesson.mapper.factory.ChatMapperFactory
@@ -35,6 +37,7 @@ import com.ribsky.lesson.utils.countMinutes
 import com.ribsky.lesson.utils.countTasks
 import com.ribsky.lesson.utils.getVersion
 import com.ribsky.navigation.features.BotNavigation
+import com.ribsky.navigation.features.toMistakes
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -47,6 +50,7 @@ class LessonViewModel(
     private val freeHelpRepository: FreeHelpRepository,
     private val chatMapperFactory: ChatMapperFactory,
     private val checkerFactory: CheckerFactory,
+    private val mistakesInteractor: MistakesInteractor,
     private val subManager: SubManager,
     private val addNoteUseCase: AddNoteUseCase,
     private val getDiscountUseCase: GetDiscountUseCase,
@@ -224,7 +228,9 @@ class LessonViewModel(
     }
 
     /** Null when all the answers were right at once. */
-    fun getReview(): BotNavigation.Review? = mistakes.getReview(content)
+    fun getReview(): BotNavigation.Review? = mistakes.getReview(content)?.also {
+        mistakesInteractor.save(it.toMistakes(MistakesModel.Source.LESSON, _lessonStatus.value?.data?.name.orEmpty()))
+    }
 
     fun skipText() {
         if (!isTyping) goNext()

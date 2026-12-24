@@ -11,17 +11,22 @@ import com.ribsky.bot.helper.text.intro
 import com.ribsky.bot.helper.text.markdownToHtml
 import com.ribsky.bot.helper.text.toAdviceHtml
 import com.ribsky.bot.helper.text.toHtml
+import com.ribsky.bot.helper.text.toOffer
 import com.ribsky.bot.model.ChatModel
 import com.ribsky.common.base.BaseViewModel
 import com.ribsky.core.Event
 import com.ribsky.core.Resource
 import com.ribsky.core.mapper.ResultMapper.Companion.asResource
+import com.ribsky.domain.model.note.NoteGroup
 import com.ribsky.domain.model.user.BaseUserModel
 import com.ribsky.domain.usecase.bot.AddBotScoreUseCase
 import com.ribsky.domain.usecase.bot.CanBotReplyUseCase
+import com.ribsky.domain.usecase.bot.GetBotLimitUseCase
 import com.ribsky.domain.usecase.bot.GetBotScoreForTodayUseCase
 import com.ribsky.domain.usecase.config.GetDiscountUseCase
+import com.ribsky.domain.usecase.mistakes.MistakesInteractor
 import com.ribsky.domain.usecase.moderation.ModerationInteractor
+import com.ribsky.domain.usecase.notes.AddNoteUseCase
 import com.ribsky.domain.usecase.user.GetUserUseCase
 import com.ribsky.navigation.features.BotNavigation
 import kotlinx.coroutines.Job
@@ -35,6 +40,9 @@ class BotViewModel(
     private val addBotScoreUseCase: AddBotScoreUseCase,
     private val canBotReplyUseCase: CanBotReplyUseCase,
     private val getBotScoreForTodayUseCase: GetBotScoreForTodayUseCase,
+    private val getBotLimitUseCase: GetBotLimitUseCase,
+    private val mistakesInteractor: MistakesInteractor,
+    private val addNoteUseCase: AddNoteUseCase,
     private val botHelper: BotHelper,
     private val getDiscountUseCase: GetDiscountUseCase,
     private val moderationInteractor: ModerationInteractor,
@@ -65,6 +73,7 @@ class BotViewModel(
         }
     }
 
+    private var answerJob: Job? = null
     private var reviewJob: Job? = null
     private var review: BotNavigation.Review? = null
 
@@ -77,10 +86,20 @@ class BotViewModel(
             savedState[KEY_FIRST_QUESTION] = value
         }
 
-    /** The same chat goes on when the screen is recreated or the system has closed the app. */
-    fun loadChat() {
+    /**
+     * The same chat goes on when the screen is recreated or the system has closed the app.
+     *
+     * @param hasQuestion the chat was opened with a question or a review, there is nothing more to offer
+     */
+    fun loadChat(hasQuestion: Boolean = false) {
         _chatStatus.value = _chatStatus.value
-            ?: Resource.success(savedState.get<ArrayList<ChatModel>>(KEY_CHAT) ?: getDefaultChat())
+            ?: Resource.success(savedState.get<ArrayList<ChatModel>>(KEY_CHAT) ?: getNewChat(hasQuestion))
+    }
+
+    private fun getNewChat(hasQuestion: Boolean): List<ChatModel> {
+        val offer = if (hasQuestion) null else mistakesInteractor.getLast()?.toOffer()
+        if (offer != null) Analytics.logEvent(Analytics.Event.BOT_MISTAKES_SHOW)
+        return getDefaultChat() + listOfNotNull(offer)
     }
 
     private fun getDefaultChat() = listOf(
@@ -102,16 +121,34 @@ class BotViewModel(
         _chatStatus.value = if (isTyping) Resource.loading(chat) else Resource.success(chat)
     }
 
-    fun sendQuestion(question: String, isLesson: Boolean = false) {
+    /** The user sees only the short label of the question. It goes away when the cat has answered. */
+    fun sendQuestion(question: ChatModel.Question) {
+        if (answerJob?.isActive == true || reviewJob?.isActive == true) return
+        Analytics.logEvent(Analytics.Event.BOT_MISTAKES_CLICK)
+        sendQuestion(question.text, isLesson = true, shownText = question.label) { chat ->
+            question.task?.let { mistakesInteractor.remove(listOf(it)) }
+            chat.map {
+                if (it is ChatModel.Offer) ChatModel.Offer(it.message, it.questions - question, it.id) else it
+            }
+        }
+    }
+
+    /** @param onAnswer changes the chat together with the new answer */
+    fun sendQuestion(
+        question: String,
+        isLesson: Boolean = false,
+        shownText: String = question,
+        onAnswer: (List<ChatModel>) -> List<ChatModel> = { it },
+    ) {
         Analytics.logEvent(Analytics.Event.BOT_QUESTION)
-        showChat(chat + ChatModel.User(question))
+        showChat(chat + ChatModel.User(shownText))
 
         if (!canBotReplyUseCase.invoke()) {
             showChat(chat + ChatModel.Bot(limitMessage))
             return
         }
 
-        viewModelScope.launch {
+        answerJob = viewModelScope.launch {
             delay(SENDING_TIME)
             showChat(chat, isTyping = true)
             botHelper.getAnswer(
@@ -120,7 +157,7 @@ class BotViewModel(
                 callback = {
                     Analytics.logEvent(Analytics.Event.BOT_ANSWER)
                     addBotScore()
-                    showChat(chat + ChatModel.Bot(it.markdownToHtml(), AI_LABEL))
+                    showChat(onAnswer(chat) + ChatModel.Bot(it.markdownToHtml(), AI_LABEL))
                 },
                 errorCallback = { error, ignoreError ->
                     Analytics.logEvent(Analytics.Event.BOT_ANSWER_ERROR)
@@ -148,6 +185,7 @@ class BotViewModel(
                     Analytics.logEvent(Analytics.Event.BOT_ANSWER)
                     isFirstQuestionTaken = true
                     addBotScore()
+                    mistakesInteractor.remove(review.mistakes.map { mistake -> mistake.task })
                     showChat(chat + it.toMessages(review))
                 }
                 .onFailure {
@@ -192,6 +230,15 @@ class BotViewModel(
         }
     }
 
+    /** Only an answer of the model is worth a note, not a greeting or an error. */
+    fun isAnswer(id: Int): Boolean = chat.any { it is ChatModel.Bot && it.id == id && it.label == AI_LABEL }
+
+    fun addNote(note: String, callback: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            callback(addNoteUseCase.invoke(note, NoteGroup.BOT))
+        }
+    }
+
     fun deleteMessage(id: Int) {
         val newChat = chat.map {
             if (it.id == id && id !in 0..3) {
@@ -215,6 +262,8 @@ class BotViewModel(
         }
 
     val isBotCanReply get() = canBotReplyUseCase.invoke()
+
+    val limit get() = getBotLimitUseCase.invoke()
 
     class Report(val text: String, val isSent: Boolean)
 

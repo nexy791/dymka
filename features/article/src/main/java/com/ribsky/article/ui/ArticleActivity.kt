@@ -1,37 +1,81 @@
 package com.ribsky.article.ui
 
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.View
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.IntentCompat
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
 import com.redmadrobot.lib.sd.LoadingStateDelegate
 import com.ribsky.analytics.Analytics
 import com.ribsky.article.adapter.ArticleViewPager
 import com.ribsky.article.databinding.ActivityArticleBinding
+import com.ribsky.article.dialogs.TrialTestFactory
 import com.ribsky.article.factory.ArticleFactory
+import com.ribsky.common.alias.commonDrawable
 import com.ribsky.common.base.BaseActivity
 import com.ribsky.common.utils.Const
+import com.ribsky.common.utils.ext.AccessibilityExt.Companion.setSpokenState
 import com.ribsky.common.utils.ext.AccessibilityExt.Companion.speak
+import com.ribsky.common.utils.ext.ActionExt.Companion.openWifiSettings
 import com.ribsky.common.utils.ext.ActionExt.Companion.sendEmail
 import com.ribsky.common.utils.ext.AlertsExt.Companion.showExitAlert
+import com.ribsky.common.utils.ext.AnimExt.Companion.pulse
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.copy
+import com.ribsky.common.utils.ext.ViewExt.Companion.formatSlides
 import com.ribsky.common.utils.ext.ViewExt.Companion.showBottomSheetDialog
 import com.ribsky.common.utils.ext.observeResource
+import com.ribsky.common.utils.internet.InternetManager
 import com.ribsky.common.utils.share.ShareImage
 import com.ribsky.dialogs.base.ListDialog
+import com.ribsky.dialogs.factory.error.ConnectionErrorFactory
 import com.ribsky.dialogs.factory.error.ErrorFactory.Companion.showErrorAndFinish
+import com.ribsky.dialogs.factory.favorite.SaveLimitFactory
 import com.ribsky.dialogs.factory.message.MessageActionFactory
+import com.ribsky.dialogs.factory.streak.StreakPassedFactory
+import com.ribsky.dialogs.factory.sub.SubPrompt.Companion.navigateSub
+import com.ribsky.dialogs.factory.success.ResultMistake
+import com.ribsky.dialogs.factory.success.ReviewAction
+import com.ribsky.dialogs.factory.success.SuccessFactoryTest
+import com.ribsky.domain.model.article.BaseArticleModel
 import com.ribsky.domain.model.article.slider.BaseSliderModel
+import com.ribsky.domain.model.test.BaseTestModel
 import com.ribsky.navigation.features.ArticleNavigation
+import com.ribsky.navigation.features.BotNavigation
+import com.ribsky.navigation.features.FavoritesNavigation
+import com.ribsky.navigation.features.ShareStreakNavigation
+import com.ribsky.navigation.features.ShopNavigation
+import com.ribsky.navigation.features.ShopSource
+import com.ribsky.navigation.features.TestNavigation
+import com.ribsky.navigation.features.open
 import dev.chrisbanes.insetter.applyInsetter
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class ArticleActivity :
     BaseActivity<ArticleViewModel, ActivityArticleBinding>(ActivityArticleBinding::inflate) {
 
     override val viewModel: ArticleViewModel by viewModel()
+
+    private val articleNavigation: ArticleNavigation by inject()
+    private val testNavigation: TestNavigation by inject()
+    private val shopNavigation: ShopNavigation by inject()
+    private val botNavigation: BotNavigation by inject()
+    private val shareStreakNavigation: ShareStreakNavigation by inject()
+    private val favoritesNavigation: FavoritesNavigation by inject()
+    private val internetManager: InternetManager by inject()
+
+    private val testListener = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val result = it.data?.let { data ->
+            IntentCompat.getParcelableExtra(data, TestNavigation.KEY_TEST_RESULT, TestNavigation.Result::class.java)
+        }
+        if (it.resultCode == RESULT_OK && result != null) showTestResult(result)
+    }
 
     private var adapter: ArticleViewPager? = null
 
@@ -44,6 +88,12 @@ class ArticleActivity :
 
     // The page to return to when the system creates the screen again
     private var savedPage = 0
+    private var pageTime = 0L
+
+    /** How many slides wait for Premium, null when the whole article is open. */
+    private var closedCount: Int? = null
+
+    private val isLastPage get() = binding.pager.currentItem == adapter!!.itemCount - 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         savedPage = savedInstanceState?.getInt(KEY_PAGE) ?: 0
@@ -57,6 +107,14 @@ class ArticleActivity :
         outState.putInt(KEY_PAGE, if (isLoaded) binding.pager.currentItem else savedPage)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Premium was bought on the closed slide: the article goes on from it
+        if (closedCount == null || !viewModel.isSub) return
+        savedPage = binding.pager.currentItem
+        viewModel.contentStatus.value?.data?.let(::updateStories)
+    }
+
     override fun initView(): Unit = with(binding) {
         Analytics.logEvent(Analytics.Event.START_ARTICLE)
         initState()
@@ -66,6 +124,7 @@ class ArticleActivity :
 
         btnBack.applyInsetter { type(statusBars = true) { margin() } }
         indicator.applyInsetter { type(statusBars = true) { margin() } }
+        btnSave.applyInsetter { type(statusBars = true) { margin() } }
         fabNav.applyInsetter { type(navigationBars = true) { margin() } }
 
     }
@@ -89,7 +148,7 @@ class ArticleActivity :
         fabNav.onTap {
             showBottomSheetDialog(
                 MessageActionFactory(
-                    listOf(
+                    listOfNotNull(
                         ListDialog.Item("\uD83D\uDCE3 Поділитися") {
                             share()
                         },
@@ -97,7 +156,7 @@ class ArticleActivity :
                             val text =
                                 viewModel.contentStatus.value?.data?.content?.getOrNull(pager.currentItem)?.text
                             copy(text?.parseAsHtml().toString())
-                        },
+                        }.takeUnless { closedCount != null && isLastPage },
                         ListDialog.Item("\uD83D\uDC08 Підтримка") {
                             val id = viewModel.articleStatus.value?.data?.id
                             sendEmail(
@@ -110,13 +169,109 @@ class ArticleActivity :
             )
         }
         btnNext.onTap {
-            if (pager.currentItem < adapter!!.itemCount - 1) {
+            if (!isLastPage) {
                 pager.setCurrentItem(pager.currentItem + 1, true)
-            } else {
+            } else if (!isDoubleTap) {
                 finish()
             }
         }
+        btnSave.onTap {
+            val isSaved = viewModel.toggleSaved()
+            if (isSaved) Analytics.logEvent(Analytics.Event.ARTICLE_SAVE)
+            updateSaved(isSaved)
+            it.pulse(1.2f)
+        }
+        btnTest.onEndTap { viewModel.endingStatus.value?.test?.let(::openTest) }
+        btnNextArticle.onEndTap { viewModel.endingStatus.value?.next?.let(::openArticle) }
+        btnPremium.onEndTap { shopNavigation.open(this@ArticleActivity, ShopSource.ARTICLE) }
+        btnOther.onEndTap { finish() }
     }
+
+    // The buttons of the end come in the place of "Далі": its second tap must not open the next screen
+    private val isDoubleTap get() = SystemClock.uptimeMillis() - pageTime < DOUBLE_TAP_TIME
+
+    private fun View.onEndTap(action: () -> Unit) = onTap { if (!isDoubleTap) action() }
+
+    private fun updateSaved(isSaved: Boolean) = with(binding.btnSave) {
+        setImageResource(if (isSaved) commonDrawable.ic_round_favorite_24 else commonDrawable.ic_round_favorite_border_24)
+        setSpokenState(if (isSaved) "Збережено" else null)
+        contentDescription = if (isSaved) "Прибрати зі збережених" else "Зберегти добірку"
+    }
+
+    private fun showConnectionError() =
+        showBottomSheetDialog(ConnectionErrorFactory({ openWifiSettings() }).createDialog())
+
+    private fun openTest(test: BaseTestModel) {
+        when {
+            !internetManager.isOnline() && !viewModel.isFileExists(test.content) -> showConnectionError()
+            !test.hasPrem || viewModel.isSub -> startTest(test)
+            !viewModel.hasTrial(test) ->
+                showBottomSheetDialog(navigateSub(viewModel.discount) { shopNavigation.open(this, ShopSource.WORDS) })
+            viewModel.isTrialAvailable -> showBottomSheetDialog(TrialTestFactory { startTest(test) }.createDialog())
+            else -> startTest(test)
+        }
+    }
+
+    private fun startTest(test: BaseTestModel) {
+        Analytics.logEvent(Analytics.Event.ARTICLE_TO_TEST)
+        testNavigation.navigate(this, TestNavigation.Params(test.id), testListener)
+    }
+
+    private fun openArticle(article: BaseArticleModel) {
+        if (!internetManager.isOnline() && !viewModel.isFileExists(article.content)) return showConnectionError()
+        Analytics.logEvent(Analytics.Event.ARTICLE_TO_NEXT)
+        articleNavigation.navigate(this, ArticleNavigation.Params(article.id))
+        finish()
+    }
+
+    private fun showTestResult(result: TestNavigation.Result) {
+        if (result.score == 0 && result.review == null) return
+        // The passed streak is shown before the talk with the cat
+        var next: () -> Unit = {}
+        showBottomSheetDialog(SuccessFactoryTest(
+            count = result.score,
+            total = result.total,
+            mistakes = result.review?.mistakes.orEmpty().map(::createMistake),
+            review = result.review?.let { ReviewAction(it.mistakes.size, it.count) { next = { openReview(it) } } },
+            onOpenTest = if (result.isTrialOver) {
+                { next = { shopNavigation.open(this, ShopSource.TRIAL) } }
+            } else {
+                null
+            }
+        ) {
+            if (result.isStreakPassed) {
+                showBottomSheetDialog(StreakPassedFactory.create(viewModel.currentStreak, ::openStreak) { next() })
+            } else {
+                next()
+            }
+        }.createDialog())
+    }
+
+    private fun createMistake(mistake: BotNavigation.Mistake) = ResultMistake(
+        question = mistake.question,
+        answer = mistake.correct,
+        isSaved = { mistake.wordId?.let(viewModel::isWordSaved) == true },
+        onLike = mistake.wordId?.let { id ->
+            { if (viewModel.canToggleWord(id)) viewModel.toggleWord(id) else showSaveLimit() }
+        }
+    )
+
+    private fun showSaveLimit() = showBottomSheetDialog(
+        SaveLimitFactory(
+            onPremium = { shopNavigation.open(this, ShopSource.LIKE) },
+            onRemove = { favoritesNavigation.openList(this) }
+        ).createDialog()
+    )
+
+    private fun openReview(review: BotNavigation.Review) {
+        Analytics.logEvent(Analytics.Event.BOT_OPEN_FROM_TEST)
+        botNavigation.navigate(this, BotNavigation.Params(review = review))
+    }
+
+    private fun openStreak() = shareStreakNavigation.navigate(
+        this,
+        ShareStreakNavigation.Params(count = viewModel.currentStreak, isDone = true)
+    )
 
     private fun share() {
         Analytics.logEvent(Analytics.Event.SHARE_ARTICLE)
@@ -138,7 +293,9 @@ class ArticleActivity :
             onError = { showErrorAndFinish(it) }
         ) {
             getContent(it.content)
+            updateSaved(isSaved)
         }
+        endingStatus.observe(this@ArticleActivity) { updateButtons() }
         contentStatus.observeResource(
             this@ArticleActivity,
             onLoading = { state?.showLoading() },
@@ -149,18 +306,46 @@ class ArticleActivity :
         binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                if (adapter!!.itemCount > 1) speak("Сторінка ${position + 1} з ${adapter!!.itemCount}")
-                if (position == adapter!!.itemCount - 1) {
-                    binding.btnNext.text = "Завершити"
-                } else {
-                    binding.btnNext.text = "Далі"
-                }
+                pageTime = SystemClock.uptimeMillis()
+                val count = viewModel.contentStatus.value?.data?.content?.size ?: 0
+                if (count > 1) speak("Сторінка ${position + 1} з $count" + if (isClosed(position)) ", вона у Преміумі" else "")
+                onPage()
             }
         })
     }
 
+    private fun isClosed(position: Int) = closedCount != null && position == adapter!!.itemCount - 1
+
+    /** Also comes after the content: an article may have only one page. */
+    private fun onPage() {
+        if (adapter!!.itemCount == 0) return
+        if (closedCount == null && isLastPage) {
+            Analytics.logEvent(Analytics.Event.END_ARTICLE)
+            viewModel.setRead()
+        }
+        if (isClosed(binding.pager.currentItem)) Analytics.logEvent(Analytics.Event.ARTICLE_CLOSED_SLIDE)
+        updateButtons()
+    }
+
+    private fun updateButtons() = with(binding) {
+        val isClosed = isLastPage && closedCount != null
+        val ending = viewModel.endingStatus.value.takeIf { isLastPage && !isClosed }
+        btnTest.isVisible = ending?.test != null
+        btnTest.text = "Тест: ${ending?.test?.title}"
+        btnNextArticle.isVisible = ending?.next != null
+        btnNextArticle.text = "Наступна: ${ending?.next?.name}"
+        btnPremium.isVisible = isClosed
+        btnPremium.text = "Ще ${closedCount?.formatSlides()} — у Преміумі ⭐"
+        btnOther.isVisible = isClosed
+        // The arrow on the top closes the article too
+        btnNext.isVisible = !isClosed && ending?.test == null
+        btnNext.text = if (isLastPage) "Завершити" else "Далі"
+    }
+
     private fun setupBackPressed() {
         onBackPressedDispatcher.addCallback(this) {
+            // Nothing is lost: the article is read or its other slides are closed
+            if (isLastPage && adapter!!.itemCount > 0) return@addCallback finish()
             showExitAlert(
                 positiveAction = { finish() },
                 negativeAction = { }
@@ -171,13 +356,21 @@ class ArticleActivity :
     private fun updateStories(data: BaseSliderModel) {
         val content = data.content
         val fragments = content.mapNotNull { item -> ArticleFactory.createArticleFragment(item) }
-        adapter?.setFragments(fragments)
+        closedCount = viewModel.getClosedCount(fragments.size)
+        if (closedCount == null) {
+            adapter?.setFragments(fragments)
+        } else {
+            val open = ArticleViewModel.OPEN_SLIDES
+            adapter?.setFragments(fragments.take(open) + ArticleFactory.createClosedFragment(content.filterNotNull()[open]))
+        }
+        binding.indicator.closedCount = fragments.size - adapter!!.itemCount
         if (savedPage > 0) {
             binding.pager.setCurrentItem(savedPage, false)
             savedPage = 0
         }
         state?.showContent()
         binding.fabNav.isGone = false
+        onPage()
     }
 
     override fun clear() {
@@ -189,5 +382,6 @@ class ArticleActivity :
 
     private companion object {
         const val KEY_PAGE = "KEY_PAGE"
+        const val DOUBLE_TAP_TIME = 400L
     }
 }

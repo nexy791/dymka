@@ -1,6 +1,7 @@
 package com.ribsky.article.factory
 
 import com.ribsky.article.ui.fragments.ArticleBothFragment
+import com.ribsky.article.ui.fragments.ArticleClosedFragment
 import com.ribsky.article.ui.fragments.ArticleImageFragment
 import com.ribsky.article.ui.fragments.ArticleTextFragment
 import com.ribsky.article.ui.fragments.base.BaseArticleFragment
@@ -19,6 +20,9 @@ class ArticleFactory {
                 else -> null
             }
         }
+
+        fun createClosedFragment(item: BaseSliderModel.BaseSliderType?): BaseArticleFragment<*> =
+            ArticleClosedFragment().withPage(item?.text, item?.background)
 
     }
 

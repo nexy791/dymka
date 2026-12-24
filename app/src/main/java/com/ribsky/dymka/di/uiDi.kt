@@ -22,6 +22,7 @@ import com.ribsky.lesson.utils.checker.factory.CheckerFactory
 import com.ribsky.lesson.utils.checker.factory.CheckerFactoryImpl
 import com.ribsky.lessons.dialogs.info.LessonInfoViewModel
 import com.ribsky.lessons.ui.LessonsViewModel
+import com.ribsky.lessons.ui.sheets.SheetsViewModel
 import com.ribsky.loader.ui.LoaderViewModel
 import com.ribsky.notes.ui.NotesViewModel
 import com.ribsky.notes.ui.all.MyNotesViewModel
@@ -109,6 +110,7 @@ val uiDi = module {
             freeHelpRepository = get(),
             chatMapperFactory = get(),
             checkerFactory = get(),
+            mistakesInteractor = get(),
             subManager = get(),
             addNoteUseCase = get(),
             getDiscountUseCase = get()
@@ -322,9 +324,11 @@ val uiDi = module {
             subManager = get(),
             addTestScoreUseCase = get(),
             saveWordInteractor = get(),
+            mistakesInteractor = get(),
             getDiscountUseCase = get(),
             testProgressInteractor = get(),
             explainMistakeUseCase = get(),
+            getBotLimitUseCase = get(),
             moderationInteractor = get()
         )
     }
@@ -420,6 +424,7 @@ val uiDi = module {
     viewModel {
         ArticlesViewModel(
             subManager = get(),
+            articleMarksInteractor = get(),
             getDiscountUseCase = get(),
             isContentExistsUseCase = get(),
             getArticlesUseCase = get()
@@ -429,7 +434,23 @@ val uiDi = module {
     viewModel {
         ArticleViewModel(
             getArticleContentUseCase = get(),
-            getArticleUseCase = get()
+            getArticleUseCase = get(),
+            getArticlesUseCase = get(),
+            articleMarksInteractor = get(),
+            testInteractor = get(),
+            testProgressInteractor = get(),
+            saveWordInteractor = get(),
+            isContentExistsUseCase = get(),
+            getCurrentStreakUseCase = get(),
+            subManager = get(),
+            getDiscountUseCase = get()
+        )
+    }
+
+    viewModel {
+        SheetsViewModel(
+            getArticlesUseCase = get(),
+            isContentExistsUseCase = get()
         )
     }
 

@@ -15,8 +15,7 @@ const openAiKey = defineSecret("OPENAI_API_KEY");
 
 // Answers a day, the app has the same limits: BotRepositoryImpl.kt.
 // "isPremium" comes from the app and is not checked here, so the bigger limit is also the cap of the costs
-const FIRST_DAY_LIMIT = 20;
-const FREE_LIMIT = 5;
+const FREE_LIMIT = 10;
 const PREMIUM_LIMIT = 500;
 const MAX_QUESTION = 500;
 // A task from a lesson, the app cuts it to the same length: CatQuestion.kt
@@ -58,11 +57,8 @@ async function takeAnswer(uid, isPremium) {
   const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Kyiv" });
   const { committed } = await usageOf(uid).transaction((usage) => {
     const count = usage?.day === day ? usage.count : 0;
-    const total = usage?.total ?? 0;
-    // All the answers were today, so it is the first day with the bot
-    const freeLimit = total === count ? FIRST_DAY_LIMIT : FREE_LIMIT;
-    if (count >= (isPremium ? PREMIUM_LIMIT : freeLimit)) return undefined;
-    return { day, count: count + 1, total: total + 1 };
+    if (count >= (isPremium ? PREMIUM_LIMIT : FREE_LIMIT)) return undefined;
+    return { day, count: count + 1 };
   });
   if (committed) await totalOf(uid).set(ServerValue.increment(1));
   return committed;
@@ -70,8 +66,7 @@ async function takeAnswer(uid, isPremium) {
 
 // A record deleted in the meantime must not appear again
 const returnAnswer = (uid) => Promise.all([
-  usageOf(uid).transaction((usage) =>
-    usage && { ...usage, count: usage.count - 1, total: usage.total - 1 }),
+  usageOf(uid).transaction((usage) => usage && { ...usage, count: usage.count - 1 }),
   totalOf(uid).transaction((total) => total && total - 1),
 ]);
 

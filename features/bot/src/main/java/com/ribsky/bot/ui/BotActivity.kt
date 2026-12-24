@@ -84,6 +84,9 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
     private var messageQuestion: BotNavigation.Params? = null
     private var spokenId: Int? = null
 
+    // The chat goes on from an explanation under a test
+    private var isTalk = false
+
     private val activityResult = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -170,15 +173,21 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         if (viewModel.isFirstQuestionTaken) return
         val review = question.review
         val text = question.text
+        val task = question.task
         if (review != null && viewModel.isBotCanReply) {
             viewModel.explainMistakes(review)
             return
         }
         viewModel.isFirstQuestionTaken = true
         when {
+            question.talk != null -> {
+                isTalk = true
+                viewModel.continueTalk(question.talk!!)
+            }
             review == null && text == null -> return
-            viewModel.isBotCanReply -> viewModel.sendQuestion(text.orEmpty(), question.isLesson)
-            else -> showLimit()
+            !viewModel.isBotCanReply -> showLimit()
+            task != null -> viewModel.explainTask(task, text.orEmpty())
+            else -> viewModel.sendQuestion(text.orEmpty(), question.isLesson)
         }
     }
 
@@ -255,7 +264,7 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
                 Resource.Status.LOADING -> {
                     animateChanges(MaterialSharedAxis.Y, false)
                     state?.showLoading()
-                    adapter?.submitList(it.data.orEmpty() + ChatModel.Loading)
+                    showTyping(it.data.orEmpty())
                 }
 
                 Resource.Status.SUCCESS -> {
@@ -302,14 +311,21 @@ class BotActivity : BaseActivity<BotViewModel, ActivityBotBinding>(ActivityBotBi
         )
     }
 
+    private fun showTyping(chat: List<ChatModel>) {
+        adapter?.submitList(chat + ChatModel.Loading) {
+            // The notice is above the messages
+            binding.recyclerView.smoothScrollToPosition(chat.size + 1)
+        }
+    }
+
     private fun updateChat(item: List<ChatModel>) {
         val shownCount = adapter?.currentList.orEmpty().count { it !is ChatModel.Loading }
         val newCount = item.size - shownCount
         adapter?.submitList(item) {
             playSound(commonRaw.sound_message)
             // The notice is above the messages
-            if (shownCount > 0 && newCount > 1) {
-                // A review of mistakes is read from its beginning
+            if (shownCount > 0 && newCount > 1 && !isTalk) {
+                // A review of mistakes is read from its beginning, an explanation has been read already
                 binding.recyclerView.smoothScrollToTopOf(shownCount + 1)
                 spokenId = item.last().id
                 speak("Готово, нових повідомлень: $newCount")

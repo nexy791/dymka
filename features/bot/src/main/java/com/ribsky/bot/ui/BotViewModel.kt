@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.ribsky.analytics.Analytics
 import com.ribsky.billing.manager.SubManager
 import com.ribsky.bot.helper.bot.BotHelper
+import com.ribsky.bot.helper.text.getTaskIntro
 import com.ribsky.bot.helper.text.intro
 import com.ribsky.bot.helper.text.markdownToHtml
 import com.ribsky.bot.helper.text.toAdviceHtml
@@ -125,7 +126,7 @@ class BotViewModel(
     fun sendQuestion(question: ChatModel.Question) {
         if (answerJob?.isActive == true || reviewJob?.isActive == true) return
         Analytics.logEvent(Analytics.Event.BOT_MISTAKES_CLICK)
-        sendQuestion(question.text, isLesson = true, shownText = question.label) { chat ->
+        sendQuestion(question.text, isLesson = true, message = ChatModel.User(question.label)) { chat ->
             question.task?.let { mistakesInteractor.remove(listOf(it)) }
             chat.map {
                 if (it is ChatModel.Offer) ChatModel.Offer(it.message, it.questions - question, it.id) else it
@@ -133,15 +134,22 @@ class BotViewModel(
         }
     }
 
-    /** @param onAnswer changes the chat together with the new answer */
+    /** The [question] is written for the model, the user sees only which [task] the cat explains. */
+    fun explainTask(task: String, question: String) =
+        sendQuestion(question, isLesson = true, message = ChatModel.Bot(getTaskIntro(task)))
+
+    /**
+     * @param message what the user sees instead of the question
+     * @param onAnswer changes the chat together with the new answer
+     */
     fun sendQuestion(
         question: String,
         isLesson: Boolean = false,
-        shownText: String = question,
+        message: ChatModel = ChatModel.User(question),
         onAnswer: (List<ChatModel>) -> List<ChatModel> = { it },
     ) {
         Analytics.logEvent(Analytics.Event.BOT_QUESTION)
-        showChat(chat + ChatModel.User(shownText))
+        showChat(chat + message)
 
         if (!canBotReplyUseCase.invoke()) {
             showChat(chat + ChatModel.Bot(limitMessage))
@@ -195,6 +203,15 @@ class BotViewModel(
                     _reviewErrorEvent.value = it.message.orEmpty()
                 }
         }
+    }
+
+    /** Takes no answer of the day: the cat has given this one under the test. */
+    fun continueTalk(talk: BotNavigation.Talk) {
+        botHelper.remember(talk)
+        showChat(
+            chat + ChatModel.Bot(talk.mistake.toHtml(number = null, talk.answer), AI_LABEL) +
+                ChatModel.Bot("Щось лишилося незрозумілим? Питай, розберімося разом \uD83D\uDE0A")
+        )
     }
 
     private fun showReviewLimit() {

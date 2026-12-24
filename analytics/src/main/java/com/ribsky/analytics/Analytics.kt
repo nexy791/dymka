@@ -66,6 +66,7 @@ object Analytics {
             val BOT_OPEN_FROM_LESSON = Event("bot_open_from_lesson")
             val BOT_OPEN_FROM_LESSON_END = Event("bot_open_from_lesson_end")
             val BOT_OPEN_FROM_TEST = Event("bot_open_from_test")
+            val BOT_OPEN_FROM_EXPLANATION = Event("bot_open_from_explanation")
             val BOT_EXPLAIN_FROM_TEST = Event("bot_explain_from_test")
             val BOT_LIMIT_PREM = Event("bot_limit_prem")
             val BOT_LIMIT_DEFAULT = Event("bot_limit_default")

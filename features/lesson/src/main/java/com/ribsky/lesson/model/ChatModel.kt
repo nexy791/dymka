@@ -34,6 +34,7 @@ sealed class ChatModel : BaseItem {
     class Chips(
         override val text: String,
         val chips: List<String>,
+        val correct: String,
         override var isActive: Boolean = true,
         override val id: Int = Random.nextInt(),
     ) :

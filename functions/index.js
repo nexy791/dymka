@@ -83,7 +83,8 @@ exports.askCat = onCall(
     if (!auth) throw new HttpsError("unauthenticated", "Потрібно увійти в акаунт");
 
     const { question, history, isPremium } = data ?? {};
-    if (!isText(question, data?.isLesson === true ? MAX_LONG_QUESTION : MAX_QUESTION)) {
+    const isLesson = data?.isLesson === true;
+    if (!isText(question, isLesson ? MAX_LONG_QUESTION : MAX_QUESTION)) {
       throw new HttpsError("invalid-argument", "Запитання порожнє або надто довге");
     }
     if (!(await takeAnswer(auth.uid, isPremium === true))) {
@@ -97,7 +98,7 @@ exports.askCat = onCall(
         answer: item.answer.slice(0, MAX_HISTORY_TEXT),
       }));
     try {
-      const answer = await getAnswer(openAiKey.value(), question, validHistory);
+      const answer = await getAnswer(openAiKey.value(), question, validHistory, isLesson);
       return { answer };
     } catch (error) {
       logger.error(error.message);

@@ -11,20 +11,24 @@ import com.ribsky.common.utils.ext.AlertsExt.Companion.showAlert
 import com.ribsky.common.utils.ext.TapExt.Companion.onTap
 import com.ribsky.common.utils.ext.ViewExt.Companion.animateChanges
 import com.ribsky.common.utils.sound.SoundHelper.playSound
+import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.test.databinding.DialogExplanationBinding
 import com.ribsky.test.ui.TestDetailsViewModel
 import com.ribsky.test.ui.TestDetailsViewModel.Explanation
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
 /** The cat explains a wrong answer. */
 class ExplanationSheet : BaseSheet<DialogExplanationBinding>(DialogExplanationBinding::inflate) {
 
     private val viewModel: TestDetailsViewModel by activityViewModel()
+    private val botNavigation: BotNavigation by inject()
 
     override fun initViews() = with(binding) {
         tvCorrect.text = "Правильна відповідь: <b>${TextUtils.htmlEncode(viewModel.correctAnswer)}</b>".parseAsHtml()
         btnRetry.onTap { viewModel.explain() }
         btnReport.onTap { report() }
+        btnChat.onTap { openChat() }
         viewModel.explain()
     }
 
@@ -41,6 +45,7 @@ class ExplanationSheet : BaseSheet<DialogExplanationBinding>(DialogExplanationBi
         typingDots.isInvisible = explanation !is Explanation.Loading
         tvWords.isVisible = explanation !is Explanation.Loading
         containerReport.isVisible = explanation is Explanation.Text
+        btnChat.isVisible = explanation is Explanation.Text
         btnRetry.isVisible = explanation is Explanation.Error
         tvWords.text = when (explanation) {
             is Explanation.Text -> explanation.text.toText()
@@ -49,6 +54,13 @@ class ExplanationSheet : BaseSheet<DialogExplanationBinding>(DialogExplanationBi
             else -> null
         }
         if (explanation is Explanation.Text) playSound(commonRaw.sound_message)
+    }
+
+    private fun openChat() {
+        val talk = viewModel.talk ?: return
+        Analytics.logEvent(Analytics.Event.BOT_OPEN_FROM_EXPLANATION)
+        botNavigation.navigate(requireContext(), BotNavigation.Params(talk = talk))
+        dismiss()
     }
 
     private fun report() {

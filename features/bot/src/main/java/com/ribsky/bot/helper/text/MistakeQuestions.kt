@@ -31,7 +31,7 @@ private fun List<MistakeModel>.toExamplesQuestion() = listOf(
     *map { "${it.task.shorten(MAX_ANSWER)} — ${it.correct.shorten(MAX_LABEL)}" }.toTypedArray()
 ).joinToString("\n")
 
-private fun String.shorten(max: Int): String {
+fun String.shorten(max: Int): String {
     val text = replace(Regex("\\s+"), " ")
     if (text.length <= max) return text
     return text.take(max).substringBeforeLast(' ').trimEnd(',', '.', ';', ':', '—', ' ') + "…"

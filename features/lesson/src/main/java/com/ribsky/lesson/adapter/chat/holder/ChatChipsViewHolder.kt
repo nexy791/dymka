@@ -15,7 +15,6 @@ import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
 import com.ribsky.lesson.adapter.chat.view.FitChip
 import com.ribsky.lesson.databinding.ItemChatChipsBinding
 import com.ribsky.lesson.model.ChatModel
-import com.ribsky.lesson.utils.CatQuestion
 import kotlin.random.Random
 
 class ChatChipsViewHolder(private val binding: ItemChatChipsBinding) :
@@ -50,7 +49,7 @@ class ChatChipsViewHolder(private val binding: ItemChatChipsBinding) :
             }
         }
         btnGetHelp.onTap {
-            callback.onGetCatHelpClick(CatQuestion.create(item.text.parseAsHtml(), item.chips))
+            callback.onGetCatHelpClick(item.text.parseAsHtml().toString(), item.chips, item.correct)
         }
     }
 

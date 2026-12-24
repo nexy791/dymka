@@ -118,6 +118,23 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_chat"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#8FC9F8"
+            android:text="Продовжити чат"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Button"
+            android:textColor="@color/md_theme_light_onPrimary"
+            android:visibility="gone"
+            app:fontFamily="@font/e_ukraine_regular"
+            app:icon="@drawable/ic_round_navigate_next_24"
+            app:iconGravity="textEnd"
+            app:iconTint="@color/md_theme_light_onPrimary"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_retry"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"

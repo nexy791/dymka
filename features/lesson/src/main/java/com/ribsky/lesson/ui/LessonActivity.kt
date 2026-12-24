@@ -39,6 +39,7 @@ import com.ribsky.lesson.adapter.chat.ChatAdapter
 import com.ribsky.lesson.databinding.ActivityLessonBinding
 import com.ribsky.lesson.dialogs.HintSheet
 import com.ribsky.lesson.model.ChatModel
+import com.ribsky.lesson.utils.CatQuestion
 import com.ribsky.navigation.features.BotNavigation
 import com.ribsky.navigation.features.LessonNavigation
 import com.ribsky.navigation.features.ShareMessageNavigation
@@ -164,9 +165,16 @@ class LessonActivity :
                     viewModel.restart()
                 }
 
-                override fun onGetCatHelpClick(text: String) {
+                override fun onGetCatHelpClick(task: String, answers: List<String>, correct: String) {
                     Analytics.logEvent(Analytics.Event.BOT_OPEN_FROM_LESSON)
-                    botNavigation.navigate(this@LessonActivity, BotNavigation.Params(text, isLesson = true))
+                    botNavigation.navigate(
+                        this@LessonActivity,
+                        BotNavigation.Params(
+                            text = CatQuestion.create(task, answers, correct),
+                            isLesson = true,
+                            task = task
+                        )
+                    )
                 }
             }
         )

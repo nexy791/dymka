@@ -9,7 +9,6 @@ import com.ribsky.lesson.adapter.chat.holder.base.BaseViewHolder
 import com.ribsky.lesson.adapter.test.TestPickAdapter
 import com.ribsky.lesson.databinding.ItemChatTestBinding
 import com.ribsky.lesson.model.ChatModel
-import com.ribsky.lesson.utils.CatQuestion
 
 class ChatTestHolderView(private val binding: ItemChatTestBinding) :
     BaseViewHolder<ChatModel.Test>(binding) {
@@ -39,7 +38,11 @@ class ChatTestHolderView(private val binding: ItemChatTestBinding) :
         }
 
         btnGetHelp.onTap {
-            callback.onGetCatHelpClick(CatQuestion.create(item.text.parseAsHtml(), item.testModel.map { it.text }))
+            callback.onGetCatHelpClick(
+                task = item.text.parseAsHtml().toString(),
+                answers = item.testModel.map { it.text },
+                correct = item.testModel.filter { it.isTrue }.joinToString { it.text }
+            )
         }
     }
 }

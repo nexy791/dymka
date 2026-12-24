@@ -86,6 +86,9 @@ class BotHelperImpl(
     private val Exception.isLimit: Boolean
         get() = (this as? FirebaseFunctionsException)?.code == FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED
 
+    override fun remember(talk: BotNavigation.Talk) =
+        remember(BotNavigation.Review(listOf(talk.mistake)).toQuestion(), talk.answer)
+
     private fun remember(question: String, answer: String) {
         history.addLast(mapOf("question" to question, "answer" to answer))
         if (history.size > MAX_HISTORY) history.removeFirst()

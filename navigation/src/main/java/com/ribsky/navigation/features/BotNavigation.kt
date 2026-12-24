@@ -13,7 +13,10 @@ interface BotNavigation : NavigationWithParams<Context, BotNavigation.Params> {
         val text: String? = null,
         /** The text is a task from a lesson: it may be longer than a question typed by the user. */
         val isLesson: Boolean = false,
+        /** The task of the lesson. The user sees only it, the [text] is written for the model. */
+        val task: String? = null,
         val review: Review? = null,
+        val talk: Talk? = null,
     ) : Base.Params, Parcelable
 
     /** The wrong answers of a finished test or lesson, the cat explains each of them. */
@@ -25,6 +28,10 @@ interface BotNavigation : NavigationWithParams<Context, BotNavigation.Params> {
         /** The text of the lesson, so the cat explains the same rules. */
         val lesson: String? = null,
     ) : Parcelable
+
+    /** The cat has already explained the [mistake] under the test, the chat goes on from its [answer]. */
+    @Parcelize
+    data class Talk(val mistake: Mistake, val answer: String) : Parcelable
 
     @Parcelize
     data class Mistake(

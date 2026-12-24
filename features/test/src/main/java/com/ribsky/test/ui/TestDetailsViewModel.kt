@@ -177,6 +177,13 @@ class TestDetailsViewModel(
         }
     }
 
+    /** What the chat goes on with, null when there is no explanation yet. */
+    val talk: BotNavigation.Talk?
+        get() {
+            val answer = (_explanation.value as? Explanation.Text)?.text ?: return null
+            return lastMistake?.let { BotNavigation.Talk(it, answer) }
+        }
+
     private fun BotNavigation.Mistake.toWrongAnswer() = WrongAnswer(task, options, picked, correct)
 
     /** How many times a day the cat answers, here and in the chat. */
